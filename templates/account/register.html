@@ -39,6 +39,7 @@
       </section>
       <section class="security-fields"><header><span>SECURITY</span><p>Use eight or more characters that are difficult to guess.</p></header><div class="security-grid"><div class="form-field">{{ form.password1.label_tag }}{{ form.password1 }}{{ form.password1.errors }}</div><div class="form-field">{{ form.password2.label_tag }}{{ form.password2 }}{{ form.password2.errors }}</div></div>{% if form.password1.help_text %}<div class="password-guidance">{{ form.password1.help_text|safe }}</div>{% endif %}</section>
       <button class="btn btn-block register-submit" type="submit" data-loading-text="Creating your workspace…"><span>Create account</span><b>→</b></button>
+      <p class="policy-notice">Read our <a href="{% url 'privacy-policy' %}">Privacy Policy</a> and <a href="{% url 'terms-of-service' %}">Terms of Service</a> before creating your account.</p>
     </form><p class="form-foot">Already have a workspace? <a href="{% url 'login' %}">Log in</a></p>
   </div></div>
 </section>

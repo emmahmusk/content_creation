@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<article class="policy-document">
+  <header class="policy-heading">
+    <p class="policy-brand">Kraftaa</p>
+    <h1>{% block policy_title %}{% endblock %}</h1>
+    <p>Last updated <time datetime="2026-12-02">December 2, 2026</time></p>
+  </header>
+  <div class="policy-body">
+    {% block policy_body %}{% endblock %}
+  </div>
+</article>
+{% endblock %}

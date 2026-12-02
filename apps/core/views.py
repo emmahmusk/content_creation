@@ -1,5 +1,6 @@
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
+from django.urls import reverse
 
 def home(request):
     return render(request, "home.html")
@@ -31,7 +32,7 @@ def robots_txt(request):
     return HttpResponse(body, content_type="text/plain; charset=utf-8")
 
 def sitemap_xml(request):
-    urls = ("/", "/credits/", "/developers/api/")
+    urls = ("/", "/credits/", "/developers/api/", reverse("privacy-policy"), reverse("terms-of-service"))
     entries = "".join(
         f"<url><loc>{request.build_absolute_uri(path)}</loc></url>"
         for path in urls

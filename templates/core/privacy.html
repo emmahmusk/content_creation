@@ -1,0 +1,49 @@
+{% extends 'core/legal_base.html' %}
+
+{% block title %}Privacy Policy | Kraftaa{% endblock %}
+{% block meta_description %}Learn what Kraftaa collects, how it uses your data, and how to disconnect YouTube or request deletion.{% endblock %}
+{% block policy_title %}Privacy Policy{% endblock %}
+
+{% block policy_body %}
+<p>This policy explains how Kraftaa handles information when you use our web app to turn source videos into clips, manage projects, buy clip credits, or publish to YouTube.</p>
+
+<section>
+  <h2>Information we collect</h2>
+  <ul>
+    <li><strong>Account and workspace details.</strong> Your username, email, organization and audience information, and any publishing profiles you choose to save.</li>
+    <li><strong>Projects and media.</strong> The files and source links you submit, project briefs, and items created during processing, such as transcripts, captions, clip suggestions, and exports.</li>
+    <li><strong>Purchases and support.</strong> The credit bundles you select, payment references you submit, wallet activity, and information you share with support. Selar handles checkout and collects payment details on its own site.</li>
+    <li><strong>Technical information.</strong> Our hosting and application logs may record IP addresses, browser and request information, and errors to help us operate, secure, and troubleshoot the service.</li>
+  </ul>
+</section>
+
+<section id="youtube-data">
+  <h2>How we use YouTube and Google account data</h2>
+  <p>Kraftaa uses YouTube API Services. When you choose <strong>Connect YouTube</strong>, Google asks for permission to read your YouTube account information and upload videos. We use read access to identify and show the channel you connected. We store the channel ID and title, granted permissions, token expiry, and encrypted OAuth access and refresh tokens.</p>
+  <p>When you choose to publish a clip to YouTube, we send Google the rendered clip, title, description, and visibility you selected. We store the returned YouTube video ID and upload status so you can find the result in Kraftaa. We use Google account data to provide the channel connection and publishing features. We do not sell this data or use it for advertising.</p>
+  <p>Google’s handling of your information is described in the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>.</p>
+</section>
+
+<section>
+  <h2>How we use and share other information</h2>
+  <p>We use account, project, and purchase information to operate your workspace, process the jobs you request, record purchases and credit usage, provide support, and protect the service. Authorized operators may access information when needed for these tasks.</p>
+  <p>Providers receive the information needed for the services they perform. Render hosts the app, Cloudinary may store and deliver media, and processing providers such as Groq or NVIDIA may receive media excerpts, transcripts, or project prompts when you use features that rely on them. Selar processes checkout. We may disclose information if required by law.</p>
+</section>
+
+<section>
+  <h2>Cookies and browser storage</h2>
+  <p>Kraftaa uses cookies for sign-in sessions and to protect forms. Your browser also stores preferences such as appearance and whether your clip balance is visible.</p>
+</section>
+
+<section>
+  <h2>Retention and your choices</h2>
+  <p>We retain account, project, and payment records as needed to provide the service, manage your credits, resolve disputes, and meet applicable obligations. Retention varies with the type of record and its purpose.</p>
+  <p>To disconnect YouTube, go to <strong>Social profiles → Disconnect YouTube</strong>. This removes your saved connection and its tokens from Kraftaa. You can remove the saved YouTube destination separately. You can also revoke Kraftaa’s access in your <a href="https://myaccount.google.com/permissions">Google Account permissions</a>. Clips already published to YouTube can be managed in YouTube Studio.</p>
+  <p>You can ask us to access, correct, or delete your account information, including stored YouTube API data, through the contact below. We may need to verify the request before acting.</p>
+</section>
+
+<section>
+  <h2>Privacy requests and complaints</h2>
+  <p>Email <a href="mailto:{{ support_email }}">{{ support_email }}</a> with your privacy question, complaint, or deletion request.</p>
+</section>
+{% endblock %}
