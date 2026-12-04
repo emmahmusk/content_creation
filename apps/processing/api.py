@@ -23,7 +23,7 @@ from rest_framework.response import Response
 from rest_framework import status
 from .models import Clip, ContentIntelligence, LearningSignal, PipelineRun, PublicationJob, RepurposeAsset, TranscriptSegment
 from .serializers import ClipSerializer, ContentIntelligenceSerializer, LearningSignalSerializer, PipelineRunSerializer, PublicationJobSerializer, RepurposeAssetSerializer, TranscriptSegmentSerializer
-from .tasks import dispatch_intelligence, dispatch_pipeline, dispatch_render, dispatch_youtube_publish
+from .tasks import dispatch_intelligence, dispatch_pipeline, dispatch_render, dispatch_tiktok_publish, dispatch_youtube_publish
 from .services.run_control import cancel_pipeline_run
 from .services import source_handoff
 
@@ -233,10 +233,23 @@ class RepurposeAssetViewSet(viewsets.ModelViewSet):
 class PublicationJobViewSet(viewsets.ModelViewSet):
     serializer_class=PublicationJobSerializer;http_method_names=["get","post","head","options"]
     def get_queryset(self): return PublicationJob.objects.select_related("clip","social_handle").filter(user=self.request.user)
+    def retrieve(self, request, *args, **kwargs):
+        job = self.get_object()
+        if job.social_handle.platform == "tiktok" and job.status == PublicationJob.Status.PUBLISHING:
+            from .services.tiktok_publish import refresh_tiktok_job_status
+            job = refresh_tiktok_job_status(job)
+        return Response(self.get_serializer(job).data)
     def create(self, request, *args, **kwargs):
         serializer=self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         job=serializer.save()
+        if job.social_handle.platform == "tiktok" and job.action in {PublicationJob.Action.PUBLISH, PublicationJob.Action.TIKTOK_DRAFT}:
+            try:
+                dispatch_tiktok_publish(job.pk)
+            except Exception as exc:
+                job.status=PublicationJob.Status.FAILED;job.error=f"Could not start TikTok transfer: {exc}"[:2000];job.save(update_fields=["status","error","updated_at"])
+                return Response(self.get_serializer(job).data,status=status.HTTP_503_SERVICE_UNAVAILABLE)
+            return Response(self.get_serializer(job).data,status=status.HTTP_202_ACCEPTED)
         if job.action in {PublicationJob.Action.PUBLISH,PublicationJob.Action.REPUBLISH}:
             try:
                 dispatch_youtube_publish(job.pk)

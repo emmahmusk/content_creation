@@ -17,9 +17,13 @@ Use Python 3.13. Python 3.14 is not currently supported by the NVIDIA Riva clien
 
 The default local configuration uses `PIPELINE_EXECUTION_MODE=thread`, so processing buttons run jobs in a background thread inside the Django process. Redis and a Celery worker are not required locally; start only `python manage.py runserver`. FFmpeg and FFprobe are used for media processing. YouTube imports use current `yt-dlp` (2026.10.26 or newer) and are enabled by default. Set `YOUTUBE_IMPORTS_ENABLED=False` to disable them. Install Deno (2.3+) on PATH, or Node (22+) with `YOUTUBE_JS_RUNTIME=node`; the Docker image includes Node. The `yt-dlp[default]` dependency supplies the EJS scripts needed for current YouTube extraction.
 
+### Clipper Marketplace pilot
+
+The authenticated `/clipper-marketplace/` route supports the first distribution workflow. A creator selects one of their rendered clips, saves a brief with permitted accounts, platforms, credit, and posting rules, then approves it. Approved briefs are locked but can be revoked to stop future posting; the creator must notify participating clippers separately. The creator can record the responsible clipper, published post URL, account, platform, and date against an approved brief. Posting records accept only accounts and platforms named in that brief. Briefs and logs are visible only to their creator in this workspace. Coordinate clipper access and any compensation separately during the pilot; public applications and automated payouts are not implemented. Run `python manage.py migrate` after deploying this route.
+
 ### YouTube connect and publish now
 
-Direct publishing currently supports YouTube only. Instagram and TikTok remain saved destinations for drafts and planning; direct publishing for them is not enabled. Publishing uploads a rendered clip using the YouTube Data API. The default visibility is **Unlisted** to support a safe first review; the user can choose Private or Public before publishing.
+Direct publishing supports YouTube and TikTok. TikTok can receive a creator-approved direct post or a draft sent to the creator's TikTok inbox. TikTok direct posting requires the Content Posting API product, the relevant approved scopes, URL verification, and a successful TikTok app review for public visibility; until TikTok approves the app, direct posts may be restricted to private visibility. YouTube publishing uploads a rendered clip using the YouTube Data API. The YouTube form defaults to **Unlisted**; the user can choose another visibility before publishing.
 
 1. In Google Cloud Console, create/select a project, enable **YouTube Data API v3**, and configure the OAuth consent screen. Create an OAuth client of type **Web application**.
 2. Add the exact callback URL `https://YOUR-RENDER-HOST/accounts/youtube/callback/` to the OAuth client's **Authorized redirect URIs**. Use your real custom domain instead if that is the app's canonical URL. Redirect URI matching is exact.
@@ -37,6 +41,26 @@ Direct publishing currently supports YouTube only. Instagram and TikTok remain s
 4. Deploy so the new dependencies and migration are applied (`python manage.py migrate` is the release/deploy migration step). In Kraftaa, open **Social profiles → Connect YouTube**, grant consent, then review a rendered clip and choose **Publish to YouTube now**. The upload form defaults to **Unlisted**; change visibility only when you intend to.
 
 OAuth consent screen **Testing** mode is suitable for a private integration check, but Google says test-user authorization expires after seven days for scopes like YouTube upload. Add the authorizing Google account as a test user and expect to reconnect when that authorization expires; move the consent screen to production and complete any Google verification Google requires before offering this broadly. Google requires OAuth for uploading, and `videos.insert` supports resumable media uploads. See [Google's web-server OAuth guide](https://developers.google.com/identity/protocols/oauth2/web-server), [YouTube upload guide](https://developers.google.com/youtube/data/guides/uploading_a_video), and [YouTube API authorization guide](https://developers.google.com/youtube/data/guides/authentication).
+
+### TikTok connect and share
+
+1. In TikTok for Developers, add **Login Kit** and **Content Posting API** to the app. Configure the web OAuth redirect URI exactly as `https://kraftaa.com/accounts/tiktok/callback/` (use the deployed app's canonical HTTPS hostname if it differs). Add and verify `kraftaa.com` under the app's URL properties. TikTok's `PULL_FROM_URL` transfer requires the media URL to be on a verified domain.
+2. Request the TikTok scopes `user.info.basic` and `video.upload` for inbox drafts. Request `video.publish` only if direct posting is part of the intended product and the TikTok app has the Content Posting API product enabled. In Render, set `TIKTOK_SCOPES` to the comma-separated scopes currently configured and granted for the app; do not request scopes that are not enabled. A user must reconnect after you change requested scopes.
+3. Set these environment variables on the Render web service. Keep the secret and Fernet key in Render's secret settings, never in source control:
+
+   ```ini
+   TIKTOK_CLIENT_KEY=your-tiktok-client-key
+   TIKTOK_CLIENT_SECRET=your-tiktok-client-secret
+   TIKTOK_REDIRECT_URI=https://kraftaa.com/accounts/tiktok/callback/
+   TIKTOK_TOKEN_ENCRYPTION_KEY=your-generated-fernet-key
+   TIKTOK_SCOPES=user.info.basic,video.upload,video.publish
+   TIKTOK_MEDIA_BASE_URL=https://kraftaa.com
+   ```
+
+   Generate a separate key for TikTok with `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`. Keep it backed up and unchanged; replacing it makes saved TikTok tokens unreadable. If direct posting is not enabled yet, omit `video.publish` from `TIKTOK_SCOPES`.
+4. Deploy and apply migrations with `python manage.py migrate`. In Kraftaa, open **Social profiles → Connect TikTok**. Direct posting asks for fresh creator settings, explicit visibility and posting consent, disclosure choices, and a preview. Inbox draft upload sends the clip to TikTok, where the creator must complete publishing. Use TikTok's sandbox/test user and a demo account for review; TikTok requires the demo to show the actual website, its user interactions, and each requested product/scope. Never show client secrets or access tokens in a screen recording.
+
+TikTok may limit unaudited direct posts to private visibility. A production review is controlled by TikTok and is separate from this integration. See [TikTok Login Kit](https://developers.tiktok.com/docs/en/login-kit-web), [Content Posting API Direct Post](https://developers.tiktok.com/docs/en/content-posting-api-reference-direct-post), [Content Posting API Upload](https://developers.tiktok.com/docs/en/content-posting-api-reference-upload-video), and [TikTok sharing UX guidelines](https://developers.tiktok.com/docs/en/content-sharing-guidelines).
 
 The privacy and terms pages use `support@kraftaa.com` for privacy, deletion, and support requests. To change the public address, set `KRAFTAA_SUPPORT_EMAIL` on the Render web service. Once the site is deployed, use `https://kraftaa.com/privacy/` and `https://kraftaa.com/terms/` in Google Auth Platform → Branding.
 

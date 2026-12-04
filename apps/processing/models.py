@@ -170,7 +170,7 @@ class RepurposeAsset(models.Model):
 
 class PublicationJob(models.Model):
     class Action(models.TextChoices):
-        DRAFT="draft","Save draft"; QUEUE="queue","Queue"; SCHEDULE="schedule","Schedule"; PUBLISH="publish","Publish now"; REPUBLISH="republish","Republish"
+        DRAFT="draft","Save draft"; TIKTOK_DRAFT="tiktok_draft","Send TikTok draft"; QUEUE="queue","Queue"; SCHEDULE="schedule","Schedule"; PUBLISH="publish","Publish now"; REPUBLISH="republish","Republish"
     class Status(models.TextChoices):
         DRAFT="draft","Draft"; QUEUED="queued","Queued"; SCHEDULED="scheduled","Scheduled"; PUBLISHING="publishing","Publishing"; PUBLISHED="published","Published"; FAILED="failed","Failed"
     clip=models.ForeignKey(Clip,on_delete=models.CASCADE,related_name="publication_jobs")

@@ -1,6 +1,6 @@
 from rest_framework import serializers
 from django.conf import settings
-from apps.accounts.models import YouTubeAccount
+from apps.accounts.models import TikTokAccount, YouTubeAccount
 from .models import BrollPlan, Clip, ContentIntelligence, LearningSignal, PipelineRun, PublicationJob, RepurposeAsset, StageRun, TranscriptSegment
 class StageRunSerializer(serializers.ModelSerializer):
     class Meta: model=StageRun; fields=["name","status","attempts","metadata","error","started_at","finished_at"]
@@ -41,13 +41,27 @@ class PublicationJobSerializer(serializers.ModelSerializer):
         user=self.context["request"].user;clip=attrs.get("clip");handle=attrs.get("social_handle");action=attrs.get("action")
         if clip.order.customer_id != user.id or handle.user_id != user.id: raise serializers.ValidationError("The clip and destination must belong to your account.")
         if action==PublicationJob.Action.SCHEDULE and not attrs.get("scheduled_for"): raise serializers.ValidationError({"scheduled_for":"Choose a publishing time."})
+        payload = attrs.get("platform_payload") or {}
         if action in {PublicationJob.Action.PUBLISH,PublicationJob.Action.REPUBLISH}:
-            if handle.platform != "youtube": raise serializers.ValidationError({"social_handle":"Direct publishing is currently available for YouTube only."})
-            if not YouTubeAccount.objects.filter(user=user).exists(): raise serializers.ValidationError({"social_handle":"Connect your YouTube channel before publishing."})
-            if settings.PIPELINE_EXECUTION_MODE != "thread": raise serializers.ValidationError({"action":"YouTube publish now is currently configured for PIPELINE_EXECUTION_MODE=thread."})
+            if handle.platform == "youtube":
+                if not YouTubeAccount.objects.filter(user=user).exists(): raise serializers.ValidationError({"social_handle":"Connect your YouTube channel before publishing."})
+                if settings.PIPELINE_EXECUTION_MODE != "thread": raise serializers.ValidationError({"action":"YouTube publish now is currently configured for PIPELINE_EXECUTION_MODE=thread."})
+            elif handle.platform == "tiktok":
+                if not TikTokAccount.objects.filter(user=user).exists(): raise serializers.ValidationError({"social_handle":"Connect your TikTok account before publishing."})
+                if not getattr(settings, "TIKTOK_MEDIA_BASE_URL", "").startswith("https://"): raise serializers.ValidationError({"action":"TikTok publishing needs TIKTOK_MEDIA_BASE_URL set to your verified HTTPS domain."})
+                if action == PublicationJob.Action.REPUBLISH: raise serializers.ValidationError({"action":"Create a new TikTok post instead of republishing an existing post."})
+            else:
+                raise serializers.ValidationError({"social_handle":"Direct publishing is available for YouTube and TikTok only."})
+        if action == PublicationJob.Action.TIKTOK_DRAFT:
+            if handle.platform != "tiktok": raise serializers.ValidationError({"social_handle":"Choose a TikTok destination for TikTok draft upload."})
+            if not TikTokAccount.objects.filter(user=user).exists(): raise serializers.ValidationError({"social_handle":"Connect your TikTok account before sending a draft."})
+            if not getattr(settings, "TIKTOK_MEDIA_BASE_URL", "").startswith("https://"): raise serializers.ValidationError({"action":"TikTok publishing needs TIKTOK_MEDIA_BASE_URL set to your verified HTTPS domain."})
+        if action == PublicationJob.Action.PUBLISH and handle.platform == "tiktok":
+            if payload.get("consent") is not True: raise serializers.ValidationError({"platform_payload":"Confirm TikTok's posting declaration before publishing."})
+            if not payload.get("privacy_level"): raise serializers.ValidationError({"platform_payload":"Choose a TikTok privacy level."})
         return attrs
     def create(self,validated_data):
-        action=validated_data["action"];status={PublicationJob.Action.DRAFT:PublicationJob.Status.DRAFT,PublicationJob.Action.QUEUE:PublicationJob.Status.QUEUED,PublicationJob.Action.SCHEDULE:PublicationJob.Status.SCHEDULED,PublicationJob.Action.PUBLISH:PublicationJob.Status.PUBLISHING,PublicationJob.Action.REPUBLISH:PublicationJob.Status.PUBLISHING}.get(action,PublicationJob.Status.DRAFT)
+        action=validated_data["action"];status={PublicationJob.Action.DRAFT:PublicationJob.Status.DRAFT,PublicationJob.Action.TIKTOK_DRAFT:PublicationJob.Status.PUBLISHING,PublicationJob.Action.QUEUE:PublicationJob.Status.QUEUED,PublicationJob.Action.SCHEDULE:PublicationJob.Status.SCHEDULED,PublicationJob.Action.PUBLISH:PublicationJob.Status.PUBLISHING,PublicationJob.Action.REPUBLISH:PublicationJob.Status.PUBLISHING}.get(action,PublicationJob.Status.DRAFT)
         return PublicationJob.objects.create(user=self.context["request"].user,status=status,**validated_data)
 
 class LearningSignalSerializer(serializers.ModelSerializer):

@@ -1,0 +1,17 @@
+{% extends "admin/change_form.html" %}
+{% load static %}
+{% block after_field_sets %}
+<fieldset class="module aligned">
+  <h2>Upload replacement video directly to Cloudinary</h2>
+  <div class="form-row"><div>
+    <label for="partnership-video-file">Video file</label>
+    <input id="partnership-video-file" type="file" accept="video/mp4,video/webm,video/quicktime,video/*">
+    <p class="help">The selected video uploads from this browser directly to Cloudinary. It is not sent to or stored on the Kraftaa server. Saving the Cloudinary URL below publishes it on the playbook.</p>
+    <button type="button" class="button" id="partnership-video-upload">Upload to Cloudinary</button>
+    <span id="partnership-video-status" role="status" aria-live="polite"></span>
+  </div></div>
+</fieldset>
+{% endblock %}
+{% block admin_change_form_document_ready %}
+{{ block.super }}<script src="{% static 'admin/js/creator-partnership-video.js' %}" defer></script>
+{% endblock %}

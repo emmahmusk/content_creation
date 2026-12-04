@@ -6,7 +6,7 @@ from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 from django.views.generic import TemplateView
 
-from apps.core.views import home, health, api_docs, robots_txt, sitemap_xml
+from apps.core.views import home, health, api_docs, creator_partnerships, creator_partnership_upload_signature, clipper_marketplace, edit_distribution_brief, approve_distribution_brief, revoke_distribution_brief, distribution_post, robots_txt, sitemap_xml
 from apps.orders.api import ContentOrderViewSet, SourceAssetViewSet
 from apps.deliverables.api import DeliverableViewSet
 from apps.processing.api import ClipViewSet, ContentIntelligenceViewSet, LearningSignalViewSet, PipelineRunViewSet, PublicationJobViewSet, RepurposeAssetViewSet, TranscriptViewSet
@@ -39,6 +39,13 @@ urlpatterns = [
     path("developers/api/", api_docs, name="api-docs"),
     path("privacy/", TemplateView.as_view(template_name="core/privacy.html", extra_context=policy_context), name="privacy-policy"),
     path("terms/", TemplateView.as_view(template_name="core/terms.html", extra_context=policy_context), name="terms-of-service"),
+    path("creator-partnerships/", creator_partnerships, name="creator-partnerships"),
+    path("clipper-marketplace/", clipper_marketplace, name="clipper-marketplace"),
+    path("clipper-marketplace/briefs/<int:pk>/edit/", edit_distribution_brief, name="edit-distribution-brief"),
+    path("clipper-marketplace/briefs/<int:pk>/approve/", approve_distribution_brief, name="approve-distribution-brief"),
+    path("clipper-marketplace/briefs/<int:pk>/revoke/", revoke_distribution_brief, name="revoke-distribution-brief"),
+    path("clipper-marketplace/briefs/<int:pk>/posts/new/", distribution_post, name="distribution-post"),
+    path("admin/creator-partnerships/upload-signature/", creator_partnership_upload_signature, name="creator-partnership-upload-signature"),
     path("robots.txt", robots_txt, name="robots-txt"), path("sitemap.xml", sitemap_xml, name="sitemap"),
     path("credits/", include("apps.credits.urls")),
     path("accounts/login/", auth_views.LoginView.as_view(template_name="account/login.html", authentication_form=WorkspaceAuthenticationForm), name="login"),

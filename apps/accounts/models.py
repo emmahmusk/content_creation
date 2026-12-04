@@ -66,3 +66,22 @@ class YouTubeAccount(models.Model):
 
     def __str__(self):
         return self.channel_title or self.channel_id
+
+
+class TikTokAccount(models.Model):
+    """A user's TikTok OAuth grant. Tokens are encrypted before storage."""
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="tiktok_account")
+    open_id = models.CharField(max_length=80)
+    display_name = models.CharField(max_length=160, blank=True)
+    username = models.CharField(max_length=160, blank=True)
+    avatar_url = models.URLField(blank=True, max_length=1000)
+    access_token_encrypted = models.TextField()
+    refresh_token_encrypted = models.TextField(blank=True)
+    access_token_expires_at = models.DateTimeField(null=True, blank=True)
+    refresh_token_expires_at = models.DateTimeField(null=True, blank=True)
+    scopes = models.JSONField(default=list, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return self.display_name or self.username or self.open_id

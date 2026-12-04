@@ -5,6 +5,7 @@ from .pipeline import execute_pipeline, render_existing_clips
 from .services.content_intelligence import generate_for_clip
 from .services.source_handoff import prepare_run
 from .services.youtube_publish import publish_youtube_job
+from .services.tiktok_publish import start_tiktok_job
 
 _local_executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix="recast-poc")
 
@@ -46,3 +47,13 @@ def dispatch_youtube_publish(publication_job_id):
     if settings.PIPELINE_EXECUTION_MODE == "thread":
         return _local_executor.submit(publish_youtube_job, int(publication_job_id))
     return publish_youtube.delay(int(publication_job_id))
+
+@shared_task(bind=True, autoretry_for=(ConnectionError, TimeoutError), retry_backoff=True, retry_kwargs={"max_retries": 3})
+def publish_tiktok(self, publication_job_id):
+    start_tiktok_job(publication_job_id)
+
+def dispatch_tiktok_publish(publication_job_id):
+    """Start TikTok's server-pull transfer using the configured worker mode."""
+    if settings.PIPELINE_EXECUTION_MODE == "thread":
+        return _local_executor.submit(start_tiktok_job, int(publication_job_id))
+    return publish_tiktok.delay(int(publication_job_id))

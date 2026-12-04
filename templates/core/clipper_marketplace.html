@@ -1,0 +1,37 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Clipper Marketplace | Kraftaa{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/clipper-marketplace.css' %}">{% endblock %}
+{% block content %}
+<div class="marketplace-page">
+  <section class="marketplace-hero">
+    <p class="marketplace-kicker">KRAFTAA / CLIPPER MARKETPLACE</p>
+    <h1>Turn approved clips into accountable distribution.</h1>
+    <p>Create a brief for a finished clip, approve exactly how it may be shared, and keep a record of every published post.</p>
+    <div class="marketplace-steps"><span>01 · Set the rules</span><span>02 · Approve the brief</span><span>03 · Record the posts</span></div>
+  </section>
+  <div class="marketplace-grid">
+    <section class="marketplace-card" aria-labelledby="brief-heading">
+      <p class="marketplace-kicker">CREATOR CONTROL</p><h2 id="brief-heading">Create a distribution brief</h2>
+      <p>Start with a rendered clip from one of your projects. Only you can view and approve the brief here.</p>
+      {% if not has_eligible_clips %}<p>No finished clips are ready yet. <a href="{% url 'orders:dashboard' %}">View your projects</a> to find one to distribute.</p>{% endif %}
+      <form method="post" class="marketplace-form">{% csrf_token %}
+        {% for field in form %}<div class="marketplace-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{% for error in field.errors %}<span class="marketplace-error">{{ error }}</span>{% endfor %}</div>{% endfor %}
+        <button type="submit" class="marketplace-button" {% if not has_eligible_clips %}disabled{% endif %}>Save draft brief</button>
+      </form>
+    </section>
+    <section class="marketplace-records" aria-labelledby="briefs-heading">
+      <p class="marketplace-kicker">YOUR DISTRIBUTION</p><h2 id="briefs-heading">Briefs and posting log</h2>
+      {% for brief in briefs %}
+      <article class="marketplace-card marketplace-brief">
+        <div class="marketplace-brief-head"><h3>{{ brief.clip.title }}</h3><span class="marketplace-status">{{ brief.get_status_display }}</span></div>
+        <p class="marketplace-source">{{ brief.clip.order.title }} · {{ brief.platforms }}</p>
+        <dl><div><dt>Permitted accounts</dt><dd>{{ brief.allowed_accounts|linebreaksbr }}</dd></div><div><dt>Required credit</dt><dd>{{ brief.credit_line }}</dd></div>{% if brief.destination_url %}<div><dt>Destination</dt><dd><a href="{{ brief.destination_url }}" rel="noopener noreferrer" target="_blank">{{ brief.destination_url }}</a></dd></div>{% endif %}{% if brief.posting_window %}<div><dt>Posting window</dt><dd>{{ brief.posting_window }}</dd></div>{% endif %}{% if brief.caption_rules %}<div><dt>Caption rules</dt><dd>{{ brief.caption_rules|linebreaksbr }}</dd></div>{% endif %}{% if brief.editing_rules %}<div><dt>Editing rules</dt><dd>{{ brief.editing_rules|linebreaksbr }}</dd></div>{% endif %}</dl>
+        {% if brief.status == 'draft' %}<div class="marketplace-actions"><a href="{% url 'edit-distribution-brief' brief.pk %}">Edit draft</a><form method="post" action="{% url 'approve-distribution-brief' brief.pk %}">{% csrf_token %}<button type="submit" class="marketplace-button">Approve this brief</button></form></div>{% elif brief.status == 'approved' %}<div class="marketplace-actions"><a class="marketplace-button" href="{% url 'distribution-post' brief.pk %}">Record a published post</a><form method="post" action="{% url 'revoke-distribution-brief' brief.pk %}">{% csrf_token %}<button type="submit" class="marketplace-link-button">Revoke future posting</button></form></div>{% endif %}
+        {% if brief.posts.all %}<div class="marketplace-posts"><h4>Published posts</h4>{% for post in brief.posts.all %}<p><strong>{{ post.clipper_name }}</strong> · {{ post.account }} · {{ post.platform }} · <a href="{{ post.post_url }}" rel="noopener noreferrer" target="_blank">View post</a><small>{{ post.posted_at|date:"M j, Y" }}</small></p>{% endfor %}</div>{% endif %}
+      </article>
+      {% empty %}<div class="marketplace-card marketplace-empty"><p>No distribution briefs yet. Create one from a rendered clip to start.</p></div>{% endfor %}
+    </section>
+  </div>
+  <p class="marketplace-footnote">This workspace records creator approval and publishing activity. Clippers are coordinated by the creator; open applications and automatic payouts are not active.</p>
+</div>
+{% endblock %}

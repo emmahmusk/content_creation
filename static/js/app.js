@@ -435,49 +435,162 @@ if(intel){
     const captionField=publicationForm.querySelector('[name="caption"]');
     const privacyField=publicationForm.querySelector('.privacy-field');
     const privacySelect=publicationForm.querySelector('[name="privacy_status"]');
-    actionField.addEventListener('change',()=>{
-      privacyField?.classList.toggle('hidden',actionField.value!=='publish');
-      publicationForm.querySelector('button[type="submit"]').textContent=actionField.value==='publish'?'Publish to YouTube now':'Save draft';
-    });
+    const tiktokPanel=publicationForm.querySelector('[data-tiktok-settings]');
+    const tiktokInfoNote=publicationForm.querySelector('[data-tiktok-creator-note]');
+    const tiktokPrivacy=publicationForm.querySelector('[name="tiktok_privacy"]');
+    const tiktokConsent=publicationForm.querySelector('[name="tiktok_consent"]');
+    const policyConsent=publicationForm.querySelector('[name="tiktok_policy_consent"]');
+    const commercialToggle=publicationForm.querySelector('[name="commercial_content"]');
+    const brandOptions=publicationForm.querySelector('[data-brand-options]');
+    const brandContent=publicationForm.querySelector('[name="brand_content_toggle"]');
+    const brandOrganic=publicationForm.querySelector('[name="brand_organic_toggle"]');
+    const declaration=publicationForm.querySelector('[data-tiktok-declaration]');
+    const commercialDeclaration=publicationForm.querySelector('[data-commercial-declaration]');
+    const durationError=publicationForm.querySelector('[data-tiktok-duration-error]');
+    const postButton=publicationForm.querySelector('button[type="submit"]');
+    let creatorInfo=null,creatorInfoPromise=null;
+    const checkedDestinations=()=>[...publicationForm.querySelectorAll('[name="destination"]:checked')];
+    const chosenPlatform=()=>{const chosen=checkedDestinations();return chosen.length===1?chosen[0].closest('[data-platform]')?.dataset.platform:null;};
+    const setTikTokSettingsEnabled=enabled=>{
+      ['allow_comments','allow_duet','allow_stitch'].forEach(name=>{
+        const checkbox=publicationForm.querySelector(`[name="${name}"]`);
+        const disabled=enabled&&creatorInfo?.[({allow_comments:'comment_disabled',allow_duet:'duet_disabled',allow_stitch:'stitch_disabled'})[name]];
+        checkbox.disabled=!enabled||Boolean(disabled);
+        if(!enabled||disabled)checkbox.checked=false;
+      });
+    };
+    const updateCommercialDisclosure=()=>{
+      const enabled=commercialToggle?.checked;
+      brandOptions?.classList.toggle('hidden',!enabled);
+      if(!enabled){brandContent.checked=false;brandOrganic.checked=false;}
+      const branded=Boolean(enabled&&brandContent.checked);
+      declaration.textContent=branded
+        ? 'By posting, you agree to TikTok’s Branded Content Policy and Music Usage Confirmation.'
+        : 'By posting, you agree to TikTok’s Music Usage Confirmation.';
+      const selfOnly=[...tiktokPrivacy.options].find(option=>option.value==='SELF_ONLY');
+      if(selfOnly){selfOnly.disabled=branded;if(branded&&tiktokPrivacy.value==='SELF_ONLY')tiktokPrivacy.value='';}
+      commercialDeclaration.classList.toggle('hidden',!enabled);
+      if(enabled){
+        commercialDeclaration.textContent=branded
+          ? "Your video will be labeled as 'Paid partnership'."
+          : (brandOrganic.checked?"Your video will be labeled as 'Promotional content'.":"Choose whether this promotes your own brand, a third party, or both.");
+        if(brandContent.checked&&brandOrganic.checked)commercialDeclaration.textContent="Your video will be labeled as 'Paid partnership'.";
+      }
+    };
+    const loadTikTokCreatorInfo=async()=>{
+      if(creatorInfo)return creatorInfo;
+      if(creatorInfoPromise)return creatorInfoPromise;
+      tiktokInfoNote.textContent='Loading the latest TikTok account settings…';
+      creatorInfoPromise=api(publicationForm.dataset.tiktokInfoUrl,'GET').then(data=>{
+        creatorInfo=data;
+        const label=data.creator_nickname||data.creator_username||'your connected TikTok account';
+        tiktokInfoNote.textContent=`Posting to ${label}. Choose visibility and interaction settings before you continue.`;
+        const labels={PUBLIC_TO_EVERYONE:'Everyone',MUTUAL_FOLLOW_FRIENDS:'Friends',FOLLOWER_OF_CREATOR:'Followers',SELF_ONLY:'Only me'};
+        tiktokPrivacy.innerHTML='<option value="" selected disabled>Choose visibility</option>';
+        (data.privacy_level_options||[]).forEach(value=>{const option=document.createElement('option');option.value=value;option.textContent=labels[value]||value;tiktokPrivacy.append(option);});
+        setTikTokSettingsEnabled(true);
+        const max=Number(data.max_video_post_duration_sec||0),duration=Number(publicationForm.dataset.clipDuration||0);
+        if(max&&duration>max){durationError.textContent=`This clip is ${duration.toFixed(1)} seconds; TikTok allows up to ${max} seconds for this account.`;durationError.classList.remove('hidden');}
+        else durationError.classList.add('hidden');
+        updateCommercialDisclosure();
+        return data;
+      }).catch(error=>{tiktokInfoNote.textContent=error.message;throw error;}).finally(()=>{creatorInfoPromise=null;});
+      return creatorInfoPromise;
+    };
+    const refreshActionOptions=()=>{
+      const platform=chosenPlatform();
+      actionField.querySelectorAll('option[data-platform-action]').forEach(option=>{option.hidden=Boolean(platform&&option.dataset.platformAction!==platform);});
+      const active=[...actionField.options].find(option=>option.value===actionField.value&&!option.hidden&&!option.disabled);
+      if(!active)actionField.value='draft';
+    };
+    const syncPublishMode=async()=>{
+      refreshActionOptions();
+      const platform=chosenPlatform(),action=actionField.value;
+      const directTikTok=platform==='tiktok'&&action==='publish';
+      const tiktokTransfer=platform==='tiktok'&&(action==='publish'||action==='tiktok_draft');
+      privacyField?.classList.toggle('hidden',!(platform==='youtube'&&action==='publish'));
+      tiktokPanel?.classList.toggle('hidden',!tiktokTransfer);
+      publicationForm.querySelector('.youtube-title-field')?.classList.toggle('hidden',platform==='tiktok');
+      const captionLabel=publicationForm.querySelector('.caption-field');
+      if(captionLabel)captionLabel.firstChild.textContent=platform==='tiktok'?'TikTok caption':'Description';
+      if(platform==='tiktok'&&captionField)captionField.maxLength=2200;else if(captionField)captionField.removeAttribute('maxlength');
+      if(tiktokTransfer){
+        setTikTokSettingsEnabled(directTikTok&&Boolean(creatorInfo));
+        if(directTikTok){try{await loadTikTokCreatorInfo();}catch(error){postButton.disabled=true;}}
+      }
+      updateCommercialDisclosure();
+      if(!directTikTok)policyConsent.checked=false;
+      if(!tiktokTransfer)tiktokConsent.checked=false;
+      if(action==='tiktok_draft')postButton.textContent='Send draft to TikTok';
+      else if(directTikTok)postButton.textContent='Publish to TikTok';
+      else if(platform==='youtube'&&action==='publish')postButton.textContent='Publish to YouTube';
+      else postButton.textContent=action==='draft'?'Save draft in Kraftaa':'Choose one destination';
+      postButton.disabled=directTikTok&&Boolean(durationError&&!durationError.classList.contains('hidden'));
+    };
+    actionField.addEventListener('change',syncPublishMode);
+    publicationForm.querySelectorAll('[name="destination"]').forEach(input=>input.addEventListener('change',syncPublishMode));
+    [commercialToggle,brandContent,brandOrganic,tiktokPrivacy].forEach(input=>input?.addEventListener('change',()=>{updateCommercialDisclosure();syncPublishMode();}));
+    publicationForm.querySelectorAll('[name="allow_comments"],[name="allow_duet"],[name="allow_stitch"],[name="tiktok_consent"],[name="tiktok_policy_consent"]').forEach(input=>input.addEventListener('change',syncPublishMode));
+    syncPublishMode();
     publicationForm.addEventListener('submit',async event=>{
       event.preventDefault();
-      const destinations=[...publicationForm.querySelectorAll('[name="destination"]:checked')];
+      const destinations=checkedDestinations();
       const button=publicationForm.querySelector('button[type="submit"]');
       const result=publicationForm.querySelector('.publish-result');
       if(!destinations.length){result.textContent='Choose at least one social profile.';return;}
-      if(actionField.value==='publish'&&destinations.some(item=>item.closest('[data-platform]')?.dataset.platform!=='youtube')){
-        result.textContent='Publish now is currently available for YouTube only. Select only your YouTube channel.';
-        result.className='publish-result error';return;
+      const platforms=destinations.map(item=>item.closest('[data-platform]')?.dataset.platform);
+      const platform=platforms[0],action=actionField.value;
+      if((action==='publish'||action==='tiktok_draft')&&(destinations.length!==1||platforms.some(value=>value!==platform))){result.textContent='Choose a single connected YouTube or TikTok account for publishing.';result.className='publish-result error';return;}
+      if(action==='tiktok_draft'&&platform!=='tiktok'){result.textContent='Select one TikTok account to send a draft.';result.className='publish-result error';return;}
+      if(action==='publish'&&!['youtube','tiktok'].includes(platform)){result.textContent='Select YouTube or TikTok to publish.';result.className='publish-result error';return;}
+      const directTikTok=action==='publish'&&platform==='tiktok';
+      if(directTikTok){
+        if(!creatorInfo){try{await loadTikTokCreatorInfo();}catch(error){result.textContent=error.message;result.className='publish-result error';return;}}
+        if(!tiktokPrivacy.value||!tiktokConsent.checked||!policyConsent.checked){result.textContent='Choose TikTok visibility and confirm both consent statements before publishing.';result.className='publish-result error';return;}
+        if(commercialToggle.checked&&!brandContent.checked&&!brandOrganic.checked){result.textContent='Choose whether this commercial post promotes your own brand, a third party, or both.';result.className='publish-result error';return;}
+        if(durationError&&!durationError.classList.contains('hidden')){result.textContent=durationError.textContent;result.className='publish-result error';return;}
       }
-      setButtonBusy(button,true,actionField.value==='publish'?'Starting YouTube upload…':'Saving draft…');
+      setButtonBusy(button,true,action==='publish'?`Starting ${platform==='tiktok'?'TikTok':'YouTube'} post…`:action==='tiktok_draft'?'Sending TikTok draft…':'Saving draft…');
       const clipId=Number(intel.dataset.startUrl.match(/clips\/(\d+)/)[1]);
+      const payload={title:titleField.value,caption:captionField.value,privacy_status:privacySelect?.value||'unlisted'};
+      if(directTikTok)Object.assign(payload,{
+        privacy_level:tiktokPrivacy.value,
+        allow_comments:publicationForm.querySelector('[name="allow_comments"]').checked,
+        allow_duet:publicationForm.querySelector('[name="allow_duet"]').checked,
+        allow_stitch:publicationForm.querySelector('[name="allow_stitch"]').checked,
+        commercial_content:commercialToggle.checked,
+        brand_content_toggle:brandContent.checked,
+        brand_organic_toggle:brandOrganic.checked,
+        is_aigc:publicationForm.querySelector('[name="is_aigc"]').checked,
+        consent:tiktokConsent.checked&&policyConsent.checked
+      });
       try{
         const saved=await Promise.all(destinations.map(destination=>api(intel.dataset.publicationUrl,'POST',{
-          clip:clipId,social_handle:Number(destination.value),action:actionField.value,
-          platform_payload:{title:titleField.value,caption:captionField.value,privacy_status:privacySelect?.value||'unlisted'}
+          clip:clipId,social_handle:Number(destination.value),action,
+          platform_payload:payload
         })));
-        if(actionField.value==='publish'){
-          result.textContent='Upload started. This can take a few minutes; keep this page open.';
+        if(action==='publish'||action==='tiktok_draft'){
+          result.textContent=action==='tiktok_draft'?'Sending your clip to TikTok. Keep this page open while the transfer finishes.':`Sending your clip to ${platform==='tiktok'?'TikTok':'YouTube'}. This can take a few minutes.`;
           result.className='publish-result success';
           const pending=saved[0];
           for(let attempt=0;attempt<180;attempt++){
-            await new Promise(resolve=>setTimeout(resolve,2000));
+            await new Promise(resolve=>setTimeout(resolve,platform==='tiktok'?10000:2000));
             const current=await api(`${intel.dataset.publicationUrl}${pending.id}/`);
             if(current.status==='published'){
-              result.textContent='Published to YouTube. ';
-              const link=document.createElement('a');
-              link.href=`https://www.youtube.com/watch?v=${encodeURIComponent(current.external_id)}`;
-              link.target='_blank';link.rel='noopener';link.textContent='Open video';result.append(link);break;
+              if(platform==='tiktok'&&action==='tiktok_draft')result.textContent='TikTok sent a notification to your inbox. Open TikTok to edit and finish publishing the draft.';
+              else if(platform==='tiktok')result.textContent='Your TikTok post is published. It may take a few minutes to appear on your profile.';
+              else {result.textContent='Published to YouTube. ';const link=document.createElement('a');link.href=`https://www.youtube.com/watch?v=${encodeURIComponent(current.external_id)}`;link.target='_blank';link.rel='noopener';link.textContent='Open video';result.append(link);}
+              result.className='publish-result success';break;
             }
-            if(current.status==='failed'){result.textContent=current.error||'YouTube upload failed.';result.className='publish-result error';break;}
-            if(attempt===179)result.textContent='Upload is still processing. You can leave this page and check the publishing status again later.';
+            if(current.status==='failed'){result.textContent=current.error||`${platform==='tiktok'?'TikTok':'YouTube'} upload failed.`;result.className='publish-result error';break;}
+            if(attempt===179)result.textContent='TikTok is still processing this post. You can leave this page; the posting status is saved.';
           }
         }else{
-          result.textContent=`Draft saved for ${destinations.length} profile${destinations.length===1?'':'s'}.`;
+          result.textContent=`Draft saved in Kraftaa for ${destinations.length} profile${destinations.length===1?'':'s'}.`;
           result.className='publish-result success';
         }
       }catch(error){result.textContent=error.message;result.className='publish-result error';}
-      finally{setButtonBusy(button,false);button.disabled=false;}
+      finally{setButtonBusy(button,false);button.disabled=false;syncPublishMode();}
     });
   }
 }

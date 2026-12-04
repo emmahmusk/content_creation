@@ -84,8 +84,41 @@
           <section id="repurpose" class="clipper-tools-section"><h2>Ready-to-edit copy</h2><div class="repurpose-list">{% for asset in clip.repurpose_assets.all %}<article data-asset-id="{{ asset.id }}"><header><div><span>{{ asset.get_kind_display }}</span><h3>{{ asset.title }}</h3></div><button class="text-button asset-copy" type="button">Copy</button></header><textarea>{{ asset.content }}</textarea><footer><button data-operation="regenerate">Regenerate</button><button data-operation="improve">Improve</button><button data-operation="shorten">Shorten</button><button class="asset-save">Save edits</button></footer></article>{% endfor %}</div></section>
           <section id="publish" class="clipper-tools-section publishing-panel"><h2>Publishing</h2>
             {% if youtube_account %}<p class="publish-account-status">YouTube connected: <strong>{{ youtube_account.channel_title|default:youtube_account.channel_id }}</strong> · <a href="{% url 'youtube-connect' %}?next={{ request.path|urlencode }}">Change account</a></p>
-            {% else %}<p class="publish-account-status">Connect YouTube to publish a clip now. {% url 'youtube-connect' as youtube_connect_url %}<a href="{{ youtube_connect_url }}?next={{ request.path|urlencode }}">Connect YouTube</a></p>{% endif %}
-            <form class="publication-form"><div class="destination-list">{% for handle in social_handles %}<label data-platform="{{ handle.platform }}"><input type="checkbox" name="destination" value="{{ handle.id }}"><span class="publishing-destination-logo">{% include 'shared/_platform_icon.html' with platform=handle.platform %}</span><span>{{ handle.get_platform_display }}</span><b>{{ handle.handle }}</b></label>{% empty %}<a href="{% url 'profile' %}">Add your first social profile →</a>{% endfor %}</div><div class="publish-customization"><label>Title<input name="title" value="{{ clip.title }}" maxlength="100"></label><label>Description<textarea name="caption">{{ clip.caption }}</textarea></label><label>Action<select name="action"><option value="draft">Save as draft</option><option value="publish">Publish to YouTube now</option></select></label><label class="privacy-field hidden">YouTube visibility<select name="privacy_status"><option value="unlisted" selected>Unlisted · only people with the link</option><option value="private">Private · only you</option><option value="public">Public · everyone</option></select></label></div><button class="btn" type="submit">Save draft</button><p class="publish-result" role="status" aria-live="polite"></p></form></section>
+            {% else %}<p class="publish-account-status">Connect YouTube to publish clips there. <a href="{% url 'youtube-connect' %}?next={{ request.path|urlencode }}">Connect YouTube</a></p>{% endif %}
+            {% if tiktok_account %}<p class="publish-account-status">TikTok connected: <strong>{{ tiktok_account.display_name|default:tiktok_account.username }}</strong> · <a href="{% url 'tiktok-connect' %}?next={{ request.path|urlencode }}">Change account</a></p>
+            {% else %}<p class="publish-account-status">Connect TikTok to send a draft or publish directly. <a href="{% url 'tiktok-connect' %}?next={{ request.path|urlencode }}">Connect TikTok</a></p>{% endif %}
+            <form class="publication-form" data-tiktok-info-url="{% url 'tiktok-creator-info' %}" data-clip-duration="{{ clip.duration_seconds }}">
+              <div class="destination-list">{% for handle in social_handles %}<label data-platform="{{ handle.platform }}"><input type="checkbox" name="destination" value="{{ handle.id }}"><span class="publishing-destination-logo">{% include 'shared/_platform_icon.html' with platform=handle.platform %}</span><span>{{ handle.get_platform_display }}</span><b>{{ handle.handle }}</b></label>{% empty %}<a href="{% url 'profile' %}">Add your first social profile →</a>{% endfor %}</div>
+              <div class="publish-customization">
+                <label class="youtube-title-field">Title<input name="title" value="{{ clip.title }}" maxlength="100"></label>
+                <label class="caption-field">Description<textarea name="caption">{{ clip.caption }}</textarea></label>
+                <label>Action<select name="action"><option value="draft">Save draft in Kraftaa</option>{% if tiktok_account and 'video.upload' in tiktok_account.scopes %}<option value="tiktok_draft" data-platform-action="tiktok">Send draft to TikTok inbox</option>{% endif %}{% if youtube_account %}<option value="publish" data-platform-action="youtube">Publish to YouTube</option>{% endif %}{% if tiktok_account and 'video.publish' in tiktok_account.scopes %}<option value="publish" data-platform-action="tiktok">Publish to TikTok</option>{% endif %}</select></label>
+                <label class="privacy-field hidden">YouTube visibility<select name="privacy_status"><option value="unlisted" selected>Unlisted · only people with the link</option><option value="private">Private · only you</option><option value="public">Public · everyone</option></select></label>
+              </div>
+              <section class="tiktok-post-settings hidden" data-tiktok-settings aria-labelledby="tiktok-post-title">
+                <h3 id="tiktok-post-title">Review your TikTok post</h3>
+                <video class="tiktok-post-preview" controls playsinline preload="metadata" src="{{ clip.video_url }}" aria-label="Preview of the clip to send to TikTok"></video>
+                <p class="tiktok-creator-note" data-tiktok-creator-note>Loading TikTok account settings…</p>
+                <label class="tiktok-privacy-field">Who can watch this video?<select name="tiktok_privacy" required><option value="" selected disabled>Choose visibility</option></select></label>
+                <fieldset class="tiktok-interactions"><legend>Allow these interactions</legend>
+                  <label><input type="checkbox" name="allow_comments"> Comments</label>
+                  <label><input type="checkbox" name="allow_duet"> Duet</label>
+                  <label><input type="checkbox" name="allow_stitch"> Stitch</label>
+                </fieldset>
+                <label class="tiktok-commercial-switch"><input type="checkbox" name="commercial_content"> This video promotes a brand, product or service</label>
+                <div class="tiktok-brand-options hidden" data-brand-options>
+                  <label><input type="checkbox" name="brand_organic_toggle"> My own brand or business</label>
+                  <label><input type="checkbox" name="brand_content_toggle"> A third-party brand (paid partnership)</label>
+                </div>
+                <p class="tiktok-commercial-declaration hidden" data-commercial-declaration role="status"></p>
+                <label class="tiktok-ai-label"><input type="checkbox" name="is_aigc"> This video contains AI-generated content</label>
+                <label class="tiktok-consent"><input type="checkbox" name="tiktok_consent"> I confirm I have the rights to this clip and agree to send it to the TikTok account shown above.</label>
+                <label class="tiktok-policy-consent"><input type="checkbox" name="tiktok_policy_consent"> <span data-tiktok-declaration>By posting, you agree to TikTok’s Music Usage Confirmation.</span></label>
+                <p class="tiktok-duration-error hidden" data-tiktok-duration-error role="alert"></p>
+              </section>
+              <button class="btn" type="submit">Save draft</button><p class="publish-result" role="status" aria-live="polite"></p>
+            </form>
+          </section>
         </div>
       </details>
     </div>
