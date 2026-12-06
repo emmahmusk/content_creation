@@ -1,48 +1,120 @@
-{% extends 'base.html' %}{% load static %}
+{% extends 'base.html' %}
+{% load static %}
 {% block title %}Create your workspace | Kraftaa{% endblock %}
 {% block meta_robots %}noindex,follow{% endblock %}
 {% block body_class %}auth-page{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{% static 'css/auth-art.css' %}?v=20261118a">{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/auth-art.css' %}?v=20261206c">{% endblock %}
 {% block content %}
 <section class="auth-shell register-shell">
-  <div class="auth-story"><div class="auth-story-inner"><div class="auth-kicker">Built for high-volume content teams</div><h1 class="calm-display"><span>One source.</span><em>A finished clip batch.</em></h1><p>Find strong moments, choose what matters, and finish clips without wasting production budget.</p><ul class="auth-benefits"><li><i>✦</i><div><strong>Explainable clip discovery</strong><span>Know why each moment deserves your editors’ time.</span></div></li><li><i>⌁</i><div><strong>Approval before production</strong><span>Spend rendering and generation only on clips you keep.</span></div></li><li><i>↗</i><div><strong>Automated finishing</strong><span>B-roll, captions, hooks, reframing, and batch exports in one flow.</span></div></li></ul></div></div>
-  <div class="auth-form-wrap"><div class="form-card form-card-wide"><div class="auth-card-top"><a class="brand auth-brand kraftaa-brand" href="/" aria-label="Kraftaa home"><img class="kraftaa-wordmark" src="{% static 'images/kraftaa-wordmark.png' %}" alt=""></a><a class="auth-back" href="{% url 'home' %}"><span>←</span> Back to home</a></div><div class="eyebrow">CREATE YOUR ACCOUNT</div><h2>Start creating clips</h2><p>Join Kraftaa and get 4 free clip credits to try your first batch. Tell us a little about your work so we can tailor clip suggestions and exports to you.</p>
-    <form method="post" class="register-form" novalidate>{% csrf_token %}{{ form.non_field_errors }}
-      <input type="hidden" name="next" value="{{ registration_next }}">
-      <div class="registration-grid">
-        <div class="form-field">{{ form.username.label_tag }}{{ form.username }}{{ form.username.errors }}</div><div class="form-field">{{ form.email.label_tag }}{{ form.email }}{{ form.email.errors }}</div>
-        <div class="form-field">{{ form.organization.label_tag }}{{ form.organization }}{{ form.organization.errors }}</div><div class="form-field">{{ form.audience_type.label_tag }}{{ form.audience_type }}{{ form.audience_type.errors }}</div>
+  <div class="auth-story">
+    <div class="auth-story-inner">
+      <div class="auth-kicker">A simple start for every creator</div>
+      <h1 class="calm-display"><span>Start with a video.</span><em>Leave with clips.</em></h1>
+      <p>Find the moments worth sharing, shape them into polished clips, and grow from the content you already make.</p>
+      <ul class="auth-benefits">
+        <li><i>01</i><div><strong>Bring a video</strong><span>Start with a recording or link you already have.</span></div></li>
+        <li><i>02</i><div><strong>Choose your moments</strong><span>Review suggestions and keep the clips you like.</span></div></li>
+        <li><i>03</i><div><strong>Share with confidence</strong><span>Export polished clips with captions, ready to post.</span></div></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="auth-form-wrap">
+    <div class="form-card form-card-wide register-card">
+      <div class="auth-card-top">
+        <a class="brand auth-brand kraftaa-brand" href="/" aria-label="Kraftaa home"><img class="kraftaa-wordmark" src="{% static 'images/kraftaa-wordmark.png' %}" alt="Kraftaa"></a>
+        <a class="auth-back" href="{% url 'home' %}"><span aria-hidden="true">←</span> Back to home</a>
       </div>
-      <details{% if form.referral_code.value or form.referral_code.errors %} open{% endif %}><summary>Have a referral invitation?</summary><div class="form-field">{{ form.referral_code.label_tag }}{{ form.referral_code }}{{ form.referral_code.errors }}<small>Your signup will be attributed to this partner. You can remove the code before creating your account.</small></div></details>
-      <section class="registration-socials" data-social-registration data-max-profiles="{{ social_platform_limit }}" data-prefix="social">
-        {{ social_formset.management_form }}
-        <header class="social-registration-header"><div><span>SOCIAL PROFILES</span><p>Optional now. Add every platform where you create or publish.</p></div><button class="social-profile-add" type="button" data-social-add aria-controls="social-profile-list"><span>Add social profile</span><b aria-hidden="true">+</b></button></header>
-        {{ social_formset.non_form_errors }}
-        <div class="social-profile-list" id="social-profile-list" data-social-list>
-          {% for social_form in social_formset %}
-          <div class="social-profile-row{% if social_form.DELETE.value %} is-deleted{% endif %}" data-social-row>
-            {{ social_form.DELETE.as_hidden }}
-            <div class="form-field social-platform-field">{{ social_form.platform.label_tag }}{{ social_form.platform }}{{ social_form.platform.errors }}</div>
-            <div class="form-field social-handle-field">{{ social_form.handle.label_tag }}{{ social_form.handle }}{{ social_form.handle.errors }}</div>
-            <button class="social-profile-remove" type="button" data-social-remove aria-label="Remove social profile"><span aria-hidden="true">&times;</span></button>
-            {{ social_form.non_field_errors }}
+
+      <div class="eyebrow">CREATE YOUR ACCOUNT</div>
+      <h2>Let’s get you started.</h2>
+      <p class="register-intro">Create your account in a few simple steps. Your first 4 clip credits are on us.</p>
+
+      <form method="post" class="register-form" novalidate>
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <input type="hidden" name="next" value="{{ registration_next }}">
+
+        <section class="register-section" aria-labelledby="register-account-heading">
+          <header class="register-section-heading">
+            <p id="register-account-heading">The basics</p>
+          </header>
+          <div class="registration-grid">
+            <div class="form-field">{{ form.username.label_tag }}{{ form.username }}{{ form.username.errors }}</div>
+            <div class="form-field">{{ form.email.label_tag }}{{ form.email }}{{ form.email.errors }}</div>
+            <div class="form-field">{{ form.audience_type.label_tag }}{{ form.audience_type }}{{ form.audience_type.errors }}</div>
+            <div class="form-field">{{ form.organization.label_tag }}{{ form.organization }}{{ form.organization.errors }}</div>
           </div>
-          {% endfor %}
-        </div>
-        <p class="social-profile-count"><span data-social-count>1 of {{ social_platform_limit }}</span> platform slots used</p>
-        <template data-social-template>
-          <div class="social-profile-row" data-social-row>
-            {{ social_formset.empty_form.DELETE.as_hidden }}
-            <div class="form-field social-platform-field">{{ social_formset.empty_form.platform.label_tag }}{{ social_formset.empty_form.platform }}{{ social_formset.empty_form.platform.errors }}</div>
-            <div class="form-field social-handle-field">{{ social_formset.empty_form.handle.label_tag }}{{ social_formset.empty_form.handle }}{{ social_formset.empty_form.handle.errors }}</div>
-            <button class="social-profile-remove" type="button" data-social-remove aria-label="Remove social profile"><span aria-hidden="true">&times;</span></button>
+        </section>
+
+        <details class="register-disclosure referral-disclosure"{% if referral_section_open %} open{% endif %}>
+          <summary>
+            <span class="disclosure-copy">
+              <strong>{% if referral_invite_applied %}Creator invitation applied{% else %}Have an invitation code?{% endif %}</strong>
+              <small>{% if referral_invite_applied %}Your creator invite is attached to this signup.{% else %}Optional · You can continue without one.{% endif %}</small>
+            </span>
+            <span class="disclosure-action">{% if referral_invite_applied %}Review{% else %}Add code{% endif %}</span>
+          </summary>
+          <div class="register-disclosure-body">
+            <div class="form-field">{{ form.referral_code.label_tag }}{{ form.referral_code }}{{ form.referral_code.errors }}<small>Your invitation is optional. Clear the field if you’d rather not use it.</small></div>
           </div>
-        </template>
-      </section>
-      <section class="security-fields"><header><span>SECURITY</span><p>Use eight or more characters that are difficult to guess.</p></header><div class="security-grid"><div class="form-field">{{ form.password1.label_tag }}{{ form.password1 }}{{ form.password1.errors }}</div><div class="form-field">{{ form.password2.label_tag }}{{ form.password2 }}{{ form.password2.errors }}</div></div>{% if form.password1.help_text %}<div class="password-guidance">{{ form.password1.help_text|safe }}</div>{% endif %}</section>
-      <button class="btn btn-block register-submit" type="submit" data-loading-text="Creating your workspace…"><span>Create account</span><b>→</b></button>
-      <p class="policy-notice">Read our <a href="{% url 'privacy-policy' %}">Privacy Policy</a> and <a href="{% url 'terms-of-service' %}">Terms of Service</a> before creating your account.</p>
-    </form><p class="form-foot">Already have a workspace? <a href="{% url 'login' %}">Log in</a></p>
-  </div></div>
+        </details>
+
+        <details class="register-disclosure social-disclosure"{% if social_section_open %} open{% endif %}>
+          <summary>
+            <span class="disclosure-copy">
+              <strong>Add your social profiles</strong>
+              <small>Optional · You can add these later from your profile.</small>
+            </span>
+            <span class="disclosure-action">Optional</span>
+          </summary>
+          <section class="registration-socials" data-social-registration data-max-profiles="{{ social_platform_limit }}" data-prefix="social">
+            {{ social_formset.management_form }}
+            <header class="social-registration-header">
+              <div><span>YOUR CREATOR PROFILES</span><p>Add the platforms where you create or publish.</p></div>
+              <button class="social-profile-add" type="button" data-social-add aria-controls="social-profile-list"><span>Add profile</span><b aria-hidden="true">+</b></button>
+            </header>
+            {{ social_formset.non_form_errors }}
+            <div class="social-profile-list" id="social-profile-list" data-social-list>
+              {% for social_form in social_formset %}
+              <div class="social-profile-row{% if social_form.DELETE.value %} is-deleted{% endif %}" data-social-row>
+                {{ social_form.DELETE.as_hidden }}
+                <div class="form-field social-platform-field">{{ social_form.platform.label_tag }}{{ social_form.platform }}{{ social_form.platform.errors }}</div>
+                <div class="form-field social-handle-field">{{ social_form.handle.label_tag }}{{ social_form.handle }}{{ social_form.handle.errors }}</div>
+                <button class="social-profile-remove" type="button" data-social-remove aria-label="Remove social profile"><span aria-hidden="true">&times;</span></button>
+                {{ social_form.non_field_errors }}
+              </div>
+              {% endfor %}
+            </div>
+            <p class="social-profile-count"><span data-social-count>1 of {{ social_platform_limit }}</span> platform slots used</p>
+            <template data-social-template>
+              <div class="social-profile-row" data-social-row>
+                {{ social_formset.empty_form.DELETE.as_hidden }}
+                <div class="form-field social-platform-field">{{ social_formset.empty_form.platform.label_tag }}{{ social_formset.empty_form.platform }}{{ social_formset.empty_form.platform.errors }}</div>
+                <div class="form-field social-handle-field">{{ social_formset.empty_form.handle.label_tag }}{{ social_formset.empty_form.handle }}{{ social_formset.empty_form.handle.errors }}</div>
+                <button class="social-profile-remove" type="button" data-social-remove aria-label="Remove social profile"><span aria-hidden="true">&times;</span></button>
+              </div>
+            </template>
+          </section>
+        </details>
+
+        <section class="security-fields register-section" aria-labelledby="register-security-heading">
+          <header class="register-section-heading">
+            <span>SECURE YOUR ACCOUNT</span>
+            <p id="register-security-heading">Create a password for your account</p>
+          </header>
+          <div class="security-grid">
+            <div class="form-field">{{ form.password1.label_tag }}{{ form.password1 }}{{ form.password1.errors }}</div>
+            <div class="form-field">{{ form.password2.label_tag }}{{ form.password2 }}{{ form.password2.errors }}</div>
+          </div>
+          {% if form.password1.help_text %}<div class="password-guidance">{{ form.password1.help_text|safe }}</div>{% endif %}
+        </section>
+
+        <button class="btn btn-block register-submit" type="submit" data-loading-text="Creating your workspace…"><span>Create my account</span><b aria-hidden="true">→</b></button>
+        <p class="policy-notice">Read our <a href="{% url 'privacy-policy' %}">Privacy Policy</a> and <a href="{% url 'terms-of-service' %}">Terms of Service</a> before creating your account.</p>
+      </form>
+      <p class="form-foot">Already have a workspace? <a href="{% url 'login' %}">Log in</a></p>
+    </div>
+  </div>
 </section>
 {% endblock %}

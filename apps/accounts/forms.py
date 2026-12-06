@@ -11,10 +11,12 @@ class RegistrationSocialHandleForm(forms.Form):
     platform = forms.ChoiceField(
         choices=[("", "Choose a platform"), *SocialHandle.Platform.choices],
         label="Platform",
+        required=False,
     )
     handle = forms.CharField(
         max_length=160,
         label="Handle or profile URL",
+        required=False,
         widget=forms.TextInput(attrs={"placeholder": "@yourhandle"}),
     )
 
@@ -32,7 +34,14 @@ class BaseRegistrationSocialHandleFormSet(BaseFormSet):
             if self.can_delete and self._should_delete_form(form):
                 continue
             platform = form.cleaned_data.get("platform")
-            if not platform:
+            handle = form.cleaned_data.get("handle", "").strip()
+            if not platform and not handle:
+                continue
+            if platform and not handle:
+                form.add_error("handle", "Add the matching username or profile link.")
+                continue
+            if handle and not platform:
+                form.add_error("platform", "Choose the platform for this profile.")
                 continue
             if platform in seen:
                 form.add_error("platform", "Choose each social platform only once.")
@@ -49,10 +58,10 @@ RegistrationSocialHandleFormSet = formset_factory(
 )
 
 class RegistrationForm(UserCreationForm):
-    email = forms.EmailField()
+    email = forms.EmailField(widget=forms.EmailInput(attrs={"autocomplete": "email", "placeholder": "you@example.com"}))
     referral_code = forms.CharField(max_length=32, required=False, label="Referral code (optional)",
         widget=forms.TextInput(attrs={"autocomplete": "off", "placeholder": "An invitation from a Kraftaa partner"}))
-    organization = forms.CharField(max_length=160, required=False)
+    organization = forms.CharField(max_length=160, required=False, widget=forms.TextInput(attrs={"autocomplete": "organization", "placeholder": "Studio or brand name (optional)"}))
     audience_type = forms.ChoiceField(choices=CustomerProfile.Audience.choices)
     class Meta:
         model = User
@@ -60,6 +69,10 @@ class RegistrationForm(UserCreationForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.label_suffix = ""
+        self.fields["username"].widget.attrs.update({"autocomplete": "username", "placeholder": "Choose a username"})
+        self.fields["organization"].label = "Organization (optional)"
+        self.fields["audience_type"].label = "Which option best describes your work?"
+        self.fields["audience_type"].choices = [("", "Choose what fits you"), *CustomerProfile.Audience.choices]
     def save(self, commit=True):
         user = super().save(commit)
         if commit:

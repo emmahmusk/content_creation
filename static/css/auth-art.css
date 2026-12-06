@@ -4,3 +4,17 @@
 .auth-page .auth-story h1,.auth-page .auth-story-inner>p{text-shadow:0 2px 20px #080a0fcc}
 .auth-page .auth-proof{background:#11151dcc;border-color:#ffffff2b}
 @media(max-width:760px){.auth-page .auth-story::before{background-size:min(78%,420px);background-position:right center;opacity:.5}}
+
+/* Registration should feel calm and task-focused; keep the product artwork for other auth pages. */
+.auth-page .register-shell .auth-story{background:radial-gradient(ellipse at 18% 85%,rgba(50,76,130,.22),transparent 48%),linear-gradient(145deg,#12141a,#0d0f14 72%)}
+.auth-page .register-shell .auth-story::before{display:none}
+.auth-page .register-shell .auth-story h1{max-width:none;font-size:clamp(42px,3.4vw,58px)}
+.auth-page .register-shell .auth-kicker:before{display:none}
+.auth-page .register-shell .auth-story h1 em{color:#aebcff}
+.auth-page .register-shell .auth-benefits{margin-top:36px}
+.auth-page .register-shell .auth-benefits li{gap:14px;padding:16px 0;border-color:#ffffff12}
+.auth-page .register-shell .auth-benefits li>i{width:34px;height:34px;border:1px solid #ffffff16;border-radius:10px;background:#ffffff08;color:#aebcff;font-size:9px;font-weight:800;font-style:normal}
+.auth-page .register-shell .auth-benefits strong{font-size:13px}
+.auth-page .register-shell .auth-benefits span{max-width:33ch;color:#a3a7b3;font-size:11px;line-height:1.45}
+@media(max-width:1000px){.auth-page .register-shell .auth-story-inner{max-width:660px}.auth-page .register-shell .auth-story h1{max-width:none;font-size:clamp(38px,6vw,54px)}}
+@media(max-width:760px){.auth-page .register-shell .auth-story::before{display:none}}

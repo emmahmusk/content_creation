@@ -40,6 +40,14 @@ def register(request):
     if not url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
         next_url = ""
     social_formset = RegistrationSocialHandleFormSet(request.POST or None, prefix="social")
+    referral_value = form["referral_code"].value()
+    referral_invite_applied = bool(referral_value)
+    referral_section_open = bool(form["referral_code"].errors)
+    social_section_open = request.method == "POST" and (
+        any(social_formset.errors)
+        or bool(social_formset.non_form_errors())
+        or any(social_form.has_changed() for social_form in social_formset.forms)
+    )
     if request.method == "POST" and form.is_valid() and social_formset.is_valid():
         with transaction.atomic():
             user = form.save()
@@ -67,6 +75,9 @@ def register(request):
         "social_formset": social_formset,
         "social_platform_limit": MAX_REGISTRATION_SOCIAL_PROFILES,
         "registration_next": next_url,
+        "referral_invite_applied": referral_invite_applied,
+        "referral_section_open": referral_section_open,
+        "social_section_open": social_section_open,
     })
 
 @login_required

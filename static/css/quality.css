@@ -23,6 +23,57 @@ button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}button,a,
 
 /* Compact login composition. */
 @media(min-width:761px){.login-shell{height:100svh;min-height:620px;overflow:hidden;grid-template-columns:minmax(390px,.82fr) minmax(520px,1.18fr)}.login-shell .auth-story{height:100svh;min-height:620px;padding:clamp(44px,5vw,76px)}.login-shell .auth-story h1{max-width:650px;margin:26px 0;font-size:clamp(52px,4.8vw,74px);line-height:.95}.login-shell .auth-story>div>p{max-width:510px;font-size:15px;line-height:1.6}.login-shell .auth-proof{max-width:520px;margin-top:34px;padding:15px}.login-shell .auth-form-wrap{display:grid;place-items:center;height:100svh;min-height:620px;padding:32px clamp(34px,5vw,72px)}.login-shell .form-card{width:min(500px,100%)}.login-shell .auth-brand{margin-bottom:38px}.login-shell .form-card .eyebrow{margin-bottom:9px;font-size:9px}.login-shell .form-card h2{margin-bottom:7px;font-size:36px}.login-shell .form-card>p{margin-bottom:22px;font-size:14px}.login-shell .stacked-form p{margin:11px 0;gap:6px}.login-shell .stacked-form label{font-size:10px}.login-shell .stacked-form input{height:46px}.login-shell .stacked-form .btn{min-height:48px;margin-top:15px}.login-shell .form-foot{margin-top:17px!important;font-size:11px}}
+
+/* Registration refresh: calm, single-column onboarding with optional details tucked away. */
+.register-shell .form-card-wide{width:min(590px,100%)}
+.register-shell .auth-card-top{position:sticky;top:0;z-index:20;margin:0 0 22px;padding:14px 0 12px;background:var(--canvas);border-bottom:1px solid color-mix(in srgb,var(--rule) 70%,transparent);}
+.register-shell .auth-card-top .auth-back{white-space:nowrap}
+.register-shell .registration-grid,.register-shell .security-grid{grid-template-columns:minmax(0,1fr);gap:16px}
+.register-shell .registration-grid{gap:15px}
+.register-shell .form-field label{font-size:12px;margin-bottom:7px}
+.register-shell .form-field input,.register-shell .form-field select{height:50px;font-size:14px;border-radius:10px}
+.register-shell .form-card h2{font-size:clamp(34px,3vw,42px);margin-bottom:8px}
+.register-shell .form-card>p.register-intro{max-width:48ch;margin-bottom:25px;font-size:15px;line-height:1.55}
+.register-section-heading{display:flex;flex-direction:column;gap:4px;margin-bottom:14px}
+.register-section-heading>span{color:var(--accent);font-size:9px;font-weight:800;letter-spacing:.16em}
+.register-section-heading>p{margin:0;color:var(--text-primary);font-size:15px;font-weight:750}
+.register-shell .register-section{margin:0}
+.register-shell .security-fields{margin-top:26px;padding-top:22px}
+.register-shell .security-fields>header{display:flex;margin-bottom:14px}
+.register-shell .security-fields>.register-section-heading{align-items:flex-start;justify-content:flex-start}
+.register-shell .security-fields>header p{font-size:15px}
+.register-shell .security-fields>header span{font-size:9px}
+.register-shell .password-guidance{font-size:11px;padding:12px 14px;line-height:1.5}
+.register-shell .password-guidance ul{grid-template-columns:1fr 1fr;gap:6px 18px}
+.register-shell .register-submit{min-height:56px;margin-top:23px;padding-inline:20px}
+.register-shell .register-submit span{font-size:14px}
+.register-shell .form-foot{margin-top:19px!important}
+.register-disclosure{margin-top:16px;border:1px solid var(--rule);border-radius:12px;background:var(--canvas-soft);overflow:hidden}
+.register-disclosure>summary{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:66px;padding:12px 15px;cursor:pointer;list-style:none}
+.register-disclosure>summary::-webkit-details-marker{display:none}
+.register-disclosure>summary:after{content:"+";order:2;display:grid;flex:none;width:27px;height:27px;place-items:center;border:1px solid var(--rule);border-radius:50%;color:var(--text-secondary);font-size:17px;line-height:1}
+.register-disclosure[open]>summary:after{content:"−"}
+.disclosure-copy{display:flex;min-width:0;flex-direction:column;gap:4px}
+.disclosure-copy strong{color:var(--text-primary);font-size:12px;font-weight:750}
+.disclosure-copy small{color:var(--text-secondary);font-size:11px;line-height:1.4}
+.disclosure-action{order:1;margin-left:auto;color:var(--accent);font-size:10px;font-weight:750;white-space:nowrap}
+.register-disclosure-body{padding:0 15px 15px}
+.register-disclosure-body .form-field>small{margin-top:8px;color:var(--text-secondary);font-size:11px;line-height:1.5}
+.register-shell .registration-socials{margin:0;padding:0 15px 14px;border:0}
+.register-shell .social-registration-header{margin-bottom:10px}
+.register-shell .social-registration-header span{font-size:9px}
+.register-shell .social-registration-header p{font-size:11px}
+.register-shell .social-profile-row{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr) 38px;gap:10px;padding:10px}
+.register-shell .social-profile-row .form-field label{font-size:10px}
+.register-shell .social-profile-row .form-field input,.register-shell .social-profile-row .form-field select{height:44px;font-size:13px}
+.register-shell .social-profile-remove{width:38px;height:44px}
+.register-shell .social-profile-count{font-size:10px}
+.register-shell .policy-notice{margin-top:14px;font-size:10px;line-height:1.55}
+@media(min-width:1001px){.register-shell{grid-template-columns:minmax(400px,.82fr) minmax(620px,1.18fr)}.register-shell .auth-form-wrap{padding-top:30px;padding-bottom:30px}.register-shell .auth-brand{margin-bottom:24px}.register-shell .form-card .eyebrow{margin-bottom:10px;font-size:9px}.register-shell .form-card h2{font-size:36px}.register-shell .form-card>p.register-intro{font-size:14px;margin-bottom:22px}.register-shell .registration-grid{gap:13px}.register-shell .form-field input,.register-shell .form-field select{height:46px}.register-shell .security-fields{margin-top:21px;padding-top:19px}.register-shell .register-submit{min-height:52px;margin-top:18px}.register-shell .register-disclosure>summary{min-height:60px}}
+@media(max-width:1000px){.register-shell .auth-story{min-height:0;padding:34px clamp(24px,7vw,64px) 25px}.register-shell .auth-story h1{margin:18px 0;font-size:clamp(42px,8vw,64px)}.register-shell .auth-story>div>p{font-size:15px;line-height:1.55}.register-shell .auth-benefits{margin-top:18px}.register-shell .auth-benefits li{padding:8px 0}.register-shell .auth-form-wrap{padding-top:36px;padding-bottom:52px}.register-shell .form-card-wide{width:min(590px,100%)}}
+@media(max-width:760px){.register-shell .auth-story{padding:27px 20px 22px}.register-shell .auth-kicker{font-size:9px}.register-shell .auth-story h1{margin:15px 0;font-size:clamp(38px,11vw,54px)}.register-shell .auth-story>div>p{font-size:14px}.register-shell .auth-benefits{display:none}.register-shell .auth-form-wrap{padding:28px 20px 44px}.register-shell .auth-card-top{gap:12px;margin-bottom:30px}.register-shell .auth-brand{margin:0!important}.register-shell .form-card h2{font-size:34px}.register-shell .form-card>p.register-intro{font-size:14px;margin-bottom:22px}.register-shell .registration-grid,.register-shell .security-grid{gap:15px}.register-shell .security-fields{margin-top:23px;padding-top:20px}.register-shell .security-fields>header{display:flex;gap:10px}.register-shell .security-fields>header p{margin:0;font-size:14px}.register-shell .password-guidance ul{grid-template-columns:1fr}.register-shell .register-disclosure>summary{min-height:64px;padding-inline:13px}.register-shell .disclosure-action{display:none}.register-shell .registration-socials{padding-inline:12px}.register-shell .social-registration-header{align-items:flex-start}.register-shell .social-registration-header p{max-width:26ch}.register-shell .social-profile-row{grid-template-columns:minmax(0,1fr) 42px;gap:10px;padding:11px}.register-shell .social-platform-field{grid-column:1}.register-shell .social-handle-field{grid-column:1/-1;grid-row:2}.register-shell .social-profile-remove{grid-column:2;grid-row:1;width:42px;height:50px}.register-shell .register-submit{width:100%;min-height:54px}.register-shell .policy-notice{font-size:10px}}
+@media(max-width:420px){.register-shell .auth-form-wrap{padding-inline:17px}.register-shell .auth-card-top{align-items:center}.register-shell .auth-card-top .auth-back{font-size:11px}.register-shell .register-disclosure>summary{gap:8px;padding-inline:11px}.register-shell .disclosure-copy strong{font-size:11px}.register-shell .disclosure-copy small{font-size:10px}}
+@media(min-width:761px){.register-shell .registration-grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;row-gap:14px}}
 @media(min-width:761px) and (max-height:700px){.login-shell .auth-story{padding-block:34px}.login-shell .auth-story h1{font-size:52px}.login-shell .auth-proof{margin-top:22px}.login-shell .auth-form-wrap{padding-block:24px}.login-shell .auth-brand{margin-bottom:25px}}
 
 /* Accessible password reveal control used by every authentication form. */

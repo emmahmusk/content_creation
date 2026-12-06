@@ -5,6 +5,7 @@
   if(!heading||!primary||!secondary)return;
   const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
   const captions=[
+    ['Start with a video.','Leave with clips.'],
     ['Turn long videos into clips.','Ready for Reels, Shorts, & TikTok.'],
     ['Turn your podcast into more.','Give every great conversation another life.'],
     ['Make your streams go further.','Share the moments your audience loved.'],
@@ -18,7 +19,7 @@
     if(motion.matches||document.hidden)return;
     timer=setInterval(()=>{
       heading.classList.add('hero-caption-changing');
-      swapTimer=setTimeout(()=>{index=(index+1)%captions.length;primary.textContent=captions[index][0];secondary.textContent=captions[index][1];heading.classList.remove('hero-caption-changing');},250);
+      swapTimer=setTimeout(()=>{index=(index+1)%captions.length;primary.textContent=captions[index][0];secondary.textContent=captions[index][1];heading.classList.remove('hero-caption-changing');},320);
     },8000);
   };
   document.addEventListener('visibilitychange',start);

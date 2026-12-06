@@ -1,3 +1,4 @@
-.landing-page .hero h1[data-hero-heading]>span{transition:opacity .25s ease,transform .25s ease}
-.landing-page .hero h1.hero-caption-changing>span{opacity:0;transform:translateY(5px)}
+.landing-page .hero h1[data-hero-heading]>span{transition:opacity .3s cubic-bezier(.2,.7,.2,1),transform .3s cubic-bezier(.2,.7,.2,1),filter .3s ease}
+.landing-page .hero h1[data-hero-heading]>span[data-hero-secondary]{transition-delay:.06s}
+.landing-page .hero h1.hero-caption-changing>span{opacity:0;filter:blur(7px);transform:translateY(10px)}
 @media(prefers-reduced-motion:reduce){.landing-page .hero h1[data-hero-heading]>span{transition:none}}
