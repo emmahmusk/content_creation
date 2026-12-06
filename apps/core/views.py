@@ -46,7 +46,7 @@ def clipper_marketplace(request):
             brief = form.save(commit=False)
             brief.creator = request.user
             brief.save()
-            messages.success(request, "Distribution brief saved as a draft. Review it before approval.")
+            messages.success(request, "Your clip plan is saved. Check the rules, then approve them when you are ready.")
             return redirect("clipper-marketplace")
     return render(request, "core/clipper_marketplace.html", {
         "briefs": briefs,
@@ -61,7 +61,7 @@ def edit_distribution_brief(request, pk):
     form = DistributionBriefForm(request.POST or None, instance=brief, creator=request.user)
     if request.method == "POST" and form.is_valid():
         form.save()
-        messages.success(request, "Draft brief updated.")
+        messages.success(request, "Your clip plan has been updated.")
         return redirect("clipper-marketplace")
     return render(request, "core/edit_distribution_brief.html", {"brief": brief, "form": form})
 
@@ -73,7 +73,7 @@ def approve_distribution_brief(request, pk):
     brief.status = DistributionBrief.Status.APPROVED
     brief.approved_at = timezone.now()
     brief.save(update_fields=["status", "approved_at"])
-    messages.success(request, "Brief approved. You can now record published posts against it.")
+    messages.success(request, "Clip plan approved. Share these rules with your clipper; you can add post links here later.")
     return redirect("clipper-marketplace")
 
 
@@ -83,7 +83,7 @@ def revoke_distribution_brief(request, pk):
     brief = get_object_or_404(DistributionBrief, pk=pk, creator=request.user, status=DistributionBrief.Status.APPROVED)
     brief.status = DistributionBrief.Status.REVOKED
     brief.save(update_fields=["status"])
-    messages.success(request, "Brief revoked. Tell any participating clippers to stop posting; existing posts remain in the log.")
+    messages.success(request, "Future posts stopped in this plan. Tell your clipper directly too; saved post links remain here.")
     return redirect("clipper-marketplace")
 
 
@@ -95,7 +95,7 @@ def distribution_post(request, pk):
         post = form.save(commit=False)
         post.brief = brief
         post.save()
-        messages.success(request, "Published post recorded.")
+        messages.success(request, "Post link saved.")
         return redirect("clipper-marketplace")
     return render(request, "core/distribution_post.html", {"brief": brief, "form": form})
 

@@ -1,37 +1,59 @@
 {% extends "base.html" %}{% load static %}
-{% block title %}Clipper Marketplace | Kraftaa{% endblock %}
+{% block title %}Clip distribution | Kraftaa{% endblock %}
 {% block extra_head %}<link rel="stylesheet" href="{% static 'css/clipper-marketplace.css' %}">{% endblock %}
 {% block content %}
-<div class="marketplace-page">
-  <section class="marketplace-hero">
-    <p class="marketplace-kicker">KRAFTAA / CLIPPER MARKETPLACE</p>
-    <h1>Turn approved clips into accountable distribution.</h1>
-    <p>Create a brief for a finished clip, approve exactly how it may be shared, and keep a record of every published post.</p>
-    <div class="marketplace-steps"><span>01 · Set the rules</span><span>02 · Approve the brief</span><span>03 · Record the posts</span></div>
+<div class="marketplace-page distribution-page">
+  <section class="marketplace-hero" aria-labelledby="distribution-title">
+    <div class="distribution-hero-copy">
+      <p class="marketplace-kicker">CLIP DISTRIBUTION · FOR CREATORS</p>
+      <h1 id="distribution-title">Your clips are ready. Help them travel further.</h1>
+      <p>Already working with a clipper or teammate? Set clear posting rules, approve the plan, and keep every post link together.</p>
+      <a class="marketplace-button" href="#create-clip-plan">Make a clip plan <span aria-hidden="true">↓</span></a>
+      <p class="distribution-fit-note"><strong>Made for creators who already have someone to post their clips.</strong> This page keeps your instructions and post links in one place.</p>
+    </div>
+    <div class="distribution-hero-guide" aria-label="How clip distribution works">
+      <p class="distribution-guide-label">A SIMPLE PLAN</p>
+      <ol><li><span>01</span>Pick a finished clip</li><li><span>02</span>Choose where it can go</li><li><span>03</span>Approve before it is shared</li></ol>
+    </div>
   </section>
-  <div class="marketplace-grid">
-    <section class="marketplace-card" aria-labelledby="brief-heading">
-      <p class="marketplace-kicker">CREATOR CONTROL</p><h2 id="brief-heading">Create a distribution brief</h2>
-      <p>Start with a rendered clip from one of your projects. Only you can view and approve the brief here.</p>
-      {% if not has_eligible_clips %}<p>No finished clips are ready yet. <a href="{% url 'orders:dashboard' %}">View your projects</a> to find one to distribute.</p>{% endif %}
+
+  <div class="marketplace-grid" id="create-clip-plan">
+    <section class="marketplace-card distribution-form-card" aria-labelledby="brief-heading">
+      <p class="marketplace-kicker">YOUR CLIP PLAN</p>
+      <h2 id="brief-heading">Set the posting rules</h2>
+      <p>Choose a finished clip and tell your clipper what to do. You can check everything before it is approved.</p>
+      <p class="marketplace-required-note">Answer the first four questions. Extra instructions are optional.</p>
+      {% if not has_eligible_clips %}
+      <div class="marketplace-empty-hint" role="status"><strong>No finished clips yet.</strong><p>When a clip is ready, it will show up here. You can check your projects in the meantime.</p><a href="{% url 'orders:dashboard' %}">View my projects</a></div>
+      {% endif %}
       <form method="post" class="marketplace-form">{% csrf_token %}
-        {% for field in form %}<div class="marketplace-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{% for error in field.errors %}<span class="marketplace-error">{{ error }}</span>{% endfor %}</div>{% endfor %}
-        <button type="submit" class="marketplace-button" {% if not has_eligible_clips %}disabled{% endif %}>Save draft brief</button>
+        {% if form.non_field_errors %}<div class="marketplace-error-summary" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="marketplace-field"><label for="{{ form.clip.id_for_label }}">1. Which clip should be posted?</label>{{ form.clip }}<small>{{ form.clip.help_text }}</small>{% for error in form.clip.errors %}<span class="marketplace-error">{{ error }}</span>{% endfor %}</div>
+        <div class="marketplace-field"><label for="{{ form.allowed_accounts.id_for_label }}">2. Which account can post it?</label>{{ form.allowed_accounts }}<small>{{ form.allowed_accounts.help_text }}</small>{% for error in form.allowed_accounts.errors %}<span class="marketplace-error">{{ error }}</span>{% endfor %}</div>
+        <fieldset class="marketplace-fieldset marketplace-platform-field"><legend>3. Where can it be posted?</legend><p>{{ form.platforms.help_text }}</p><div class="marketplace-platform-options">{{ form.platforms }}</div>{% for error in form.platforms.errors %}<span class="marketplace-error">{{ error }}</span>{% endfor %}
+          <div class="marketplace-field marketplace-other-platform">{{ form.other_platforms.label_tag }}{{ form.other_platforms }}<small>{{ form.other_platforms.help_text }}</small>{% for error in form.other_platforms.errors %}<span class="marketplace-error">{{ error }}</span>{% endfor %}</div>
+        </fieldset>
+        <div class="marketplace-field"><label for="{{ form.credit_line.id_for_label }}">4. What should the post say about you?</label>{{ form.credit_line }}<small>{{ form.credit_line.help_text }}</small>{% for error in form.credit_line.errors %}<span class="marketplace-error">{{ error }}</span>{% endfor %}</div>
+        <details class="marketplace-advanced"><summary>Add more instructions <span>(optional)</span></summary><div class="marketplace-advanced-fields">
+          {% for field in form %}{% if field.name == 'destination_url' or field.name == 'posting_window' or field.name == 'caption_rules' or field.name == 'editing_rules' %}<div class="marketplace-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{% for error in field.errors %}<span class="marketplace-error">{{ error }}</span>{% endfor %}</div>{% endif %}{% endfor %}
+        </div></details>
+        <button type="submit" class="marketplace-button" {% if not has_eligible_clips %}disabled{% endif %}>Save my clip plan <span aria-hidden="true">→</span></button>
       </form>
     </section>
+
     <section class="marketplace-records" aria-labelledby="briefs-heading">
-      <p class="marketplace-kicker">YOUR DISTRIBUTION</p><h2 id="briefs-heading">Briefs and posting log</h2>
+      <p class="marketplace-kicker">YOUR POSTS</p><h2 id="briefs-heading">Plans and post links</h2>
       {% for brief in briefs %}
       <article class="marketplace-card marketplace-brief">
-        <div class="marketplace-brief-head"><h3>{{ brief.clip.title }}</h3><span class="marketplace-status">{{ brief.get_status_display }}</span></div>
-        <p class="marketplace-source">{{ brief.clip.order.title }} · {{ brief.platforms }}</p>
-        <dl><div><dt>Permitted accounts</dt><dd>{{ brief.allowed_accounts|linebreaksbr }}</dd></div><div><dt>Required credit</dt><dd>{{ brief.credit_line }}</dd></div>{% if brief.destination_url %}<div><dt>Destination</dt><dd><a href="{{ brief.destination_url }}" rel="noopener noreferrer" target="_blank">{{ brief.destination_url }}</a></dd></div>{% endif %}{% if brief.posting_window %}<div><dt>Posting window</dt><dd>{{ brief.posting_window }}</dd></div>{% endif %}{% if brief.caption_rules %}<div><dt>Caption rules</dt><dd>{{ brief.caption_rules|linebreaksbr }}</dd></div>{% endif %}{% if brief.editing_rules %}<div><dt>Editing rules</dt><dd>{{ brief.editing_rules|linebreaksbr }}</dd></div>{% endif %}</dl>
-        {% if brief.status == 'draft' %}<div class="marketplace-actions"><a href="{% url 'edit-distribution-brief' brief.pk %}">Edit draft</a><form method="post" action="{% url 'approve-distribution-brief' brief.pk %}">{% csrf_token %}<button type="submit" class="marketplace-button">Approve this brief</button></form></div>{% elif brief.status == 'approved' %}<div class="marketplace-actions"><a class="marketplace-button" href="{% url 'distribution-post' brief.pk %}">Record a published post</a><form method="post" action="{% url 'revoke-distribution-brief' brief.pk %}">{% csrf_token %}<button type="submit" class="marketplace-link-button">Revoke future posting</button></form></div>{% endif %}
-        {% if brief.posts.all %}<div class="marketplace-posts"><h4>Published posts</h4>{% for post in brief.posts.all %}<p><strong>{{ post.clipper_name }}</strong> · {{ post.account }} · {{ post.platform }} · <a href="{{ post.post_url }}" rel="noopener noreferrer" target="_blank">View post</a><small>{{ post.posted_at|date:"M j, Y" }}</small></p>{% endfor %}</div>{% endif %}
+        <div class="marketplace-brief-head"><div><span class="marketplace-brief-label">CLIP</span><h3>{{ brief.clip.title }}</h3></div><span class="marketplace-status">{{ brief.get_status_display }}</span></div>
+        <p class="marketplace-source">{{ brief.clip.order.title }}</p>
+        <dl><div><dt>Who can post</dt><dd>{{ brief.allowed_accounts|linebreaksbr }}</dd></div><div><dt>Places to post</dt><dd>{{ brief.platforms }}</dd></div><div><dt>What to say</dt><dd>{{ brief.credit_line }}</dd></div>{% if brief.destination_url %}<div><dt>Link to share</dt><dd><a href="{{ brief.destination_url }}" rel="noopener noreferrer" target="_blank">{{ brief.destination_url }}</a></dd></div>{% endif %}{% if brief.posting_window %}<div><dt>When to post</dt><dd>{{ brief.posting_window }}</dd></div>{% endif %}{% if brief.caption_rules %}<div><dt>Caption notes</dt><dd>{{ brief.caption_rules|linebreaksbr }}</dd></div>{% endif %}{% if brief.editing_rules %}<div><dt>Clip notes</dt><dd>{{ brief.editing_rules|linebreaksbr }}</dd></div>{% endif %}</dl>
+        {% if brief.status == 'draft' %}<div class="marketplace-actions"><a href="{% url 'edit-distribution-brief' brief.pk %}">Change plan</a><form method="post" action="{% url 'approve-distribution-brief' brief.pk %}">{% csrf_token %}<button type="submit" class="marketplace-button">Approve plan</button></form></div>{% elif brief.status == 'approved' %}<div class="marketplace-actions"><a class="marketplace-button" href="{% url 'distribution-post' brief.pk %}">Add a post link</a><form method="post" action="{% url 'revoke-distribution-brief' brief.pk %}">{% csrf_token %}<button type="submit" class="marketplace-link-button">Stop future posts</button></form></div>{% endif %}
+        {% if brief.posts.all %}<div class="marketplace-posts"><h4>Post links</h4>{% for post in brief.posts.all %}<p><strong>{{ post.clipper_name }}</strong> · {{ post.account }} · {{ post.platform }} · <a href="{{ post.post_url }}" rel="noopener noreferrer" target="_blank">Open post</a><small>{{ post.posted_at|date:"M j, Y" }}</small></p>{% endfor %}</div>{% endif %}
       </article>
-      {% empty %}<div class="marketplace-card marketplace-empty"><p>No distribution briefs yet. Create one from a rendered clip to start.</p></div>{% endfor %}
+      {% empty %}<div class="marketplace-card marketplace-empty"><span class="distribution-empty-icon" aria-hidden="true">↗</span><h3>No clip plans yet</h3><p>When you save one, it will appear here with its posting rules and links to published posts.</p><div class="distribution-next-steps"><span>Pick a clip</span><span>Set simple rules</span><span>Keep post links</span></div></div>{% endfor %}
     </section>
   </div>
-  <p class="marketplace-footnote">This workspace records creator approval and publishing activity. Clippers are coordinated by the creator; open applications and automatic payouts are not active.</p>
+  <aside class="marketplace-footnote"><strong>Who this is for</strong><p>Creators who already have a clipper, teammate, or helper ready to post their finished clips. This page helps you set rules and keep track; it does not find clippers or handle payments.</p><p>You and your clipper arrange the actual posting and any payment between you.</p></aside>
 </div>
 {% endblock %}

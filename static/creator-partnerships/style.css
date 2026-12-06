@@ -294,4 +294,13 @@ body:has(.hero.wrap),main:has(>.hero.wrap){background:var(--paper)!important}
 
 .hero .eyebrow{border:0!important;border-radius:0;background:transparent!important;backdrop-filter:none;padding:0}
 
-@media(max-width:760px){body>header{padding:14px 16px;gap:10px}body>header .brand img{width:95px}body>header>nav{gap:10px;min-width:0}body>header>nav .partnership-nav-menu>summary{font-size:0}body>header>nav .partnership-nav-menu>summary::before{content:"Menu ⌄";font-size:12px}body>header>nav .partnership-nav-menu>div{position:fixed;left:16px;right:16px;top:80px;width:auto;max-height:70dvh;overflow:auto}body>header>nav .partnership-nav-menu>div>a{display:block}body>header>nav .nav-cta{font-size:11px;padding:8px 10px;max-width:125px;line-height:1.5;text-align:center}}
+@media(max-width:760px){body>header{padding:14px 16px;gap:10px}body>header .brand img{width:95px}body>header>nav{gap:10px;min-width:0}body>header>nav .partnership-nav-menu>summary{font-size:0}body>header>nav .partnership-nav-menu>summary::before{content:"Menu";font-size:12px}body>header>nav .partnership-nav-menu>div{position:fixed;left:16px;right:16px;top:80px;width:auto;max-height:70dvh;overflow:auto}body>header>nav .partnership-nav-menu>div>a{display:block}body>header>nav .nav-cta{font-size:11px;padding:8px 10px;max-width:125px;line-height:1.5;text-align:center}}
+
+@media(max-width:760px){.partnership-theme-trigger{display:inline-flex;flex:0 0 42px;align-items:center;justify-content:center;width:42px;min-width:42px;height:42px;min-height:42px;aspect-ratio:1/1;gap:0;padding:0;border-radius:50%}.partnership-theme-trigger>span:not(.theme-control-icon){display:none}}
+@media(prefers-reduced-motion:reduce){.partnership-theme-trigger{transition:none}}
+
+/* Keep the pilot scorecard readable when the site is in dark mode. */
+.success-bar{background:color-mix(in srgb,var(--accent) 12%,var(--paper))!important;border:1px solid color-mix(in srgb,var(--accent) 36%,var(--line));color:var(--ink)!important}`r`n:root[data-color-mode=dark] .success-bar{background:color-mix(in srgb,var(--accent) 20%,var(--paper))!important;border-color:color-mix(in srgb,var(--accent) 42%,var(--line))!important;color:var(--ink)!important}
+.success-bar>*{color:var(--ink)!important}`r`n:root[data-color-mode=dark] .success-bar>*{color:var(--ink)!important}
+
+@media(prefers-reduced-motion:reduce){.success-bar{transition:none}}
