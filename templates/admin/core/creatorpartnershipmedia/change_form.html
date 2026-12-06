@@ -5,13 +5,16 @@
   <h2>Upload replacement video directly to Cloudinary</h2>
   <div class="form-row"><div>
     <label for="partnership-video-file">Video file</label>
-    <input id="partnership-video-file" type="file" accept="video/mp4,video/webm,video/quicktime,video/*">
-    <p class="help">The selected video uploads from this browser directly to Cloudinary. It is not sent to or stored on the Kraftaa server. Saving the Cloudinary URL below publishes it on the playbook.</p>
-    <button type="button" class="button" id="partnership-video-upload">Upload to Cloudinary</button>
+    <input id="partnership-video-file" type="file" accept="{{ partnership_video_accept }}"
+           data-extensions="{{ partnership_video_extensions }}" data-max-bytes="{{ partnership_video_max_bytes }}">
+    <p class="help">Upload a video directly to Cloudinary (maximum {{ partnership_video_max_bytes|filesizeformat }}; your Cloudinary plan may allow less). MP4, MOV, WebM, MKV, AVI, WMV, FLV, MPEG, TS, MXF, OGV and 3GP are accepted. The video is converted to an MP4 for browser playback before you can publish it. For unsupported codecs or damaged files, re-export as MP4 with H.264 video and AAC audio.</p>
+    <button type="button" class="button" id="partnership-video-upload" data-signature-url="{% url 'creator-partnership-upload-signature' %}">Upload to Cloudinary</button>
+    <button type="button" class="button" id="partnership-video-cancel" hidden>Cancel upload</button>
+    <progress id="partnership-video-progress" max="100" value="0" hidden aria-label="Video upload progress"></progress>
     <span id="partnership-video-status" role="status" aria-live="polite"></span>
   </div></div>
 </fieldset>
 {% endblock %}
 {% block admin_change_form_document_ready %}
-{{ block.super }}<script src="{% static 'admin/js/creator-partnership-video.js' %}" defer></script>
+{{ block.super }}<script src="{% static 'admin/js/creator-partnership-video.js' %}?v=20261206" defer></script>
 {% endblock %}

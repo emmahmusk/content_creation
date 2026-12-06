@@ -200,6 +200,24 @@ Authenticated creators can open `/music/` as a separate workspace from clipping.
 
 The reference is never transcribed for lyrics, separated into stems, sampled, or used for artist/voice imitation. The current feature exports editable lyrics and structured project JSON. Melody audio, beat generation, licensed vocal synthesis, and mix/master rendering are intentionally presented as provider adapter slots rather than simulated completed outputs. With no Groq key, `PIPELINE_ALLOW_MOCK_AI=True` keeps the workflow available using deterministic original development content; disable that fallback in production.
 
+## Creator partnership video uploads
+
+The admin's **Creator partnership video** form uploads video bytes directly to Cloudinary in 6 MB chunks. The signature endpoint must appear before Django's general `admin/` route. Its URL is reversed into the upload button, so deployments with a URL prefix do not depend on a hardcoded browser path. Only active staff with the model's change permission (or add permission before the first video exists) can obtain upload credentials; CSRF protection remains enabled.
+
+Accepted extensions: MP4, M4V, MOV, WebM, MKV, AVI, WMV, FLV, MPEG, MPG, MPE, M2V, TS, M2TS, MTS, MXF, OGV, 3GP and 3G2, including upper-case filenames and files with missing or generic browser MIME types. Cloudinary must decode the actual video; renaming an extension does not convert a file. Every upload requests an eager H.264/AAC MP4 rendition and only fills the admin URL after Cloudinary confirms the complete video and returns the generated MP4. Silent videos are supported. Click **Save** after conversion to publish. Upload failures leave the previously published database record intact.
+
+The UI shows progress, allows cancellation, blocks saving during upload, warns before navigating away, and retries transient failures twice with backoff. Retry in the same page resumes from the last acknowledged chunk; refresh/reselect starts over. Signatures refresh during long uploads using a signed ticket bound to the user, filename, size and unique asset ID. If replaying a lost final acknowledgement starts an incomplete provider session, the browser automatically restarts once with a fresh asset ID. Expired provider chunk sessions and failed conversions start a fresh upload on manual retry. Abandoned completed uploads may remain in Cloudinary; this flow deliberately does not delete published assets or reuse their IDs.
+
+`CREATOR_PARTNERSHIP_UPLOAD_MAX_BYTES` defaults to 1 GiB. Set it to fit the Cloudinary account's actual upload and video-processing limits; chunking does not override plan quotas. Conversion runs synchronously, with a ten-minute browser timeout for each chunk/final conversion. Cloudinary restrictions, corrupt/DRM-protected files, and unavailable codecs can still prevent conversion. The form reports these failures and gives re-export guidance. An operator with FFmpeg can create a compatible export:
+
+```powershell
+ffmpeg -i "input.mov" -map 0:v:0 -map '0:a:0?' -c:v libx264 -pix_fmt yuv420p -c:a aac -movflags +faststart "output.mp4"
+```
+
+Deploy the Python, template and JavaScript changes together, run `python manage.py collectstatic --noinput`, and restart the web process. No schema migration is needed. Regression checks: `python manage.py test apps.core.test_partnership_upload apps.orders.test_source_handoff` and `node --test tests/*.test.cjs`. The opt-in `python tests/verify_partnership_formats.py` generates synthetic fixtures, exercises real signed Cloudinary uploads and MP4 delivery, probes H.264/AAC playback with FFprobe, and deletes exactly the temporary Cloudinary assets it creates. It requires Cloudinary credentials, network access and FFmpeg/FFprobe; it never changes the published video. Use `--format chunked.avi --retry-chunks` to exercise repeated chunk acknowledgements separately.
+
+References: [Cloudinary video formats](https://cloudinary.com/documentation/video_transcoding), [signed/chunked uploads](https://cloudinary.com/documentation/upload_images), and [eager transformations](https://cloudinary.com/documentation/eager_and_incoming_transformations).
+
 ## Deployment checklist
 
 Set `DEBUG=False`, use a strong `SECRET_KEY`, configure `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, PostgreSQL, durable media storage, transactional email, HTTPS, backups, and worker/queue infrastructure before automating transcription or media processing. Run `python manage.py collectstatic` and serve with `gunicorn config.wsgi:application`.

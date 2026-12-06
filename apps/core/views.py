@@ -1,19 +1,26 @@
 import json
+import logging
 import time
+import uuid
+from pathlib import PurePath
 
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
-from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib import messages
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
+from django.views.decorators.cache import never_cache
+from django.core import signing
 
 from apps.processing.services.cloudinary_media import configured as cloudinary_configured
 from .forms import DistributionBriefForm, DistributionPostForm
 from .models import CreatorPartnershipMedia, DistributionBrief
+from .partnership_upload import CHUNK_BYTES, PLAYBACK_TRANSFORMATION, VIDEO_EXTENSIONS
+
+logger = logging.getLogger(__name__)
 
 def home(request):
     return render(request, "home.html")
@@ -91,33 +98,70 @@ def distribution_post(request, pk):
         return redirect("clipper-marketplace")
     return render(request, "core/distribution_post.html", {"brief": brief, "form": form})
 
-@staff_member_required
-@require_POST
+@never_cache
 def creator_partnership_upload_signature(request):
+    # Return JSON rather than a login-page redirect when a session expires.
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "Your session has expired. Sign in again and reload this page."}, status=401)
+    if not request.user.is_active or not request.user.is_staff or not (
+        request.user.has_perm("core.change_creatorpartnershipmedia")
+        or (request.user.has_perm("core.add_creatorpartnershipmedia") and not CreatorPartnershipMedia.objects.exists())
+    ):
+        return JsonResponse({"error": "You do not have permission to replace the partnership video."}, status=403)
+    if request.method != "POST":
+        response = JsonResponse({"error": "Use POST to prepare a video upload."}, status=405)
+        response["Allow"] = "POST"
+        return response
+    try:
+        payload = json.loads(request.body)
+        if not isinstance(payload, dict):
+            raise ValueError
+        filename, size = payload.get("filename"), payload.get("size")
+        if not isinstance(filename, str) or not filename.strip() or len(filename) > 255:
+            raise ValueError
+        if type(size) is not int or size <= 0:
+            raise ValueError
+    except (ValueError, UnicodeDecodeError):
+        return JsonResponse({"error": "Choose a non-empty video file and try again."}, status=400)
+    extension = PurePath(filename).suffix.lower().lstrip(".")
+    if extension not in VIDEO_EXTENSIONS:
+        return JsonResponse({"error": "Unsupported file extension. Export the video as MP4 (H.264 video and AAC audio), then try again."}, status=400)
+    if size > settings.CREATOR_PARTNERSHIP_UPLOAD_MAX_BYTES:
+        return JsonResponse({"error": "This video exceeds the upload size limit. Compress it or choose a smaller export."}, status=413)
     if not cloudinary_configured():
         return JsonResponse({"error": "Cloudinary is not configured on this environment."}, status=503)
+    public_id = f"kraftaa/creator-partnerships/introduction-{uuid.uuid4().hex}"
+    # Refresh signatures for slow/resumed uploads without changing the upload's identity.
+    if payload.get("upload_token"):
+        try:
+            ticket = signing.loads(payload["upload_token"], salt="partnership-upload", max_age=24 * 60 * 60)
+            if ticket["user"] != request.user.pk or ticket["filename"] != filename or ticket["size"] != size:
+                raise ValueError
+            public_id = ticket["public_id"]
+        except (signing.BadSignature, ValueError, TypeError, KeyError):
+            return JsonResponse({"error": "This upload session expired. Reload the page and select your video again."}, status=400)
     try:
         import cloudinary.utils
         timestamp = int(time.time())
         params = {
             "timestamp": timestamp,
-            "public_id": f"kraftaa/creator-partnerships/introduction-{timestamp}",
-            "overwrite": "true",
-            "resource_type": "video",
+            "public_id": public_id,
+            "overwrite": "false",
+            "eager": PLAYBACK_TRANSFORMATION,
+            "eager_async": "false",
         }
-        signature = cloudinary.utils.api_sign_request(
-            {key: value for key, value in params.items() if key != "resource_type"},
-            settings.CLOUDINARY_API_SECRET,
-        )
         return JsonResponse({
-            "timestamp": timestamp,
-            "public_id": params["public_id"],
-            "overwrite": "true",
+            "params": params,
             "api_key": settings.CLOUDINARY_API_KEY,
-            "signature": signature,
+            "signature": cloudinary.utils.api_sign_request(params, settings.CLOUDINARY_API_SECRET),
             "cloud_name": settings.CLOUDINARY_CLOUD_NAME,
+            "upload_url": f"https://api.cloudinary.com/v1_1/{settings.CLOUDINARY_CLOUD_NAME}/video/upload",
+            "chunk_bytes": CHUNK_BYTES,
+            "max_bytes": settings.CREATOR_PARTNERSHIP_UPLOAD_MAX_BYTES,
+            "upload_token": signing.dumps({"user": request.user.pk, "filename": filename, "size": size, "public_id": public_id}, salt="partnership-upload"),
         })
     except Exception:
+        logger.exception("Could not sign a creator partnership video upload")
         return JsonResponse({"error": "Could not prepare the Cloudinary upload."}, status=503)
 
 def robots_txt(request):

@@ -35,6 +35,8 @@ router.register("music-projects", AfroStudioProjectViewSet, basename="music-proj
 policy_context = {"support_email": settings.KRAFTAA_SUPPORT_EMAIL}
 
 urlpatterns = [
+    # AdminSite's final catch-all must not shadow this JSON endpoint.
+    path("admin/creator-partnerships/upload-signature/", creator_partnership_upload_signature, name="creator-partnership-upload-signature"),
     path("admin/", admin.site.urls), path("", home, name="home"), path("health/", health, name="health"),
     path("developers/api/", api_docs, name="api-docs"),
     path("privacy/", TemplateView.as_view(template_name="core/privacy.html", extra_context=policy_context), name="privacy-policy"),
@@ -45,7 +47,6 @@ urlpatterns = [
     path("clipper-marketplace/briefs/<int:pk>/approve/", approve_distribution_brief, name="approve-distribution-brief"),
     path("clipper-marketplace/briefs/<int:pk>/revoke/", revoke_distribution_brief, name="revoke-distribution-brief"),
     path("clipper-marketplace/briefs/<int:pk>/posts/new/", distribution_post, name="distribution-post"),
-    path("admin/creator-partnerships/upload-signature/", creator_partnership_upload_signature, name="creator-partnership-upload-signature"),
     path("robots.txt", robots_txt, name="robots-txt"), path("sitemap.xml", sitemap_xml, name="sitemap"),
     path("credits/", include("apps.credits.urls")),
     path("accounts/login/", auth_views.LoginView.as_view(template_name="account/login.html", authentication_form=WorkspaceAuthenticationForm), name="login"),
