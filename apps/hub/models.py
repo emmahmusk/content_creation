@@ -1,0 +1,119 @@
+import uuid
+from datetime import date
+from urllib.parse import urlsplit
+
+from django.conf import settings
+from django.core.exceptions import ValidationError
+from django.db import models
+
+
+class Industry(models.TextChoices):
+    AUTOMOBILE = "automobile", "Automobile & mobility"
+    FMCG = "fmcg", "FMCG & household goods"
+    BEAUTY = "beauty", "Beauty & personal care"
+    FASHION = "fashion", "Fashion & lifestyle"
+    FOOD = "food", "Food & beverage"
+    TECHNOLOGY = "technology", "Technology & gadgets"
+    FINANCE = "finance", "Finance & business"
+    ENTERTAINMENT = "entertainment", "Entertainment & music"
+    EDUCATION = "education", "Education & learning"
+    HEALTH = "health", "Health & fitness"
+    TRAVEL = "travel", "Travel & hospitality"
+    PROPERTY = "property", "Property & home"
+    GAMING = "gaming", "Gaming & esports"
+    SOCIAL = "social", "Community & social impact"
+
+
+def validate_interests(value):
+    if not isinstance(value, list) or not value or any(item not in Industry.values for item in value) or len(value) != len(set(value)):
+        raise ValidationError("Choose one or more distinct interests from the available categories.")
+
+
+def launch_snapshot_date():
+    return date(2026, 12, 6)
+
+
+class HubSettings(models.Model):
+    id = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
+    brands_onboarded = models.PositiveIntegerField(default=150)
+    creators_onboarded = models.PositiveIntegerField(default=70)
+    users_count = models.PositiveIntegerField(default=220)
+    brand_goal = models.PositiveIntegerField(default=10000)
+    creator_goal = models.PositiveIntegerField(default=200)
+    snapshot_date = models.DateField(default=launch_snapshot_date, help_text="Date of the supplied onboarding figures; update when these figures are reviewed.")
+    donation_url = models.URLField(max_length=500, default="https://selar.com/kraftaa-donate")
+
+    class Meta:
+        verbose_name = "Hub community and support settings"
+        verbose_name_plural = "Hub community and support settings"
+
+    def clean(self):
+        parsed = urlsplit(self.donation_url)
+        if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
+            raise ValidationError({"donation_url": "Use a secure HTTPS checkout URL without embedded credentials."})
+
+    def save(self, *args, **kwargs):
+        self.pk = 1
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return "Community figures and supporter checkout"
+
+
+class CreatorProfile(models.Model):
+    class Status(models.TextChoices):
+        PENDING = "pending", "Awaiting review"
+        APPROVED = "approved", "Approved for matching"
+        PAUSED = "paused", "Paused"
+
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="brand_hub_profile")
+    display_name = models.CharField(max_length=120)
+    portfolio_url = models.URLField(max_length=500)
+    interests = models.JSONField(default=list, validators=[validate_interests])
+    audience = models.CharField(max_length=300, help_text="Who you reach, including relevant locations and languages.")
+    about = models.TextField(max_length=1500)
+    accepting_briefs = models.BooleanField(default=True)
+    consented_at = models.DateTimeField()
+    status = models.CharField(max_length=12, choices=Status.choices, default=Status.PENDING)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return self.display_name
+
+
+class BrandBrief(models.Model):
+    class Status(models.TextChoices):
+        NEW = "new", "New enquiry"
+        REVIEWING = "reviewing", "Reviewing fit"
+        SHORTLISTED = "shortlisted", "Shortlist in progress"
+        CLOSED = "closed", "Closed"
+
+    class Talent(models.TextChoices):
+        OPEN = "open", "Recommend the right fit"
+        EMERGING = "emerging", "Emerging creators"
+        ESTABLISHED = "established", "Established creators"
+        CELEBRITY = "celebrity", "Celebrity / public figure introduction"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    request_key = models.UUIDField(unique=True, editable=False)
+    submitted_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)
+    brand_name = models.CharField(max_length=160)
+    contact_name = models.CharField(max_length=120)
+    email = models.EmailField()
+    interests = models.JSONField(default=list, validators=[validate_interests])
+    objective = models.TextField(max_length=2500)
+    audience = models.CharField(max_length=300)
+    budget = models.CharField(max_length=200, blank=True)
+    talent = models.CharField(max_length=16, choices=Talent.choices, default=Talent.OPEN)
+    requested_talent = models.CharField(max_length=200, blank=True)
+    consented_at = models.DateTimeField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    status = models.CharField(max_length=16, choices=Status.choices, default=Status.NEW)
+    internal_notes = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return self.brand_name

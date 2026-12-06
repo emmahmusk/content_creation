@@ -24,3 +24,4 @@ tmp/youtube-*/
 tmp/verify_youtube_*.py
 tmp/verify_cloudinary_*.py
 tmp/cloudinary-handoff-check/
+tmp/referral-preview/

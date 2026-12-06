@@ -1,0 +1,22 @@
+{% load static humanize %}
+<header class="site-header"><nav class="nav compact-nav" aria-label="Primary navigation">
+  <a class="brand kraftaa-brand" href="{% url 'home' %}" aria-label="Kraftaa home"><img class="kraftaa-wordmark" src="{% static 'images/kraftaa-wordmark.png' %}" alt="Kraftaa"></a>
+  <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="primary-menu"><i></i><i></i></button>
+  <div class="nav-links compact-nav-links" id="primary-menu">
+    <details class="nav-dropdown" data-nav-dropdown><summary>{% if user.is_authenticated %}Workspace{% else %}Explore{% endif %}<span aria-hidden="true">⌄</span></summary><div class="nav-dropdown-panel">
+      {% if user.is_authenticated %}<a href="{% url 'orders:create' %}"><strong>New project</strong><small>Start your next clip batch</small></a><a href="{% url 'orders:dashboard' %}">My projects</a><a href="{% url 'credits:wallet' %}">Clip wallet & purchases</a><a href="{% url 'music:home' %}">Music studio</a><a href="{% url 'profile' %}">Social profiles</a>{% else %}<a href="{% url 'home' %}#platform">The clipping platform</a><a href="{% url 'home' %}#workflow">How it works</a>{% endif %}
+      <a href="{% url 'credits:pricing' %}">Credit plans & pricing</a>
+    </div></details>
+    <details class="nav-dropdown nav-hub-dropdown" data-nav-dropdown><summary>Creators ↔ Brands<span aria-hidden="true">⌄</span></summary><div class="nav-dropdown-panel nav-hub-panel">
+      <a class="nav-hub-overview" href="{% url 'hub:home' %}"{% if request.resolver_match.view_name == 'hub:home' %} aria-current="page"{% endif %}><strong>Creator ↔ Brand Hub</strong><small>Shared interests. Clear briefs. Useful collaborations.</small></a>
+      <div><span class="nav-group-label">FOR CREATORS</span><a href="{% url 'hub:creators' %}">Find your brand fit</a><a href="{% url 'creator-partnerships' %}">Creator partnerships</a><a class="referral-nav" href="{% url 'referrals:home' %}"{% if request.resolver_match.namespace == 'referrals' %} aria-current="page"{% endif %}>Earn with Kraftaa</a><a href="{% url 'clipper-marketplace' %}">Clipper Marketplace</a></div>
+      <div><span class="nav-group-label">FOR BRANDS</span><a href="{% url 'hub:brands' %}"><strong>Find creators for your brand</strong><small>Automobile, FMCG, beauty and more</small></a><a href="{% url 'hub:brands' %}#brand-brief">Submit a campaign brief</a><a href="{% url 'hub:home' %}#how-matching-works">How matching works</a></div>
+    </div></details>
+    <a class="nav-support-link" href="{% url 'hub:support' %}"{% if request.resolver_match.view_name == 'hub:support' %} aria-current="page"{% endif %}>Support Kraftaa</a>
+    {% include 'includes/appearance_menu.html' %}
+    {% if user.is_authenticated %}
+    <details class="nav-dropdown nav-account-dropdown" data-nav-dropdown><summary aria-label="Account options"><span class="nav-account-avatar" aria-hidden="true">{{ user.get_username|slice:':1'|upper }}</span><span class="nav-account-word">Account</span><span aria-hidden="true">⌄</span></summary><div class="nav-dropdown-panel nav-account-panel"><span class="nav-account-name">{{ user.get_username }}</span><div class="nav-credit-balance"><a class="nav-credit-summary" href="{% url 'credits:wallet' %}" aria-label="Available clip balance: {{ credit_nav_balance }} credits"><span>CLIP BALANCE</span><strong data-credit-value data-balance="{{ credit_nav_balance }}">{{ credit_nav_balance|intcomma }}</strong><small>credits</small></a><button class="nav-credit-toggle" type="button" data-credit-visibility aria-label="Hide clip balance" aria-pressed="false" title="Hide balance">◉</button></div><a href="{% url 'credits:pricing' %}">Add clip credits</a><a href="{% url 'profile' %}">Social profiles</a><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="nav-logout" type="submit">Log out</button></form></div></details>
+    {% if nav_has_projects %}<a class="nav-cta" data-project-cta href="{% url 'orders:dashboard' %}"><span>My projects</span><b aria-hidden="true">↗</b></a>{% else %}<a class="nav-cta" data-project-cta href="{% url 'orders:create' %}"><span>New project</span><b aria-hidden="true">+</b></a>{% endif %}
+    {% else %}<a class="nav-login-link" href="{% url 'login' %}">Log in</a><a class="nav-cta" href="{% url 'register' %}"><span>Start creating</span><b aria-hidden="true">↗</b></a>{% endif %}
+  </div>
+</nav></header>

@@ -17,7 +17,7 @@ INSTALLED_APPS = [
     "django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes", "django.contrib.humanize",
     "django.contrib.sessions", "django.contrib.messages", "django.contrib.staticfiles",
     "rest_framework", "django_filters",
-    "apps.core", "apps.accounts", "apps.orders", "apps.deliverables", "apps.processing", "apps.music", "apps.credits",
+    "apps.core", "apps.accounts", "apps.orders", "apps.deliverables", "apps.processing", "apps.music", "apps.credits", "apps.referrals", "apps.hub",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -37,6 +37,7 @@ TEMPLATES = [{
         "django.template.context_processors.request", "django.contrib.auth.context_processors.auth",
         "django.contrib.messages.context_processors.messages",
         "apps.credits.context_processors.credit_nav_balance",
+        "apps.core.context_processors.navigation",
     ], "libraries": {"presentation": "apps.core.templatetags.presentation"}},
 }]
 WSGI_APPLICATION = "config.wsgi.application"

@@ -23,7 +23,8 @@ from .partnership_upload import CHUNK_BYTES, PLAYBACK_TRANSFORMATION, VIDEO_EXTE
 logger = logging.getLogger(__name__)
 
 def home(request):
-    return render(request, "home.html")
+    from apps.hub.services import community_settings
+    return render(request, "home.html", {"community": community_settings()})
 
 def health(request):
     return JsonResponse({"status": "ok"})
@@ -185,7 +186,8 @@ def robots_txt(request):
     return HttpResponse(body, content_type="text/plain; charset=utf-8")
 
 def sitemap_xml(request):
-    urls = ("/", "/credits/", "/developers/api/", reverse("privacy-policy"), reverse("terms-of-service"))
+    urls = ("/", "/credits/", "/developers/api/", reverse("privacy-policy"), reverse("terms-of-service"),
+            reverse("hub:home"), reverse("hub:creators"), reverse("hub:brands"), reverse("hub:support"))
     entries = "".join(
         f"<url><loc>{request.build_absolute_uri(path)}</loc></url>"
         for path in urls

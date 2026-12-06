@@ -30,7 +30,15 @@ from .services import tiktok as tiktok_service
 def register(request):
     if request.user.is_authenticated:
         return redirect("orders:dashboard")
-    form = RegistrationForm(request.POST or None)
+    from apps.referrals.services import COOKIE_NAME, attribute_signup, cookie_code
+    invitation_code = cookie_code(request)
+    registration_data = request.POST.copy() if request.method == "POST" else None
+    if registration_data is not None and "referral_code" not in registration_data and invitation_code:
+        registration_data["referral_code"] = invitation_code
+    form = RegistrationForm(registration_data, initial={"referral_code": invitation_code})
+    next_url = request.POST.get("next", request.GET.get("next", ""))
+    if not url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+        next_url = ""
     social_formset = RegistrationSocialHandleFormSet(request.POST or None, prefix="social")
     if request.method == "POST" and form.is_valid() and social_formset.is_valid():
         with transaction.atomic():
@@ -47,13 +55,18 @@ def register(request):
                 amount=4,
                 description="Welcome gift · 4 free clip credits",
             )
+            if form.cleaned_data.get("referral_code"):
+                attribute_signup(user, form.cleaned_data["referral_code"])
         login(request, user)
         request.session["welcome_credits_celebration"] = True
-        return redirect("orders:dashboard")
+        response = redirect(next_url or reverse("orders:dashboard"))
+        response.delete_cookie(COOKIE_NAME, samesite="Lax")
+        return response
     return render(request, "account/register.html", {
         "form": form,
         "social_formset": social_formset,
         "social_platform_limit": MAX_REGISTRATION_SOCIAL_PROFILES,
+        "registration_next": next_url,
     })
 
 @login_required

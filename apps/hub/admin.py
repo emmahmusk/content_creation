@@ -1,0 +1,55 @@
+from django.contrib import admin
+from django.template.response import TemplateResponse
+from django.urls import path, reverse
+from django.utils.html import format_html
+
+from .models import BrandBrief, CreatorProfile, HubSettings
+from .services import matching_creators
+
+
+@admin.register(HubSettings)
+class HubSettingsAdmin(admin.ModelAdmin):
+    def has_add_permission(self, request):
+        return super().has_add_permission(request) and not HubSettings.objects.exists()
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(CreatorProfile)
+class CreatorProfileAdmin(admin.ModelAdmin):
+    list_display = ("display_name", "user", "status", "accepting_briefs", "updated_at")
+    list_filter = ("status", "accepting_briefs")
+    search_fields = ("display_name", "user__email", "audience", "about")
+    readonly_fields = ("user", "display_name", "portfolio_url", "interests", "audience", "about", "consented_at", "created_at", "updated_at")
+
+    def has_add_permission(self, request):
+        return False
+
+
+@admin.register(BrandBrief)
+class BrandBriefAdmin(admin.ModelAdmin):
+    list_display = ("brand_name", "contact_name", "talent", "status", "created_at", "shortlist_link")
+    list_filter = ("status", "talent")
+    search_fields = ("brand_name", "email", "objective")
+    readonly_fields = ("submitted_by", "brand_name", "contact_name", "email", "interests", "objective", "audience", "budget", "talent", "requested_talent", "request_key", "consented_at", "created_at", "shortlist_link")
+
+    def has_add_permission(self, request):
+        return False
+
+    def get_urls(self):
+        return [path("<uuid:object_id>/matches/", self.admin_site.admin_view(self.matches), name="hub_brandbrief_matches"), *super().get_urls()]
+
+    @admin.display(description="Interest matches")
+    def shortlist_link(self, obj):
+        return format_html('<a href="{}">Review matching creators →</a>', reverse("admin:hub_brandbrief_matches", args=[obj.pk]))
+
+    def matches(self, request, object_id):
+        from django.core.exceptions import PermissionDenied
+        from django.shortcuts import get_object_or_404
+        brief = get_object_or_404(BrandBrief, pk=object_id)
+        if not self.has_view_permission(request, brief) or not request.user.has_perm("hub.view_creatorprofile"):
+            raise PermissionDenied
+        return TemplateResponse(request, "admin/hub/brandbrief/matches.html", {
+            **self.admin_site.each_context(request), "title": f"Creator interest matches · {brief.brand_name}",
+            "brief": brief, "matches": matching_creators(brief), "opts": self.model._meta})

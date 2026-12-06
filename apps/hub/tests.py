@@ -1,0 +1,224 @@
+import uuid
+
+from django.contrib.auth.models import Permission, User
+from django.core.exceptions import ValidationError
+from django.test import Client, TestCase, override_settings
+from django.urls import reverse
+
+from apps.orders.models import ContentOrder
+from .models import BrandBrief, CreatorProfile, HubSettings, Industry
+from .services import community_settings, matching_creators
+
+
+@override_settings(SECURE_SSL_REDIRECT=False, ALLOWED_HOSTS=["testserver"],
+    STORAGES={"default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+              "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}})
+class HubTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.owner = User.objects.create_user("creator", email="creator@example.com")
+        cls.other = User.objects.create_user("another", email="another@example.com")
+        cls.finance = User.objects.create_superuser("hub-admin", "hub-admin@example.com", "safe-test-pass-874")
+
+    def creator_payload(self, **extra):
+        return {"display_name": "Motor Stories", "portfolio_url": "https://example.com/motor",
+            "interests": [Industry.AUTOMOBILE, Industry.TECHNOLOGY], "audience": "Nigerian motorists and car buyers",
+            "about": "Car ownership stories and practical product demonstrations.", "accepting_briefs": "on", "consent": "on", **extra}
+
+    def brief_payload(self, **extra):
+        return {"request_key": str(uuid.uuid4()), "brand_name": "Example Motors", "contact_name": "Brand Team",
+            "email": "brand@example.com", "interests": [Industry.AUTOMOBILE], "objective": "Show how our new vehicle suits daily commuting.",
+            "audience": "Nigerian drivers", "budget": "NGN 500,000", "talent": BrandBrief.Talent.OPEN,
+            "requested_talent": "", "consent": "on", **extra}
+
+    def profile(self, user, interests, status=CreatorProfile.Status.APPROVED, **extra):
+        from django.utils import timezone
+        return CreatorProfile.objects.create(user=user, display_name=user.username, portfolio_url="https://example.com/creator",
+            interests=interests, audience="Nigerian creators", about="Relevant content", consented_at=timezone.now(), status=status, **extra)
+
+    def brief(self, interests=None):
+        payload = self.brief_payload(interests=interests or [Industry.AUTOMOBILE])
+        payload.pop("consent")
+        from django.utils import timezone
+        return BrandBrief.objects.create(**payload, consented_at=timezone.now())
+
+    def test_primary_project_button_uses_only_the_current_users_projects(self):
+        ContentOrder.objects.create(customer=self.other, title="Another account’s project", content_brief="Private")
+        self.client.force_login(self.owner)
+        response = self.client.get(reverse("home"))
+        self.assertContains(response, f'data-project-cta href="{reverse("orders:create")}"><span>New project</span>')
+        self.assertNotContains(response, 'data-project-cta href="/credits/')
+        ContentOrder.objects.create(customer=self.owner, title="My first project", content_brief="Own project")
+        response = self.client.get(reverse("home"))
+        self.assertContains(response, f'data-project-cta href="{reverse("orders:dashboard")}"><span>My projects</span>')
+        self.assertNotContains(response, 'data-project-cta href="/orders/new/')
+
+    def test_public_nav_groups_creator_and_brand_products_and_keeps_all_routes(self):
+        response = self.client.get(reverse("home"))
+        self.assertContains(response, "Creators ↔ Brands")
+        self.assertContains(response, 'data-nav-dropdown')
+        self.assertContains(response, reverse("hub:home"))
+        self.assertContains(response, reverse("hub:brands"))
+        self.assertContains(response, reverse("hub:support"))
+        self.assertContains(response, reverse("creator-partnerships"))
+        self.assertContains(response, reverse("referrals:home"))
+        self.assertContains(response, "Start creating")
+        self.assertContains(response, 'class="site-header"', count=1)
+        self.assertContains(response, 'class="theme-control"', count=1)
+        self.assertContains(response, 'class="mode-options"', count=1)
+        self.assertContains(response, 'class="nav-cta"', count=1)
+        self.assertNotContains(response, "Try for free</span>")
+
+    def test_account_menu_retains_wallet_purchases_socials_and_post_logout(self):
+        self.client.force_login(self.owner)
+        response = self.client.get(reverse("hub:home"))
+        self.assertContains(response, 'aria-label="Account options"')
+        self.assertContains(response, reverse("credits:pricing"))
+        self.assertContains(response, reverse("credits:wallet"))
+        self.assertContains(response, 'data-credit-visibility')
+        self.assertContains(response, f'method="post" action="{reverse("logout")}"')
+
+    def test_existing_partnership_page_has_project_aware_primary_cta(self):
+        self.client.force_login(self.owner)
+        response = self.client.get(reverse("creator-partnerships"))
+        self.assertContains(response, f'href="{reverse("orders:create")}">New project</a>')
+        ContentOrder.objects.create(customer=self.owner, title="Project", content_brief="A recording")
+        response = self.client.get(reverse("creator-partnerships"))
+        self.assertContains(response, f'href="{reverse("orders:dashboard")}">My projects</a>')
+
+    def test_community_snapshot_uses_supplied_figures_without_creating_analytics_records(self):
+        response = self.client.get(reverse("hub:home"))
+        self.assertContains(response, "150")
+        self.assertContains(response, "70")
+        self.assertContains(response, "10,000")
+        self.assertContains(response, "growth targets")
+        self.assertContains(response, "Automobile")
+        self.assertContains(response, "FMCG")
+        self.assertContains(response, "Both sides agree the brief")
+        self.assertEqual(HubSettings.objects.count(), 0)
+        self.assertEqual(community_settings().snapshot_date.isoformat(), "2026-12-06")
+
+    def test_supporter_page_uses_the_exact_authorized_checkout_without_claiming_to_collect_money(self):
+        response = self.client.get(reverse("hub:support"))
+        self.assertContains(response, 'href="https://selar.com/kraftaa-donate"')
+        self.assertContains(response, "over 200 users")
+        self.assertContains(response, "Payment is handled on Selar")
+        self.assertContains(response, "More processing capacity")
+        self.assertNotContains(response, "raised so far")
+        self.assertNotContains(response, "tax-deductible")
+
+    def test_admin_community_and_checkout_updates_are_used_and_unsafe_urls_rejected(self):
+        HubSettings.objects.create(brands_onboarded=175, donation_url="https://selar.com/new-support-link")
+        response = self.client.get(reverse("hub:support"))
+        self.assertContains(response, "175")
+        self.assertContains(response, "https://selar.com/new-support-link")
+        for url in ("javascript:alert(1)", "http://example.com", "https://name:password@example.com"):
+            settings = HubSettings(donation_url=url)
+            with self.subTest(url=url), self.assertRaises(ValidationError):
+                settings.full_clean()
+
+    def test_creator_profile_requires_login_and_consent_and_saves_current_user_only(self):
+        self.assertEqual(self.client.get(reverse("hub:creator-profile")).status_code, 302)
+        self.client.force_login(self.owner)
+        response = self.client.post(reverse("hub:creator-profile"), self.creator_payload(consent=""))
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(CreatorProfile.objects.exists())
+        response = self.client.post(reverse("hub:creator-profile"), self.creator_payload())
+        self.assertRedirects(response, reverse("hub:creators"))
+        profile = CreatorProfile.objects.get()
+        self.assertEqual(profile.user, self.owner)
+        self.assertEqual(profile.status, CreatorProfile.Status.PENDING)
+        self.assertEqual(profile.interests, [Industry.AUTOMOBILE, Industry.TECHNOLOGY])
+        self.assertIsNotNone(profile.consented_at)
+
+    def test_creator_changes_reenter_review_and_cannot_edit_other_profiles(self):
+        profile = self.profile(self.owner, [Industry.AUTOMOBILE])
+        other = self.profile(self.other, [Industry.FMCG])
+        self.client.force_login(self.owner)
+        self.client.post(reverse("hub:creator-profile"), self.creator_payload(display_name="Updated", user=self.other.pk, status="approved"))
+        profile.refresh_from_db()
+        other.refresh_from_db()
+        self.assertEqual(profile.status, CreatorProfile.Status.PENDING)
+        self.assertEqual(profile.display_name, "Updated")
+        self.assertEqual(other.display_name, self.other.username)
+
+    def test_invalid_interest_values_or_portfolio_schemes_are_rejected(self):
+        self.client.force_login(self.owner)
+        for extra in ({"interests": ["invented-industry"]}, {"interests": []}, {"portfolio_url": "javascript:alert(1)"}):
+            response = self.client.post(reverse("hub:creator-profile"), self.creator_payload(**extra))
+            self.assertEqual(response.status_code, 400)
+        self.assertFalse(CreatorProfile.objects.exists())
+
+    def test_brand_brief_can_be_submitted_publicly_and_replayed_without_duplicates(self):
+        payload = self.brief_payload()
+        response = self.client.post(reverse("hub:brands"), payload)
+        self.assertRedirects(response, reverse("hub:brief-received"))
+        brief = BrandBrief.objects.get()
+        self.assertEqual(brief.brand_name, payload["brand_name"])
+        self.assertEqual(brief.interests, [Industry.AUTOMOBILE])
+        self.assertIsNone(brief.submitted_by)
+        self.assertEqual(brief.status, BrandBrief.Status.NEW)
+        self.assertEqual(self.client.post(reverse("hub:brands"), payload).status_code, 302)
+        self.assertEqual(BrandBrief.objects.count(), 1)
+
+    def test_authenticated_brand_submission_records_owner_and_requires_explicit_contact_consent(self):
+        self.client.force_login(self.owner)
+        self.assertEqual(self.client.post(reverse("hub:brands"), self.brief_payload(consent="")).status_code, 400)
+        self.client.post(reverse("hub:brands"), self.brief_payload(talent=BrandBrief.Talent.CELEBRITY, requested_talent="A suitable public figure"))
+        self.assertEqual(BrandBrief.objects.get().submitted_by, self.owner)
+
+    def test_invalid_or_honeypot_submissions_are_not_saved_and_repeat_new_enquiries_are_throttled(self):
+        self.assertEqual(self.client.post(reverse("hub:brands"), self.brief_payload(email="invalid")).status_code, 400)
+        self.assertEqual(self.client.post(reverse("hub:brands"), self.brief_payload(request_key="bad")).status_code, 400)
+        self.client.post(reverse("hub:brands"), self.brief_payload(website_confirmation="bot-filled"))
+        self.assertFalse(BrandBrief.objects.exists())
+        self.client.post(reverse("hub:brands"), self.brief_payload())
+        self.assertEqual(self.client.post(reverse("hub:brands"), self.brief_payload()).status_code, 400)
+        self.assertEqual(BrandBrief.objects.count(), 1)
+
+    def test_interest_shortlist_only_includes_approved_available_active_profiles(self):
+        profile = self.profile(self.owner, [Industry.AUTOMOBILE, Industry.TECHNOLOGY])
+        self.profile(self.other, [Industry.FMCG])
+        pending_user = User.objects.create_user("pending")
+        self.profile(pending_user, [Industry.AUTOMOBILE], status=CreatorProfile.Status.PENDING)
+        paused_user = User.objects.create_user("not-available")
+        self.profile(paused_user, [Industry.AUTOMOBILE], accepting_briefs=False)
+        inactive = User.objects.create_user("inactive", is_active=False)
+        self.profile(inactive, [Industry.AUTOMOBILE])
+        matches = matching_creators(self.brief([Industry.AUTOMOBILE, Industry.TECHNOLOGY]))
+        self.assertEqual([match["profile"] for match in matches], [profile])
+        self.assertEqual(matches[0]["score"], 2)
+
+    def test_shortlist_orders_by_shared_interests_and_is_not_public(self):
+        first = self.profile(self.owner, [Industry.AUTOMOBILE])
+        second = self.profile(self.other, [Industry.AUTOMOBILE, Industry.TECHNOLOGY])
+        brief = self.brief([Industry.AUTOMOBILE, Industry.TECHNOLOGY])
+        self.assertEqual([item["profile"] for item in matching_creators(brief)], [second, first])
+        url = reverse("admin:hub_brandbrief_matches", args=[brief.pk])
+        self.assertEqual(self.client.get(url).status_code, 302)
+        self.client.force_login(self.finance)
+        response = self.client.get(url)
+        self.assertContains(response, second.display_name)
+        self.assertContains(response, "Interest overlap suggests candidates")
+
+    def test_match_admin_requires_permission_to_view_both_briefs_and_creator_profiles(self):
+        staff = User.objects.create_user("limited-staff", is_staff=True)
+        staff.user_permissions.add(Permission.objects.get(codename="view_brandbrief"))
+        self.client.force_login(staff)
+        brief = self.brief()
+        self.assertEqual(self.client.get(reverse("admin:hub_brandbrief_matches", args=[brief.pk])).status_code, 403)
+
+    def test_profiles_and_contact_details_do_not_leak_into_public_pages(self):
+        self.profile(self.owner, [Industry.AUTOMOBILE])
+        brief = self.brief()
+        for url in (reverse("hub:home"), reverse("hub:creators"), reverse("hub:brands"), reverse("hub:support")):
+            response = self.client.get(url)
+            self.assertNotContains(response, self.owner.email)
+            self.assertNotContains(response, brief.email)
+
+    def test_post_endpoints_keep_csrf_protection_and_confirmation_is_not_cached(self):
+        client = Client(enforce_csrf_checks=True)
+        self.assertEqual(client.post(reverse("hub:brands"), self.brief_payload()).status_code, 403)
+        response = self.client.get(reverse("hub:brief-received"))
+        self.assertIn("no-store", response["Cache-Control"])
+        self.assertContains(response, 'noindex,nofollow')

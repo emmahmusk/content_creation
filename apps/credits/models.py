@@ -106,6 +106,8 @@ class PaymentRequest(models.Model):
         request.reviewed_at = timezone.now()
         request.admin_note = note
         request.save(update_fields=["status", "reviewed_by", "reviewed_at", "admin_note"])
+        from apps.referrals.services import accrue_commission
+        accrue_commission(request)
         self.status = request.status
         self.reviewed_by = reviewer
         self.reviewed_at = request.reviewed_at

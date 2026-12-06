@@ -50,6 +50,8 @@ RegistrationSocialHandleFormSet = formset_factory(
 
 class RegistrationForm(UserCreationForm):
     email = forms.EmailField()
+    referral_code = forms.CharField(max_length=32, required=False, label="Referral code (optional)",
+        widget=forms.TextInput(attrs={"autocomplete": "off", "placeholder": "An invitation from a Kraftaa partner"}))
     organization = forms.CharField(max_length=160, required=False)
     audience_type = forms.ChoiceField(choices=CustomerProfile.Audience.choices)
     class Meta:
@@ -68,6 +70,18 @@ class RegistrationForm(UserCreationForm):
             profile.audience_type = self.cleaned_data["audience_type"]
             profile.save()
         return user
+
+    def clean_referral_code(self):
+        from apps.referrals.services import active_partner
+        code = self.cleaned_data.get("referral_code", "").strip().lower()
+        if code:
+            partner = active_partner(code)
+            if not partner:
+                raise forms.ValidationError("This referral code is unavailable. Remove it to continue without a referral.")
+            email = self.cleaned_data.get("email", "")
+            if email and (email.casefold() == partner.user.email.casefold() or User.objects.filter(email__iexact=email).exists()):
+                raise forms.ValidationError("Referral rewards apply to new creators using their own email address. Remove this code or use your own new account email.")
+        return code
 
 class WorkspaceAuthenticationForm(AuthenticationForm):
     def __init__(self, *args, **kwargs):

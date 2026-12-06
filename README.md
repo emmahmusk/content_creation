@@ -218,6 +218,38 @@ Deploy the Python, template and JavaScript changes together, run `python manage.
 
 References: [Cloudinary video formats](https://cloudinary.com/documentation/video_transcoding), [signed/chunked uploads](https://cloudinary.com/documentation/upload_images), and [eager transformations](https://cloudinary.com/documentation/eager_and_incoming_transformations).
 
+## Direct referral partners
+
+**Earn with Kraftaa** in the public/signed-in navigation and creator partnership page opens `/referrals/`. Existing users explicitly opt in for free; joining does not require buying credits. Partners receive a personal link, WhatsApp sharing with a commission disclosure, anonymous referral activity, and separate NGN/USD commission and payout histories. Public illustrations do not create balances or promise earnings.
+
+An invitation stores a signed, HTTP-only, SameSite=Lax cookie for 30 days (secure over HTTPS). The first valid invitation is retained; the registration form shows an optional editable/removable code. Attribution is fixed when a new account is created and is never assigned on login. Self-referrals and duplicate-email referrals are rejected; no commissions flow to upstream referrers. Partners see anonymous referral IDs rather than referred users' email addresses.
+
+The launch rules (`direct-2026-12-v1`) award 25% of each eligible verified credit purchase during the referred account's first 12 calendar months, rounded half-up to two decimal places. Each commission has a 30-day hold from payment verification. `PaymentRequest.approve()` records it in the same transaction as the existing purchased-credit grant. A one-to-one payment reference and unique normalized receipt hash prevent duplicate commissions. Free/welcome/gift credits, unverified purchases, suspended partners, and purchases confirmed outside the window do not earn rewards. Operators must still verify genuine, unique Selar receipts before approving purchases; a submitted payment reference alone is not proof of payment.
+
+Users can request available commissions as bank payouts, provide their own Nigerian account details, and cancel requests awaiting review. Pending requests reserve the balance under a partner row lock. NGN and USD are never mixed or converted; USD requires a suitable domiciliary account. Bank details use Fernet encryption with a domain-separated key derived from `SECRET_KEY`. Keep the same strong `SECRET_KEY` across deployments and retain it securely for existing ciphertext; rotating it without an explicit re-encryption migration makes old bank details unreadable.
+
+Payouts are **manual**, with no transfer-provider integration or automatic money movement. Only superusers can access referral finance admin screens. Review eligibility and bank ownership, make the external transfer, then enter the unique transfer reference on the payout's admin form to record settlement. Entering a reference marks it paid; it does not send money. Use the pending-request decline action when a request cannot be fulfilled. Only record actual transfers; paid/cancelled/declined requests cannot be settled again.
+
+For a fully refunded or invalid purchase, select its commission in admin and use **Reverse remaining commission**. Partial reversals can be recorded by finance through `apps.referrals.services.reverse_commission(commission_id, reviewer, reason, amount=Decimal(...))`, using the refunded portion of the commission rather than the full purchase amount. Reversals are append-only, bounded to the unreversed reward, and included in all balances. A refund can block an underfunded pending payout or create a negative balance after a payout; future earnings offset that balance. Reject affected pending requests as appropriate. No record of a past transfer is erased.
+
+Deployment: install existing requirements, run `python manage.py migrate`, `python manage.py collectstatic --noinput`, then restart the web service. The new `referrals.0001_initial` migration adds only referral programme tables. Existing payments/accounts are not retroactively attributed or rewarded. The first version relies on staff payment verification and finance review; automated identity verification, payment-provider settlement/refund webhooks and automatic bank transfers are not implemented.
+
+The rollout also includes `core.0003_distributionagreementacceptance`, the previously missing migration for the existing marketplace agreement acceptance model, so model/schema checks remain clean.
+
+Verification: `python manage.py test apps.referrals apps.accounts apps.orders apps.core` and `node --test tests/*.test.cjs`. Use a separate test database for previews; never seed demonstration earnings or bank details in production.
+
+## Creator–Brand Hub and support
+
+The public **Creators ↔ Brands** menu groups creator tools, the Creator–Brand Hub, and brand campaign intake. The hub explains the process from creator interest profiles through category matching and a reviewed campaign brief to a consented introduction. Creators sign in to save an interest profile; new profiles and edits return to staff review. Brand briefs can be submitted without an account and are private to authorized staff. Approved profiles are ranked by shared interests (including Automobile, FMCG, beauty, fashion, and other categories); the shortlist is a starting point for human review, not an automatic endorsement or promise of availability. Celebrity requests are handled as introductions subject to fit, consent, and availability.
+
+The community counters, goals, snapshot date, and donation checkout are managed through the singleton **Hub community and support settings** record in Django admin. Initial copy uses the figures supplied for launch (150 brands, 70 creators, more than 200 users; goals of 10,000 brands and 200 creators). Keep those figures and their review date current before publishing updates. Public pages read defaults without creating a database record. The supporter page links to the supplied Selar checkout; contributions are processed by Selar, and Kraftaa does not collect card details.
+
+The account navigation shows **New project** when the signed-in user has no projects and **My projects** once a project exists. The destination remains the existing project dashboard/create flow. The mobile menu uses keyboard-operable disclosure controls and has a separate account menu for balance, profile, credit purchases, and sign out.
+
+Deployment: run `python manage.py migrate` to create the hub tables, `python manage.py collectstatic --noinput`, and restart the web process. The `hub.0001_initial` migration adds creator interest profiles, private brand briefs, and community/support settings. Authorized staff need hub model permissions to review profiles and briefs; the admin shortlist only includes approved, active creators who are accepting briefs. A matching result does not contact creators or brands automatically.
+
+Selar partnership outreach is prepared for review at `deliverables/selar-partnership/kraftaa-selar-partnership.eml`. It is a draft and has not been sent.
+
 ## Deployment checklist
 
 Set `DEBUG=False`, use a strong `SECRET_KEY`, configure `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, PostgreSQL, durable media storage, transactional email, HTTPS, backups, and worker/queue infrastructure before automating transcription or media processing. Run `python manage.py collectstatic` and serve with `gunicorn config.wsgi:application`.

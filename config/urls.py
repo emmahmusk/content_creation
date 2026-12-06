@@ -49,6 +49,8 @@ urlpatterns = [
     path("clipper-marketplace/briefs/<int:pk>/posts/new/", distribution_post, name="distribution-post"),
     path("robots.txt", robots_txt, name="robots-txt"), path("sitemap.xml", sitemap_xml, name="sitemap"),
     path("credits/", include("apps.credits.urls")),
+    path("referrals/", include("apps.referrals.urls")),
+    path("creators-brands/", include("apps.hub.urls")),
     path("accounts/login/", auth_views.LoginView.as_view(template_name="account/login.html", authentication_form=WorkspaceAuthenticationForm), name="login"),
     path("accounts/logout/", auth_views.LogoutView.as_view(), name="logout"),
     path("accounts/", include("apps.accounts.urls")), path("orders/", include("apps.orders.urls")), path("intelligence/",include("apps.processing.urls")), path("music/", include("apps.music.urls")),
