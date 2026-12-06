@@ -300,7 +300,15 @@ body:has(.hero.wrap),main:has(>.hero.wrap){background:var(--paper)!important}
 @media(prefers-reduced-motion:reduce){.partnership-theme-trigger{transition:none}}
 
 /* Keep the pilot scorecard readable when the site is in dark mode. */
-.success-bar{background:color-mix(in srgb,var(--accent) 12%,var(--paper))!important;border:1px solid color-mix(in srgb,var(--accent) 36%,var(--line));color:var(--ink)!important}`r`n:root[data-color-mode=dark] .success-bar{background:color-mix(in srgb,var(--accent) 20%,var(--paper))!important;border-color:color-mix(in srgb,var(--accent) 42%,var(--line))!important;color:var(--ink)!important}
-.success-bar>*{color:var(--ink)!important}`r`n:root[data-color-mode=dark] .success-bar>*{color:var(--ink)!important}
+.success-bar{background:color-mix(in srgb,var(--accent) 12%,var(--paper))!important;border:1px solid color-mix(in srgb,var(--accent) 36%,var(--line));color:var(--ink)!important}
+:root[data-color-mode=dark] .success-bar{background:color-mix(in srgb,var(--accent) 20%,var(--paper))!important;border-color:color-mix(in srgb,var(--accent) 42%,var(--line))!important;color:var(--ink)!important}
+.success-bar>*{color:var(--ink)!important}
+:root[data-color-mode=dark] .success-bar>*{color:var(--ink)!important}
 
 @media(prefers-reduced-motion:reduce){.success-bar{transition:none}}
+/* Keep the creator-brand disclosure arrow aligned to its label on every viewport. */
+.partnership-nav-menu>summary{display:inline-flex;align-items:center;justify-content:flex-start;gap:7px;width:max-content;max-width:100%;vertical-align:middle}
+.partnership-nav-chevron{display:inline-block;flex:0 0 7px;width:7px;height:7px;margin:-3px 1px 0;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);transition:transform .18s ease,margin .18s ease;opacity:.72}
+.partnership-nav-menu[open]>summary .partnership-nav-chevron{transform:rotate(225deg);margin-top:4px}
+.partnership-nav-menu>summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:4px}
+@media(prefers-reduced-motion:reduce){.partnership-nav-chevron{transition:none}}
