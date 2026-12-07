@@ -1,7 +1,9 @@
 from apps.orders.models import ContentOrder
+from django.conf import settings
 
 
 def navigation(request):
+    context = {"public_base_url": settings.KRAFTAA_PUBLIC_BASE_URL}
     if not request.user.is_authenticated:
-        return {"nav_has_projects": False}
-    return {"nav_has_projects": ContentOrder.objects.filter(customer_id=request.user.pk).exists()}
+        return {**context, "nav_has_projects": False}
+    return {**context, "nav_has_projects": ContentOrder.objects.filter(customer_id=request.user.pk).exists()}

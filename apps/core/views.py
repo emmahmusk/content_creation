@@ -166,30 +166,28 @@ def creator_partnership_upload_signature(request):
         return JsonResponse({"error": "Could not prepare the Cloudinary upload."}, status=503)
 
 def robots_txt(request):
-    sitemap_url = request.build_absolute_uri("/sitemap.xml")
-    body = "\n".join((
-        "User-agent: *",
-        "Allow: /",
-        "Disallow: /admin/",
-        "Disallow: /accounts/profile/",
-        "Disallow: /orders/",
-        "Disallow: /credits/wallet/",
-        "Disallow: /credits/payment/",
-        "Disallow: /credits/buy/",
-        "Disallow: /music/",
-        "Disallow: /intelligence/",
-        "Disallow: /api/",
-        "Disallow: /api-auth/",
-        f"Sitemap: {sitemap_url}",
-        "",
-    ))
+    sitemap_url = f"{settings.KRAFTAA_PUBLIC_BASE_URL}/sitemap.xml"
+    private_paths = (
+        "/admin/", "/accounts/profile/", "/orders/", "/credits/wallet/",
+        "/credits/payment/", "/credits/buy/", "/music/", "/intelligence/",
+        "/clipper-marketplace/",
+        "/api/", "/api-auth/",
+    )
+    directives = []
+    for user_agent in ("*", "OAI-SearchBot"):
+        directives.extend((f"User-agent: {user_agent}", "Allow: /"))
+        directives.extend(f"Disallow: {path}" for path in private_paths)
+        directives.append("")
+    directives.extend((f"Sitemap: {sitemap_url}", ""))
+    body = "\n".join(directives)
     return HttpResponse(body, content_type="text/plain; charset=utf-8")
 
 def sitemap_xml(request):
     urls = ("/", "/credits/", "/developers/api/", reverse("privacy-policy"), reverse("terms-of-service"),
+            reverse("creator-partnerships"), reverse("referrals:home"),
             reverse("hub:home"), reverse("hub:creators"), reverse("hub:brands"), reverse("hub:support"))
     entries = "".join(
-        f"<url><loc>{request.build_absolute_uri(path)}</loc></url>"
+        f"<url><loc>{settings.KRAFTAA_PUBLIC_BASE_URL}{path}</loc></url>"
         for path in urls
     )
     return HttpResponse(

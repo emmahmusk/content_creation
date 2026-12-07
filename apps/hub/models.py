@@ -41,7 +41,10 @@ class HubSettings(models.Model):
     brand_goal = models.PositiveIntegerField(default=10000)
     creator_goal = models.PositiveIntegerField(default=200)
     snapshot_date = models.DateField(default=launch_snapshot_date, help_text="Date of the supplied onboarding figures; update when these figures are reviewed.")
-    donation_url = models.URLField(max_length=500, default="https://selar.com/kraftaa-donate")
+    donation_url = models.URLField(
+        max_length=500,
+        default="https://www.oncrowdr.com/explore/c/help-kraftaa-setup-the-best-technology-for-creators",
+    )
 
     class Meta:
         verbose_name = "Hub community and support settings"

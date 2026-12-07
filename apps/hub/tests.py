@@ -98,20 +98,23 @@ class HubTests(TestCase):
         self.assertEqual(HubSettings.objects.count(), 0)
         self.assertEqual(community_settings().snapshot_date.isoformat(), "2026-12-06")
 
-    def test_supporter_page_uses_the_exact_authorized_checkout_without_claiming_to_collect_money(self):
+    def test_supporter_page_uses_the_crowdr_campaign_and_explains_credit_rewards(self):
         response = self.client.get(reverse("hub:support"))
-        self.assertContains(response, 'href="https://selar.com/kraftaa-donate"')
+        campaign_url = "https://www.oncrowdr.com/explore/c/help-kraftaa-setup-the-best-technology-for-creators"
+        self.assertContains(response, f'href="{campaign_url}"')
+        self.assertContains(response, "Support Kraftaa on Crowdr")
         self.assertContains(response, "over 200 users")
-        self.assertContains(response, "Payment is handled on Selar")
+        self.assertContains(response, "Crowdr handles your donation")
+        self.assertContains(response, "Verified donors receive Kraftaa credits")
         self.assertContains(response, "More processing capacity")
         self.assertNotContains(response, "raised so far")
         self.assertNotContains(response, "tax-deductible")
 
     def test_admin_community_and_checkout_updates_are_used_and_unsafe_urls_rejected(self):
-        HubSettings.objects.create(brands_onboarded=175, donation_url="https://selar.com/new-support-link")
+        HubSettings.objects.create(brands_onboarded=175, donation_url="https://www.oncrowdr.com/custom-support-link")
         response = self.client.get(reverse("hub:support"))
         self.assertContains(response, "175")
-        self.assertContains(response, "https://selar.com/new-support-link")
+        self.assertContains(response, "https://www.oncrowdr.com/custom-support-link")
         for url in ("javascript:alert(1)", "http://example.com", "https://name:password@example.com"):
             settings = HubSettings(donation_url=url)
             with self.subTest(url=url), self.assertRaises(ValidationError):

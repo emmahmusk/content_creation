@@ -35,3 +35,12 @@
 @media(max-width:620px){.distribution-page{padding:16px 14px 48px}.distribution-page .marketplace-hero{gap:23px;padding:25px 21px;border-radius:22px}.distribution-page .marketplace-hero h1{font-size:clamp(36px,10vw,48px)}.distribution-page .marketplace-hero .distribution-hero-copy>p:not(.marketplace-kicker){font-size:15px}.distribution-hero-guide{padding:15px}.distribution-hero-guide li{font-size:13px}.distribution-page .marketplace-grid{gap:22px;margin-top:18px}.distribution-page .marketplace-card{padding:20px;border-radius:18px}.distribution-page .marketplace-form{gap:18px;margin-top:20px}.marketplace-platform-options>div{grid-template-columns:repeat(2,minmax(0,1fr))}.marketplace-platform-options label{min-height:45px}.distribution-page .marketplace-brief-head{align-items:flex-start;flex-direction:column}.distribution-page .marketplace-status{order:-1}.distribution-page .marketplace-actions{align-items:stretch;gap:10px}.distribution-page .marketplace-actions .marketplace-button{width:100%}.distribution-page .marketplace-actions form{width:100%}.distribution-page .marketplace-footnote{padding:15px}}
 @media(max-width:360px){.distribution-page .marketplace-hero h1{font-size:34px}.marketplace-platform-options>div{grid-template-columns:1fr}.marketplace-actions{align-items:flex-start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.distribution-page .marketplace-button{transition:none}}
+
+/* The distribution page uses the same user-selected accent as the global navigation. */
+.distribution-page .marketplace-hero{background:radial-gradient(ellipse at 88% 15%,color-mix(in srgb,var(--accent) 26%,transparent),transparent 37%),linear-gradient(125deg,color-mix(in srgb,var(--accent) 8%,#111916),color-mix(in srgb,var(--accent) 14%,#18231f) 68%,color-mix(in srgb,var(--accent) 10%,#12201d));border-color:color-mix(in srgb,var(--accent) 28%,#293a34)}
+.distribution-page .marketplace-kicker{color:var(--lime-2)}
+.distribution-page .marketplace-button{background:var(--accent);color:var(--accent-ink);border:1px solid var(--accent)}
+.distribution-page .marketplace-button:hover{background:color-mix(in srgb,var(--accent) 86%,#000);filter:none}
+.distribution-page .distribution-hero-guide li span{background:color-mix(in srgb,var(--accent) 20%,transparent);color:var(--lime-2)}
+.distribution-page .distribution-fit-note{border-left-color:var(--accent)}
+.distribution-page .marketplace-platform-options input{accent-color:var(--accent)}
