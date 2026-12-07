@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block extra_head %}<link rel="stylesheet" href="{% static 'css/new-project.css' %}?v=20261118a"><script defer src="{% static 'js/source-upload.js' %}?v=20261118b"></script>{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/new-project.css' %}?v=20261207b"><script defer src="{% static 'js/source-upload.js' %}?v=20261118b"></script>{% endblock %}
 
 {% block title %}New clip batch | Kraftaa{% endblock %}
 {% block body_class %}app-page create-page{% endblock %}
@@ -13,7 +13,7 @@
   <header class="create-header">
     <div>
       <div class="eyebrow">NEW CLIP PRODUCTION BATCH</div>
-      <h1 class="calm-display"><span>Start a new</span><span>clip batch.</span></h1>
+      <h1 class="calm-display">Start a new clip batch.</h1>
     </div>
     <p>Start with a recording. Add a little direction or let AI suggest it. You’ll review the moments before making clips.</p>
   </header>
@@ -79,7 +79,6 @@
           <div class="mission-field mission-field-wide">
             {{ form.content_brief.label_tag }}
             {{ form.content_brief }}
-            <small class="field-note">One sentence is fine: who is this for, and what should they take away?</small>
             {{ form.content_brief.errors }}
           </div>
 
@@ -204,7 +203,7 @@
     <footer class="submit-bar">
       <div>
         <span>YOU’RE IN CONTROL</span>
-        <p>Review suggested moments first. Only the clips you choose move on to production.</p>
+        <p>You choose which moments become clips.</p>
       </div>
       <button class="btn btn-lime" type="submit" data-loading-text="Finding clip moments…">Find clip moments <span>→</span></button>
     </footer>

@@ -139,6 +139,56 @@ class ContentOrderTests(TestCase):
         self.assertLess(html.index("PROJECT 03"), html.index("PROJECT 02"))
         self.assertLess(html.index("PROJECT 02"), html.index("PROJECT 01"))
 
+    def test_dashboard_paginates_projects_without_limiting_totals_or_priority(self):
+        created_at = timezone.now() - timedelta(days=2)
+        ContentOrder.objects.filter(pk=self.order.pk).update(created_at=created_at)
+        for number in range(2, 12):
+            order = ContentOrder.objects.create(
+                customer=self.user,
+                title=f"Project {number}",
+                content_brief="A clipping brief.",
+            )
+            ContentOrder.objects.filter(pk=order.pk).update(
+                created_at=created_at + timedelta(minutes=number)
+            )
+        ContentOrder.objects.filter(pk=order.pk).update(status=ContentOrder.Status.DELIVERED)
+        ContentOrder.objects.create(
+            customer=self.other, title="Another customer's project", content_brief="Private"
+        )
+        PipelineRun.objects.create(order=self.order, status=PipelineRun.Status.REVIEW)
+        Clip.objects.create(
+            order=self.order,
+            rank=1,
+            title="Older project moment",
+            hook="A useful opening",
+            caption="A useful caption",
+            start_ms=0,
+            end_ms=1000,
+            score=9.1,
+        )
+        self.client.force_login(self.user)
+
+        first = self.client.get(reverse("orders:dashboard"))
+        self.assertEqual(first.context["page_obj"].paginator.count, 11)
+        self.assertEqual([item.project_number for item in first.context["orders"]], [11, 10, 9, 8, 7])
+        self.assertContains(first, "Showing 1–5 of 11 projects")
+        self.assertNotContains(first, "Another customer's project")
+        self.assertContains(first, "Review 1 ranked moment")
+        self.assertEqual(first.context["total_moments"], 1)
+        self.assertEqual(first.context["high_potential_moments"], 1)
+        self.assertEqual(first.context["active_projects"], 10)
+        self.assertEqual(first.context["completed_projects"], 1)
+
+        second = self.client.get(reverse("orders:dashboard") + "?page=2")
+        self.assertEqual([item.project_number for item in second.context["orders"]], [6, 5, 4, 3, 2])
+        self.assertContains(second, "Showing 6–10 of 11 projects")
+
+        last = self.client.get(reverse("orders:dashboard") + "?page=3")
+        self.assertEqual([item.project_number for item in last.context["orders"]], [1])
+        self.assertContains(last, "Showing 11 of 11 projects")
+        self.assertEqual(self.client.get(reverse("orders:dashboard") + "?page=invalid").context["page_obj"].number, 1)
+        self.assertEqual(self.client.get(reverse("orders:dashboard") + "?page=99").context["page_obj"].number, 3)
+
     def test_running_render_shows_background_companion(self):
         PipelineRun.objects.create(
             order=self.order,

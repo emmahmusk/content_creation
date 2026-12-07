@@ -1,9 +1,10 @@
 from django.contrib import messages
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
 from django.http import JsonResponse
 from django.db import transaction
-from django.db.models import Count, Q
+from django.db.models import Count, OuterRef, Q, Subquery
 from django.views.decorators.http import require_POST
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -154,25 +155,22 @@ def dashboard(request):
             )
             return redirect("orders:dashboard")
 
-    orders = list(
-        request.user.content_orders.prefetch_related(
-            "deliverables", "clips", "pipeline_runs"
-        ).annotate(
+    all_orders = request.user.content_orders.all()
+    orders_query = (
+        all_orders.annotate(
             clip_total=Count("clips", distinct=True),
             high_potential_total=Count(
                 "clips", filter=Q(clips__score__gte=8), distinct=True
             ),
-            approved_total=Count(
-                "clips", filter=Q(clips__status="approved"), distinct=True
-            ),
-        ).order_by("created_at", "pk")
+        ).order_by("-created_at", "-pk")
     )
-    # Keep the project label tied to creation order, independently of how the
-    # dashboard is presented. The newest project remains at the top, but it no
-    # longer gets mislabeled as Project 01.
-    for project_number, order in enumerate(orders, start=1):
-        order.project_number = project_number
-    orders.reverse()
+    page_obj = Paginator(orders_query, 5).get_page(request.GET.get("page"))
+    orders = list(page_obj.object_list)
+    # Project numbers reflect creation order across every page, not just the
+    # five rows currently visible.
+    for offset, order in enumerate(orders):
+        order.project_number = page_obj.paginator.count - page_obj.start_index() + 1 - offset
+
     active_statuses = {
         ContentOrder.Status.SUBMITTED,
         ContentOrder.Status.REVIEWING,
@@ -180,29 +178,33 @@ def dashboard(request):
         ContentOrder.Status.QUALITY_CHECK,
         ContentOrder.Status.REVISION,
     }
-    active_projects = sum(order.status in active_statuses for order in orders)
-    completed_projects = sum(
-        order.status == ContentOrder.Status.DELIVERED for order in orders
+    order_totals = all_orders.aggregate(
+        active_projects=Count("pk", filter=Q(status__in=active_statuses)),
+        completed_projects=Count("pk", filter=Q(status=ContentOrder.Status.DELIVERED)),
     )
-    high_potential_moments = sum(order.high_potential_total for order in orders)
-    total_moments = sum(order.clip_total for order in orders)
+    clip_totals = Clip.objects.filter(order__customer=request.user).aggregate(
+        total_moments=Count("pk"),
+        high_potential_moments=Count("pk", filter=Q(score__gte=8)),
+    )
+    active_projects = order_totals["active_projects"]
+    completed_projects = order_totals["completed_projects"]
+    high_potential_moments = clip_totals["high_potential_moments"]
+    total_moments = clip_totals["total_moments"]
 
-    priority_order = None
+    latest_run_status = PipelineRun.objects.filter(order_id=OuterRef("pk")).order_by(
+        "-created_at", "-pk"
+    ).values("status")[:1]
+    priority_candidates = orders_query.annotate(latest_run_status=Subquery(latest_run_status))
+    priority_order = priority_candidates.filter(latest_run_status=PipelineRun.Status.REVIEW).first()
     priority_kind = "new"
-    for order in orders:
-        pipeline = order.pipeline_runs.first()
-        if pipeline and pipeline.status == PipelineRun.Status.REVIEW:
-            priority_order, priority_kind = order, "review"
-            break
-    if priority_order is None:
-        for order in orders:
-            pipeline = order.pipeline_runs.first()
-            if pipeline and pipeline.status in {
-                PipelineRun.Status.QUEUED,
-                PipelineRun.Status.RUNNING,
-            }:
-                priority_order, priority_kind = order, "processing"
-                break
+    if priority_order:
+        priority_kind = "review"
+    else:
+        priority_order = priority_candidates.filter(
+            latest_run_status__in=(PipelineRun.Status.QUEUED, PipelineRun.Status.RUNNING)
+        ).first()
+        if priority_order:
+            priority_kind = "processing"
 
     recent_events = list(
         OrderEvent.objects.filter(order__customer=request.user)
@@ -219,6 +221,7 @@ def dashboard(request):
         "orders/dashboard.html",
         {
             "orders": orders,
+            "page_obj": page_obj,
             "active_projects": active_projects,
             "completed_projects": completed_projects,
             "high_potential_moments": high_potential_moments,

@@ -106,6 +106,16 @@
         </a>
         {% endfor %}
       </div>
+      {% if page_obj.has_other_pages %}
+      <nav class="command-pagination" aria-label="Project pages">
+        <span>Showing {{ page_obj.start_index }}{% if page_obj.start_index != page_obj.end_index %}–{{ page_obj.end_index }}{% endif %} of {{ page_obj.paginator.count }} projects</span>
+        <div>
+          {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}#projects-heading" rel="prev">← Previous</a>{% endif %}
+          <span aria-current="page">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+          {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}#projects-heading" rel="next">Next →</a>{% endif %}
+        </div>
+      </nav>
+      {% endif %}
       {% else %}
       <div class="command-empty"><span>NO ACTIVE SIGNALS</span><h3>Your command center starts with one source.</h3><p>Upload a recording or paste an authorized public video URL to begin.</p><a class="btn" href="{% url 'orders:create' %}">Create your first project</a></div>
       {% endif %}

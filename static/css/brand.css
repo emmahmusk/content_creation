@@ -4,4 +4,59 @@
 .auth-card-top .kraftaa-wordmark{width:148px;max-height:36px}
 :root[data-color-mode="dark"] .kraftaa-wordmark,.landing-page .kraftaa-wordmark,.site-footer .kraftaa-wordmark{filter:none;mix-blend-mode:screen}
 .companion-orbit .kraftaa-symbol{position:relative;z-index:1;display:block;width:25px;height:32px;object-fit:contain;filter:none;mix-blend-mode:screen}
+
+/* Color only the K in the primary wordmark; the original image remains intact. */
+:root{
+  --kraftaa-k-cobalt:#315eea;
+  --kraftaa-k-copper:#b5522d;
+  --kraftaa-k-teal:#087f78;
+  --kraftaa-k-mono:#292a2d;
+}
+:root[data-color-mode="dark"],.landing-page{
+  --kraftaa-k-cobalt:#7194ff;
+  --kraftaa-k-copper:#e48a62;
+  --kraftaa-k-teal:#58c8be;
+  --kraftaa-k-mono:#e7e7e4;
+}
+:root[data-palette="copper"]{--kraftaa-k-delay:-3s}
+:root[data-palette="teal"]{--kraftaa-k-delay:-6s}
+:root[data-palette="mono"]{--kraftaa-k-delay:-9s}
+.site-header .kraftaa-brand{position:relative}
+.site-header .kraftaa-brand::after{
+  position:absolute;
+  z-index:1;
+  inset:0;
+  background:var(--accent);
+  -webkit-mask-image:url('../images/kraftaa-wordmark.png');
+  mask-image:url('../images/kraftaa-wordmark.png');
+  -webkit-mask-size:100% 100%;
+  mask-size:100% 100%;
+  -webkit-mask-repeat:no-repeat;
+  mask-repeat:no-repeat;
+  clip-path:inset(0 81.3% 0 0);
+  content:"";
+  pointer-events:none;
+  animation:kraftaa-k-palette 12s steps(1,end) var(--kraftaa-k-delay,0s) infinite;
+}
+.site-header .kraftaa-holiday-hat{
+  position:absolute;
+  z-index:2;
+  top:-10px;
+  left:1px;
+  width:21%;
+  height:auto;
+  pointer-events:none;
+  transform:rotate(-12deg);
+  filter:drop-shadow(0 2px 2px #0002);
+}
+.site-header .kraftaa-holiday-hat svg{display:block;width:100%;height:auto}
+@keyframes kraftaa-k-palette{
+  0%,100%{background:var(--kraftaa-k-cobalt)}
+  25%{background:var(--kraftaa-k-copper)}
+  50%{background:var(--kraftaa-k-teal)}
+  75%{background:var(--kraftaa-k-mono)}
+}
+@media(prefers-reduced-motion:reduce){
+  .site-header .kraftaa-brand::after{animation:none;background:var(--accent)}
+}
 @media(max-width:760px){.kraftaa-wordmark{width:132px;max-height:34px}.auth-card-top .kraftaa-wordmark{width:140px;max-height:34px}}

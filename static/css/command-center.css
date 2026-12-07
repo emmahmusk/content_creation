@@ -144,6 +144,12 @@ body.app-page :is(a,button,input,select,textarea,summary):focus-visible{outline:
 .command-project-stage>div b{display:block;height:100%;background:var(--cc-ink)}
 .command-row-arrow{display:grid;width:28px;height:28px;place-items:center;border:1px solid var(--cc-line);border-radius:7px;color:var(--cc-muted);font-size:11px;transition:.16s ease}
 .command-project-row:hover .command-row-arrow{border-color:var(--cc-ink);background:var(--cc-ink);color:var(--cc-canvas)}
+.command-projects #projects-heading{scroll-margin-top:110px}
+.command-pagination{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:18px;padding-top:16px;border-top:1px solid var(--cc-line);color:var(--cc-muted);font-size:11px}
+.command-pagination>div{display:flex;align-items:center;gap:8px}
+.command-pagination a,.command-pagination [aria-current="page"]{display:inline-flex;min-height:36px;align-items:center;justify-content:center;padding:0 12px;border:1px solid var(--cc-line);border-radius:9px;background:var(--cc-surface);color:var(--cc-ink);font-weight:700;white-space:nowrap}
+.command-pagination a:hover,.command-pagination a:focus-visible{border-color:var(--accent);color:var(--accent)}
+.command-pagination [aria-current="page"]{border-color:color-mix(in srgb,var(--accent) 30%,var(--cc-line));background:color-mix(in srgb,var(--accent) 9%,var(--cc-canvas));color:var(--accent)}
 .command-activity{align-self:start;padding-left:30px;border-left:1px solid var(--cc-line)}
 .command-activity>header i{width:7px;height:7px;border-radius:50%;background:var(--cc-success);box-shadow:0 0 0 5px var(--cc-success-soft);animation:cc-pulse 1.8s ease-in-out infinite}
 .command-activity ol{margin:0;padding:4px 0 0;list-style:none}
@@ -416,6 +422,8 @@ body.app-page :is(.status-revision,.status-failed,.status-cancelled){
   .command-project-intel{padding-left:54px}
   .command-project-stage{justify-self:end;width:120px}
   .command-row-arrow{display:none}
+  .command-pagination{align-items:flex-start;flex-direction:column;gap:10px}
+  .command-pagination>div{width:100%;justify-content:space-between}
   .command-activity ol{grid-template-columns:1fr}
   .review-studio{padding:34px 16px 70px}
   .review-studio .studio-head{display:block}

@@ -274,7 +274,7 @@ body:has(.hero.wrap),main:has(>.hero.wrap){background:#0b0d0e!important}
 
 /* Keep the hero dark while the rest of the playbook follows the saved appearance. */
 body:has(.hero.wrap),main:has(>.hero.wrap){background:var(--paper)!important}
-:root{--partnership-band:#17191b;--partnership-vip:#16201d;--partnership-highlight:#92e5bf;--partnership-button:#17151d;--partnership-button-text:#fff}
+:root{--partnership-band:#17191b;--partnership-vip:#16201d;--partnership-highlight:#92e5bf;--partnership-button:var(--accent);--partnership-button-text:#fff}
 :root[data-color-mode="dark"]{--partnership-band:#101215;--partnership-vip:#171b19;--partnership-button:#f3f1f6;--partnership-button-text:#17151d}
 :root[data-palette="cobalt"]{--partnership-vip:#182744;--partnership-highlight:#b4c8ff}
 :root[data-palette="cobalt"][data-color-mode="dark"]{--partnership-vip:#1a2135}
@@ -289,6 +289,8 @@ body:has(.hero.wrap),main:has(>.hero.wrap){background:var(--paper)!important}
 .vip-benefits>div,.equity-grid{border-color:#ffffff4d!important}
 .button.dark,.route-panel .button.dark,#email-link.button.dark,form .button.dark{background:var(--partnership-button)!important;color:var(--partnership-button-text)!important;border:1px solid var(--partnership-button)!important}
 .button.dark:hover{filter:brightness(.9)}
+:root[data-color-mode="light"] .route-tabs [aria-selected="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+:root[data-color-mode="light"] .route-tabs [aria-selected="true"] small{color:#fff;opacity:.85}
 .route-panel,.calculator,form{background:var(--surface)!important;color:var(--ink)}
 .route-panel .route-kicker{color:var(--accent)}
 
