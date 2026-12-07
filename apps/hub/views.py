@@ -78,3 +78,8 @@ def brief_received(request):
 @require_GET
 def support(request):
     return render(request, "hub/support.html", {"community": community_settings()})
+
+
+@require_GET
+def partners(request):
+    return render(request, "hub/partners.html")

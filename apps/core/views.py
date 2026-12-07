@@ -185,7 +185,7 @@ def robots_txt(request):
 def sitemap_xml(request):
     urls = ("/", "/credits/", "/developers/api/", reverse("privacy-policy"), reverse("terms-of-service"),
             reverse("creator-partnerships"), reverse("referrals:home"),
-            reverse("hub:home"), reverse("hub:creators"), reverse("hub:brands"), reverse("hub:support"))
+            reverse("hub:home"), reverse("hub:creators"), reverse("hub:brands"), reverse("hub:partners"), reverse("hub:support"))
     entries = "".join(
         f"<url><loc>{settings.KRAFTAA_PUBLIC_BASE_URL}{path}</loc></url>"
         for path in urls

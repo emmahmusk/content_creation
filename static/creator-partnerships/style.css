@@ -312,3 +312,7 @@ body:has(.hero.wrap),main:has(>.hero.wrap){background:var(--paper)!important}
 .partnership-nav-menu[open]>summary .partnership-nav-chevron{transform:rotate(225deg);margin-top:4px}
 .partnership-nav-menu>summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:4px}
 @media(prefers-reduced-motion:reduce){.partnership-nav-chevron{transition:none}}
+/* Keep dropdown links readable on the theme-aware panel, beneath the fixed light header links. */
+header nav .partnership-nav-menu>div{background:var(--surface);color:var(--ink)}
+header nav .partnership-nav-menu>div>a{color:var(--ink)}
+header nav .partnership-nav-menu>div>a:hover{color:var(--ink);background:var(--soft)}

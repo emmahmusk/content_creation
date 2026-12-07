@@ -1,0 +1,60 @@
+{% extends 'hub/base.html' %}{% load static %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/hub.css' %}"><link rel="stylesheet" href="{% static 'css/hub-partners.css' %}"><script defer src="{% static 'js/hub-partners.js' %}"></script>{% endblock %}
+{% block title %}Partner vision | Kraftaa Creator ↔ Brand Hub{% endblock %}
+{% block meta_description %}See the kinds of organizations Kraftaa hopes to build with. We connect brand goals with relevant creators, clear briefs and thoughtful campaign delivery.{% endblock %}
+{% block og_title %}The right creators. The right stories. | Kraftaa{% endblock %}
+{% block og_description %}Meet the organizations whose audiences and categories could be a strong fit for creator-led storytelling on Kraftaa.{% endblock %}
+{% block content %}
+<div class="hub-shell hub-partners-page">
+  <section class="hub-partners-hero" aria-labelledby="partner-vision-title">
+    <div>
+      <p class="hub-kicker">A VISION FOR WHAT WE CAN BUILD TOGETHER</p>
+      <h1 id="partner-vision-title">The right creators.<br><em>The right stories.</em><br>Bigger reach.</h1>
+      <p class="hub-lead">Kraftaa helps brands find creators who already speak to the interests they care about, then gives both sides a clear path from campaign brief to finished content.</p>
+      <div class="hub-actions"><a class="hub-button" href="{% url 'hub:brands' %}">Explore a brand collaboration ↗</a><a class="hub-button hub-button-secondary" href="{% url 'hub:home' %}#how-matching-works">How the Hub works ↓</a></div>
+    </div>
+    <aside class="hub-partners-promise"><span class="hub-partners-mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M8 24h32M8 24l11-11M8 24l11 11M40 24 29 13m11 11L29 35"/></svg></span><p class="hub-kicker">A BETTER WAY TO MEET</p><strong>Shared interests.<br>Clear expectations.<br>Work worth sharing.</strong><p>Every campaign still begins with a suitable brief, an interested creator and terms both sides agree to.</p></aside>
+  </section>
+
+  <section class="hub-partner-wall" aria-labelledby="prospective-partners-title">
+    <div class="hub-section-heading hub-partner-heading"><div><p class="hub-kicker">POTENTIAL FITS, NOT ANNOUNCEMENTS</p><h2 id="prospective-partners-title">Organizations we’d be excited to build with.</h2></div><p>From telecom and technology to consumer brands and creator platforms, these are examples of organizations whose audiences and categories could align with Kraftaa’s offerings.</p></div>
+    <button class="hub-prospect-toggle" type="button" data-prospect-toggle aria-pressed="false">Pause logo movement</button>
+    <div class="hub-prospect-marquee" role="region" aria-label="Examples of organizations that could be a fit for Kraftaa">
+      <div class="hub-prospect-track">
+        <ul class="hub-prospect-set">
+          <li class="hub-prospect-card"><span class="hub-prospect-logo"><img src="{% static 'images/partner-prospects/mtn.svg' %}" alt="" loading="lazy" decoding="async"></span><strong>MTN</strong><small>Telecom · Africa</small></li>
+          <li class="hub-prospect-card"><span class="hub-prospect-logo"><img src="{% static 'images/partner-prospects/airtel.svg' %}" alt="" loading="lazy" decoding="async"></span><strong>Airtel</strong><small>Telecom · Africa</small></li>
+          <li class="hub-prospect-card"><span class="hub-prospect-logo"><img src="{% static 'images/partner-prospects/coca-cola.svg' %}" alt="" loading="lazy" decoding="async"></span><strong>Coca-Cola</strong><small>Food &amp; beverage</small></li>
+          <li class="hub-prospect-card"><span class="hub-prospect-logo"><img src="{% static 'images/partner-prospects/unilever.svg' %}" alt="" loading="lazy" decoding="async"></span><strong>Unilever</strong><small>Consumer goods</small></li>
+          <li class="hub-prospect-card"><span class="hub-prospect-logo"><img src="{% static 'images/partner-prospects/samsung.svg' %}" alt="" loading="lazy" decoding="async"></span><strong>Samsung</strong><small>Technology</small></li>
+          <li class="hub-prospect-card"><span class="hub-prospect-logo"><img src="{% static 'images/partner-prospects/flutterwave.svg' %}" alt="" loading="lazy" decoding="async"></span><strong>Flutterwave</strong><small>Fintech · Africa</small></li>
+          <li class="hub-prospect-card"><span class="hub-prospect-logo"><img src="{% static 'images/partner-prospects/spotify.svg' %}" alt="" loading="lazy" decoding="async"></span><strong>Spotify</strong><small>Audio &amp; creators</small></li>
+          <li class="hub-prospect-card"><span class="hub-prospect-logo"><img src="{% static 'images/partner-prospects/youtube.svg' %}" alt="" loading="lazy" decoding="async"></span><strong>YouTube</strong><small>Video &amp; creators</small></li>
+        </ul>
+        <ul class="hub-prospect-set" aria-hidden="true">
+          <li class="hub-prospect-card"><span class="hub-prospect-logo"><img src="{% static 'images/partner-prospects/mtn.svg' %}" alt="" loading="lazy" decoding="async"></span><strong>MTN</strong><small>Telecom · Africa</small></li>
+          <li class="hub-prospect-card"><span class="hub-prospect-logo"><img src="{% static 'images/partner-prospects/airtel.svg' %}" alt="" loading="lazy" decoding="async"></span><strong>Airtel</strong><small>Telecom · Africa</small></li>
+          <li class="hub-prospect-card"><span class="hub-prospect-logo"><img src="{% static 'images/partner-prospects/coca-cola.svg' %}" alt="" loading="lazy" decoding="async"></span><strong>Coca-Cola</strong><small>Food &amp; beverage</small></li>
+          <li class="hub-prospect-card"><span class="hub-prospect-logo"><img src="{% static 'images/partner-prospects/unilever.svg' %}" alt="" loading="lazy" decoding="async"></span><strong>Unilever</strong><small>Consumer goods</small></li>
+          <li class="hub-prospect-card"><span class="hub-prospect-logo"><img src="{% static 'images/partner-prospects/samsung.svg' %}" alt="" loading="lazy" decoding="async"></span><strong>Samsung</strong><small>Technology</small></li>
+          <li class="hub-prospect-card"><span class="hub-prospect-logo"><img src="{% static 'images/partner-prospects/flutterwave.svg' %}" alt="" loading="lazy" decoding="async"></span><strong>Flutterwave</strong><small>Fintech · Africa</small></li>
+          <li class="hub-prospect-card"><span class="hub-prospect-logo"><img src="{% static 'images/partner-prospects/spotify.svg' %}" alt="" loading="lazy" decoding="async"></span><strong>Spotify</strong><small>Audio &amp; creators</small></li>
+          <li class="hub-prospect-card"><span class="hub-prospect-logo"><img src="{% static 'images/partner-prospects/youtube.svg' %}" alt="" loading="lazy" decoding="async"></span><strong>YouTube</strong><small>Video &amp; creators</small></li>
+        </ul>
+      </div>
+    </div>
+    <p class="hub-prospect-disclaimer">These names and logos illustrate potential category fit only. Kraftaa is not claiming a partnership, endorsement, sponsorship or active discussion with any organization shown. All trademarks belong to their respective owners.</p>
+  </section>
+
+  <section class="hub-partners-value" aria-labelledby="why-kraftaa-title">
+    <div class="hub-section-heading"><div><p class="hub-kicker">WHY BUILD THROUGH KRAFTAA</p><h2 id="why-kraftaa-title">A clearer connection creates better work.</h2></div><p>We make the campaign easier to understand and manage, while keeping creative decisions and agreed value visible to both sides.</p></div>
+    <div class="hub-partner-value-grid">
+      <article class="hub-panel"><span class="hub-partner-number">01</span><h3>Start with a real fit</h3><p>Match campaign goals to creator interests, audience relevance, creative style, budget and availability.</p></article>
+      <article class="hub-panel"><span class="hub-partner-number">02</span><h3>Agree before creating</h3><p>Put deliverables, approvals, usage rights, fees and timing into a shared brief before production begins.</p></article>
+      <article class="hub-panel"><span class="hub-partner-number">03</span><h3>Keep value in view</h3><p>Give both sides one clear reference for the work, the agreed standard and the results to review together.</p></article>
+    </div>
+    <p class="hub-note hub-partners-note">Kraftaa reviews submitted profiles and campaign details before introductions. This is human-led screening, not a legal identity, financial or performance guarantee; each party makes the final decision and confirms its own terms.</p>
+    <div class="hub-actions"><a class="hub-button" href="{% url 'hub:brands' %}#brand-brief">Tell us what your brand needs ↗</a><a class="hub-button hub-button-secondary" href="{% url 'hub:creators' %}">Join as a creator ↗</a></div>
+  </section>
+</div>
+{% endblock %}

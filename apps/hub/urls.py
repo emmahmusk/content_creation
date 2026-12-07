@@ -9,5 +9,6 @@ urlpatterns = [
     path("creators/profile/", views.creator_profile, name="creator-profile"),
     path("brands/", views.brands, name="brands"),
     path("brands/received/", views.brief_received, name="brief-received"),
+    path("partners/", views.partners, name="partners"),
     path("support/", views.support, name="support"),
 ]
