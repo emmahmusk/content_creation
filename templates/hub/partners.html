@@ -1,5 +1,5 @@
 {% extends 'hub/base.html' %}{% load static %}
-{% block extra_head %}<link rel="stylesheet" href="{% static 'css/hub.css' %}"><link rel="stylesheet" href="{% static 'css/hub-partners.css' %}"><script defer src="{% static 'js/hub-partners.js' %}"></script>{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/hub.css' %}"><link rel="stylesheet" href="{% static 'css/hub-partners.css' %}?v=20261207a"><script defer src="{% static 'js/hub-partners.js' %}"></script>{% endblock %}
 {% block title %}Partner vision | Kraftaa Creator ↔ Brand Hub{% endblock %}
 {% block meta_description %}See the kinds of organizations Kraftaa hopes to build with. We connect brand goals with relevant creators, clear briefs and thoughtful campaign delivery.{% endblock %}
 {% block og_title %}The right creators. The right stories. | Kraftaa{% endblock %}
@@ -17,29 +17,37 @@
   </section>
 
   <section class="hub-partner-wall" aria-labelledby="prospective-partners-title">
-    <div class="hub-section-heading hub-partner-heading"><div><p class="hub-kicker">POTENTIAL FITS, NOT ANNOUNCEMENTS</p><h2 id="prospective-partners-title">Organizations we’d be excited to build with.</h2></div><p>From telecom and technology to consumer brands and creator platforms, these are examples of organizations whose audiences and categories could align with Kraftaa’s offerings.</p></div>
+    <div class="hub-section-heading hub-partner-heading"><div><p class="hub-kicker">POTENTIAL FITS, NOT ANNOUNCEMENTS</p><h2 id="prospective-partners-title">Organizations we’d be excited to build with.</h2></div><p>From telecom and consumer brands to Nigerian fintech and global crypto platforms, these are examples of organizations whose audiences could align with Kraftaa.</p></div>
     <button class="hub-prospect-toggle" type="button" data-prospect-toggle aria-pressed="false">Pause logo movement</button>
     <div class="hub-prospect-marquee" role="region" aria-label="Examples of organizations that could be a fit for Kraftaa">
       <div class="hub-prospect-track">
         <ul class="hub-prospect-set">
-          <li class="hub-prospect-card"><span class="hub-prospect-logo"><img src="{% static 'images/partner-prospects/mtn.svg' %}" alt="" loading="lazy" decoding="async"></span><strong>MTN</strong><small>Telecom · Africa</small></li>
-          <li class="hub-prospect-card"><span class="hub-prospect-logo"><img src="{% static 'images/partner-prospects/airtel.svg' %}" alt="" loading="lazy" decoding="async"></span><strong>Airtel</strong><small>Telecom · Africa</small></li>
-          <li class="hub-prospect-card"><span class="hub-prospect-logo"><img src="{% static 'images/partner-prospects/coca-cola.svg' %}" alt="" loading="lazy" decoding="async"></span><strong>Coca-Cola</strong><small>Food &amp; beverage</small></li>
-          <li class="hub-prospect-card"><span class="hub-prospect-logo"><img src="{% static 'images/partner-prospects/unilever.svg' %}" alt="" loading="lazy" decoding="async"></span><strong>Unilever</strong><small>Consumer goods</small></li>
-          <li class="hub-prospect-card"><span class="hub-prospect-logo"><img src="{% static 'images/partner-prospects/samsung.svg' %}" alt="" loading="lazy" decoding="async"></span><strong>Samsung</strong><small>Technology</small></li>
-          <li class="hub-prospect-card"><span class="hub-prospect-logo"><img src="{% static 'images/partner-prospects/flutterwave.svg' %}" alt="" loading="lazy" decoding="async"></span><strong>Flutterwave</strong><small>Fintech · Africa</small></li>
-          <li class="hub-prospect-card"><span class="hub-prospect-logo"><img src="{% static 'images/partner-prospects/spotify.svg' %}" alt="" loading="lazy" decoding="async"></span><strong>Spotify</strong><small>Audio &amp; creators</small></li>
-          <li class="hub-prospect-card"><span class="hub-prospect-logo"><img src="{% static 'images/partner-prospects/youtube.svg' %}" alt="" loading="lazy" decoding="async"></span><strong>YouTube</strong><small>Video &amp; creators</small></li>
+          <li class="hub-prospect-card"><span class="hub-prospect-logo hub-prospect-logo--mtn"><img src="{% static 'images/partner-prospects/mtn.svg' %}" alt="" loading="lazy" decoding="async"></span><strong>MTN</strong><small>Telecom · Africa</small></li>
+          <li class="hub-prospect-card"><span class="hub-prospect-logo"><img src="{% static 'images/partner-prospects/airtel.svg' %}?v=20261207a" alt="" loading="lazy" decoding="async"></span><strong>Airtel</strong><small>Telecom · Africa</small></li>
+          <li class="hub-prospect-card"><span class="hub-prospect-logo"><img src="{% static 'images/partner-prospects/coca-cola.svg' %}?v=20261207a" alt="" loading="lazy" decoding="async"></span><strong>Coca-Cola</strong><small>Food &amp; beverage</small></li>
+          <li class="hub-prospect-card"><span class="hub-prospect-logo"><img src="{% static 'images/partner-prospects/unilever.svg' %}?v=20261207a" alt="" loading="lazy" decoding="async"></span><strong>Unilever</strong><small>Consumer goods</small></li>
+          <li class="hub-prospect-card"><span class="hub-prospect-logo"><img src="{% static 'images/partner-prospects/samsung.svg' %}?v=20261207a" alt="" loading="lazy" decoding="async"></span><strong>Samsung</strong><small>Technology</small></li>
+          <li class="hub-prospect-card"><span class="hub-prospect-logo hub-prospect-logo--flutterwave"><img src="{% static 'images/partner-prospects/flutterwave.svg' %}" alt="" loading="lazy" decoding="async"></span><strong>Flutterwave</strong><small>Fintech · Africa</small></li>
+          <li class="hub-prospect-card"><span class="hub-prospect-logo"><img src="{% static 'images/partner-prospects/moniepoint.svg' %}" alt="" loading="lazy" decoding="async"></span><strong>Moniepoint</strong><small>Fintech · Nigeria</small></li>
+          <li class="hub-prospect-card"><span class="hub-prospect-logo"><img src="{% static 'images/partner-prospects/opay.svg' %}" alt="" loading="lazy" decoding="async"></span><strong>OPay</strong><small>Fintech · Nigeria</small></li>
+          <li class="hub-prospect-card"><span class="hub-prospect-logo"><img src="{% static 'images/partner-prospects/quidax.svg' %}" alt="" loading="lazy" decoding="async"></span><strong>Quidax</strong><small>Crypto · Nigeria</small></li>
+          <li class="hub-prospect-card"><span class="hub-prospect-logo hub-prospect-logo--coinbase"><img src="{% static 'images/partner-prospects/coinbase.png' %}" alt="" loading="lazy" decoding="async"></span><strong>Coinbase</strong><small>Crypto · Global</small></li>
+          <li class="hub-prospect-card"><span class="hub-prospect-logo"><img src="{% static 'images/partner-prospects/spotify.svg' %}?v=20261207a" alt="" loading="lazy" decoding="async"></span><strong>Spotify</strong><small>Audio &amp; creators</small></li>
+          <li class="hub-prospect-card"><span class="hub-prospect-logo"><img src="{% static 'images/partner-prospects/youtube.svg' %}?v=20261207a" alt="" loading="lazy" decoding="async"></span><strong>YouTube</strong><small>Video &amp; creators</small></li>
         </ul>
         <ul class="hub-prospect-set" aria-hidden="true">
-          <li class="hub-prospect-card"><span class="hub-prospect-logo"><img src="{% static 'images/partner-prospects/mtn.svg' %}" alt="" loading="lazy" decoding="async"></span><strong>MTN</strong><small>Telecom · Africa</small></li>
-          <li class="hub-prospect-card"><span class="hub-prospect-logo"><img src="{% static 'images/partner-prospects/airtel.svg' %}" alt="" loading="lazy" decoding="async"></span><strong>Airtel</strong><small>Telecom · Africa</small></li>
-          <li class="hub-prospect-card"><span class="hub-prospect-logo"><img src="{% static 'images/partner-prospects/coca-cola.svg' %}" alt="" loading="lazy" decoding="async"></span><strong>Coca-Cola</strong><small>Food &amp; beverage</small></li>
-          <li class="hub-prospect-card"><span class="hub-prospect-logo"><img src="{% static 'images/partner-prospects/unilever.svg' %}" alt="" loading="lazy" decoding="async"></span><strong>Unilever</strong><small>Consumer goods</small></li>
-          <li class="hub-prospect-card"><span class="hub-prospect-logo"><img src="{% static 'images/partner-prospects/samsung.svg' %}" alt="" loading="lazy" decoding="async"></span><strong>Samsung</strong><small>Technology</small></li>
-          <li class="hub-prospect-card"><span class="hub-prospect-logo"><img src="{% static 'images/partner-prospects/flutterwave.svg' %}" alt="" loading="lazy" decoding="async"></span><strong>Flutterwave</strong><small>Fintech · Africa</small></li>
-          <li class="hub-prospect-card"><span class="hub-prospect-logo"><img src="{% static 'images/partner-prospects/spotify.svg' %}" alt="" loading="lazy" decoding="async"></span><strong>Spotify</strong><small>Audio &amp; creators</small></li>
-          <li class="hub-prospect-card"><span class="hub-prospect-logo"><img src="{% static 'images/partner-prospects/youtube.svg' %}" alt="" loading="lazy" decoding="async"></span><strong>YouTube</strong><small>Video &amp; creators</small></li>
+          <li class="hub-prospect-card"><span class="hub-prospect-logo hub-prospect-logo--mtn"><img src="{% static 'images/partner-prospects/mtn.svg' %}" alt="" loading="lazy" decoding="async"></span><strong>MTN</strong><small>Telecom · Africa</small></li>
+          <li class="hub-prospect-card"><span class="hub-prospect-logo"><img src="{% static 'images/partner-prospects/airtel.svg' %}?v=20261207a" alt="" loading="lazy" decoding="async"></span><strong>Airtel</strong><small>Telecom · Africa</small></li>
+          <li class="hub-prospect-card"><span class="hub-prospect-logo"><img src="{% static 'images/partner-prospects/coca-cola.svg' %}?v=20261207a" alt="" loading="lazy" decoding="async"></span><strong>Coca-Cola</strong><small>Food &amp; beverage</small></li>
+          <li class="hub-prospect-card"><span class="hub-prospect-logo"><img src="{% static 'images/partner-prospects/unilever.svg' %}?v=20261207a" alt="" loading="lazy" decoding="async"></span><strong>Unilever</strong><small>Consumer goods</small></li>
+          <li class="hub-prospect-card"><span class="hub-prospect-logo"><img src="{% static 'images/partner-prospects/samsung.svg' %}?v=20261207a" alt="" loading="lazy" decoding="async"></span><strong>Samsung</strong><small>Technology</small></li>
+          <li class="hub-prospect-card"><span class="hub-prospect-logo hub-prospect-logo--flutterwave"><img src="{% static 'images/partner-prospects/flutterwave.svg' %}" alt="" loading="lazy" decoding="async"></span><strong>Flutterwave</strong><small>Fintech · Africa</small></li>
+          <li class="hub-prospect-card"><span class="hub-prospect-logo"><img src="{% static 'images/partner-prospects/moniepoint.svg' %}" alt="" loading="lazy" decoding="async"></span><strong>Moniepoint</strong><small>Fintech · Nigeria</small></li>
+          <li class="hub-prospect-card"><span class="hub-prospect-logo"><img src="{% static 'images/partner-prospects/opay.svg' %}" alt="" loading="lazy" decoding="async"></span><strong>OPay</strong><small>Fintech · Nigeria</small></li>
+          <li class="hub-prospect-card"><span class="hub-prospect-logo"><img src="{% static 'images/partner-prospects/quidax.svg' %}" alt="" loading="lazy" decoding="async"></span><strong>Quidax</strong><small>Crypto · Nigeria</small></li>
+          <li class="hub-prospect-card"><span class="hub-prospect-logo hub-prospect-logo--coinbase"><img src="{% static 'images/partner-prospects/coinbase.png' %}" alt="" loading="lazy" decoding="async"></span><strong>Coinbase</strong><small>Crypto · Global</small></li>
+          <li class="hub-prospect-card"><span class="hub-prospect-logo"><img src="{% static 'images/partner-prospects/spotify.svg' %}?v=20261207a" alt="" loading="lazy" decoding="async"></span><strong>Spotify</strong><small>Audio &amp; creators</small></li>
+          <li class="hub-prospect-card"><span class="hub-prospect-logo"><img src="{% static 'images/partner-prospects/youtube.svg' %}?v=20261207a" alt="" loading="lazy" decoding="async"></span><strong>YouTube</strong><small>Video &amp; creators</small></li>
         </ul>
       </div>
     </div>

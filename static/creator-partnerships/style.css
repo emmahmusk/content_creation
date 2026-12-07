@@ -291,6 +291,10 @@ body:has(.hero.wrap),main:has(>.hero.wrap){background:var(--paper)!important}
 .button.dark:hover{filter:brightness(.9)}
 :root[data-color-mode="light"] .route-tabs [aria-selected="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
 :root[data-color-mode="light"] .route-tabs [aria-selected="true"] small{color:#fff;opacity:.85}
+:root[data-color-mode="dark"] .route-tabs [aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#121319}
+:root[data-color-mode="dark"] .route-tabs [aria-selected="true"] small{color:inherit;opacity:.85}
+.vip .button.light{background:var(--partnership-highlight);border:1px solid var(--partnership-highlight);color:#17151d}
+:root[data-color-mode="dark"] .vip .button.light{background:var(--accent);border-color:var(--accent)}
 .route-panel,.calculator,form{background:var(--surface)!important;color:var(--ink)}
 .route-panel .route-kicker{color:var(--accent)}
 
@@ -318,3 +322,10 @@ body:has(.hero.wrap),main:has(>.hero.wrap){background:var(--paper)!important}
 header nav .partnership-nav-menu>div{background:var(--surface);color:var(--ink)}
 header nav .partnership-nav-menu>div>a{color:var(--ink)}
 header nav .partnership-nav-menu>div>a:hover{color:var(--ink);background:var(--soft)}
+
+/* Outcome icons carry the page accent while keeping the three ideas distinct. */
+.outcomes .outcome-mark{display:grid;place-items:center;width:52px;height:52px;border:1px solid color-mix(in srgb,var(--accent) 32%,var(--line));border-radius:16px;background:color-mix(in srgb,var(--accent) 9%,var(--surface));color:var(--accent)}
+.outcomes .outcome-mark svg{display:block;width:29px;height:29px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.outcomes h3{margin-top:21px}
+@media(max-width:760px){.outcomes .outcome-mark{width:48px;height:48px;border-radius:14px}.outcomes .outcome-mark svg{width:27px;height:27px}}
+.section-note.wrap{max-width:1320px;text-align:left}

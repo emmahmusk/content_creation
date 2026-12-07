@@ -21,8 +21,8 @@
 :root[data-palette="copper"]{--kraftaa-k-delay:-3s}
 :root[data-palette="teal"]{--kraftaa-k-delay:-6s}
 :root[data-palette="mono"]{--kraftaa-k-delay:-9s}
-.site-header .kraftaa-brand{position:relative}
-.site-header .kraftaa-brand::after{
+.kraftaa-animated-logo{position:relative;display:inline-flex;align-items:center;flex:0 0 auto;line-height:0}
+.kraftaa-animated-logo::after{
   position:absolute;
   z-index:1;
   inset:0;
@@ -38,7 +38,7 @@
   pointer-events:none;
   animation:kraftaa-k-palette 12s steps(1,end) var(--kraftaa-k-delay,0s) infinite;
 }
-.site-header .kraftaa-holiday-hat{
+.kraftaa-animated-logo .kraftaa-holiday-hat{
   position:absolute;
   z-index:2;
   top:-10px;
@@ -49,7 +49,14 @@
   transform:rotate(-12deg);
   filter:drop-shadow(0 2px 2px #0002);
 }
-.site-header .kraftaa-holiday-hat svg{display:block;width:100%;height:auto}
+.kraftaa-animated-logo .kraftaa-holiday-hat svg{display:block;width:100%;height:auto}
+:root[data-color-mode="dark"] .partnership-header .kraftaa-wordmark,.kraftaa-admin-logo .kraftaa-wordmark{filter:none;mix-blend-mode:screen}
+:root[data-color-mode="dark"] .partnership-header,.kraftaa-admin-logo{
+  --kraftaa-k-cobalt:#7194ff;
+  --kraftaa-k-copper:#e48a62;
+  --kraftaa-k-teal:#58c8be;
+  --kraftaa-k-mono:#e7e7e4;
+}
 @keyframes kraftaa-k-palette{
   0%,100%{background:var(--kraftaa-k-cobalt)}
   25%{background:var(--kraftaa-k-copper)}
@@ -57,6 +64,6 @@
   75%{background:var(--kraftaa-k-mono)}
 }
 @media(prefers-reduced-motion:reduce){
-  .site-header .kraftaa-brand::after{animation:none;background:var(--accent)}
+  .kraftaa-animated-logo::after{animation:none;background:var(--accent,var(--kraftaa-k-cobalt))}
 }
 @media(max-width:760px){.kraftaa-wordmark{width:132px;max-height:34px}.auth-card-top .kraftaa-wordmark{width:140px;max-height:34px}}
