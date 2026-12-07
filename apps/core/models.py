@@ -1,13 +1,17 @@
 from django.conf import settings
 from django.db import models
+from django.core.exceptions import ValidationError
+
+from .youtube import youtube_video_id
 
 
 class CreatorPartnershipMedia(models.Model):
-    """The currently published creator partnership video, stored in Cloudinary."""
+    """The currently published creator partnership introduction."""
     id = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
     title = models.CharField(max_length=160, default="Creator Partnership Introduction")
     cloudinary_public_id = models.CharField(max_length=255, blank=True)
     video_url = models.URLField(max_length=1000, blank=True)
+    youtube_url = models.URLField(max_length=1000, blank=True, help_text="Optional HTTPS YouTube video link. When set, it appears on the page instead of the uploaded video. Clear it to use Cloudinary again.")
     poster_url = models.URLField(max_length=1000, blank=True)
     captions_url = models.URLField(max_length=1000, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -22,6 +26,11 @@ class CreatorPartnershipMedia(models.Model):
     def save(self, *args, **kwargs):
         self.pk = 1
         super().save(*args, **kwargs)
+
+    def clean(self):
+        super().clean()
+        if self.youtube_url and not youtube_video_id(self.youtube_url):
+            raise ValidationError({"youtube_url": "Enter a direct HTTPS YouTube video link (watch, share, Shorts or live)."})
 
 
 class DistributionBrief(models.Model):

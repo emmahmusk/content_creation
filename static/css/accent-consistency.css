@@ -59,3 +59,16 @@
   .connection-page .connection-workspace .destinations-head{padding-inline:18px!important}
   .connection-page .connection-workspace .destination-list{padding-inline:12px!important}
 }
+
+/* Primary actions on light surfaces use the selected accent and its paired text color. */
+:root[data-color-mode="light"] :is(
+  .music-primary,
+  .intel-decision.keep,
+  .review-studio .clip-decision.primary,
+  .connection-workspace .destination-list .social-update,
+  .upload-zone label,
+  .stop-edit-action,
+  .social-profile-add b,
+  body.app-page .nav-toggle
+){background:var(--accent)!important;border-color:var(--accent)!important;color:var(--accent-ink)!important}
+:root[data-color-mode="light"] body.app-page .nav-toggle i{background:var(--accent-ink)}

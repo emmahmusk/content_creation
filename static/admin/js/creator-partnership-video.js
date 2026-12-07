@@ -198,6 +198,8 @@
       checkCancelled();
       fields[0].value = session.result.public_id;
       fields[1].value = url;
+      const youtubeField = document.getElementById('id_youtube_url');
+      if (youtubeField) youtubeField.value = '';
       fields.forEach(field => field.dispatchEvent(new Event('change', {bubbles: true})));
       session.complete = true; progress.value = 100;
       button.textContent = 'Uploaded';

@@ -19,6 +19,7 @@ from apps.processing.services.cloudinary_media import configured as cloudinary_c
 from .forms import DistributionBriefForm, DistributionPostForm
 from .models import CreatorPartnershipMedia, DistributionBrief
 from .partnership_upload import CHUNK_BYTES, PLAYBACK_TRANSFORMATION, VIDEO_EXTENSIONS
+from .youtube import youtube_video_id
 
 logger = logging.getLogger(__name__)
 
@@ -34,7 +35,7 @@ def api_docs(request):
 
 def creator_partnerships(request):
     media = CreatorPartnershipMedia.objects.filter(pk=1).first()
-    return render(request, "core/creator_partnerships.html", {"partnership_media": media})
+    return render(request, "core/creator_partnerships.html", {"partnership_media": media, "youtube_id": youtube_video_id(media.youtube_url) if media else None})
 
 
 @login_required

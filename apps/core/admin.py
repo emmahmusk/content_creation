@@ -7,7 +7,7 @@ from .partnership_upload import VIDEO_EXTENSIONS
 
 @admin.register(CreatorPartnershipMedia)
 class CreatorPartnershipMediaAdmin(admin.ModelAdmin):
-    fields = ("title", "cloudinary_public_id", "video_url", "poster_url", "captions_url", "updated_at")
+    fields = ("title", "youtube_url", "cloudinary_public_id", "video_url", "poster_url", "captions_url", "updated_at")
     readonly_fields = ("updated_at",)
     change_form_template = "admin/core/creatorpartnershipmedia/change_form.html"
 
