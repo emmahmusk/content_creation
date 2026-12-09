@@ -21,7 +21,14 @@ def home(request):
 @require_GET
 def creators(request):
     profile = CreatorProfile.objects.filter(user=request.user).first() if request.user.is_authenticated else None
-    return render(request, "hub/creators.html", {"profile": profile, "community": community_settings()})
+    has_verified_social_profile = request.user.social_handles.filter(hub_verified=True).exists() if request.user.is_authenticated else False
+    profile_match_eligible = bool(profile and profile.status == CreatorProfile.Status.APPROVED and profile.accepting_briefs and has_verified_social_profile)
+    return render(request, "hub/creators.html", {
+        "profile": profile,
+        "has_verified_social_profile": has_verified_social_profile,
+        "profile_match_eligible": profile_match_eligible,
+        "community": community_settings(),
+    })
 
 
 @never_cache
@@ -39,7 +46,13 @@ def creator_profile(request):
         profile.save()
         messages.success(request, "Your creator profile is saved for review. We’ll assess relevant brand opportunities against your interests and audience.")
         return redirect("hub:creators")
-    return render(request, "hub/creator_profile.html", {"form": form, "profile": profile},
+    social_handles = request.user.social_handles.all()
+    return render(request, "hub/creator_profile.html", {
+        "form": form,
+        "profile": profile,
+        "social_handles": social_handles,
+        "has_verified_social_profile": social_handles.filter(hub_verified=True).exists(),
+    },
                   status=400 if request.method == "POST" else 200)
 
 

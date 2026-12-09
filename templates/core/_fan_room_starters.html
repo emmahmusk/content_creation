@@ -1,0 +1,16 @@
+<div class="clash-community-empty clash-community-starters">
+  <div class="clash-starters-intro">
+    <span>THE FAN ROOM IS OPEN</span>
+    <strong>No fan favorites yet. Who gets your first pick?</strong>
+    <p>These names are conversation starters, not a ranking. Choose an artist to check their credits and bring their songs into the room.</p>
+  </div>
+  <div class="clash-starter-grid" aria-label="Suggested artists to explore">
+    {% for artist_name in starter_artists %}
+    <form method="post" action="{% url 'collab-clash-lab' %}" class="clash-starter-form">
+      {% csrf_token %}
+      <input type="hidden" name="artist_name" value="{{ artist_name }}">
+      <button type="submit"><span>{{ artist_name|slice:':1'|upper }}</span><strong>{{ artist_name }}</strong><i aria-hidden="true">↗</i></button>
+    </form>
+    {% endfor %}
+  </div>
+</div>

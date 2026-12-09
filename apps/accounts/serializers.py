@@ -8,7 +8,8 @@ class SocialHandleSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = SocialHandle
-        fields = ["id", "platform", "platform_label", "handle", "created_at", "updated_at"]
+        fields = ["id", "platform", "platform_label", "handle", "hub_verified", "created_at", "updated_at"]
+        read_only_fields = ["hub_verified"]
 
     def validate_handle(self, value):
         value = value.strip()
@@ -28,3 +29,11 @@ class SocialHandleSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         return SocialHandle.objects.create(user=self.context["request"].user, **validated_data)
+
+    def update(self, instance, validated_data):
+        changed = any(validated_data.get(field, getattr(instance, field)) != getattr(instance, field) for field in ("platform", "handle"))
+        if changed:
+            instance.hub_verified = False
+            instance.hub_verified_at = None
+            instance.hub_verified_by = None
+        return super().update(instance, validated_data)

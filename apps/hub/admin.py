@@ -18,13 +18,17 @@ class HubSettingsAdmin(admin.ModelAdmin):
 
 @admin.register(CreatorProfile)
 class CreatorProfileAdmin(admin.ModelAdmin):
-    list_display = ("display_name", "user", "status", "accepting_briefs", "updated_at")
+    list_display = ("display_name", "user", "status", "social_verification", "accepting_briefs", "updated_at")
     list_filter = ("status", "accepting_briefs")
     search_fields = ("display_name", "user__email", "audience", "about")
     readonly_fields = ("user", "display_name", "portfolio_url", "interests", "audience", "about", "consented_at", "created_at", "updated_at")
 
     def has_add_permission(self, request):
         return False
+
+    @admin.display(description="Social verification", boolean=True)
+    def social_verification(self, obj):
+        return obj.user.social_handles.filter(hub_verified=True).exists()
 
 
 @admin.register(BrandBrief)

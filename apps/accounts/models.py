@@ -34,6 +34,18 @@ class SocialHandle(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="social_handles")
     platform = models.CharField(max_length=20, choices=Platform.choices)
     handle = models.CharField(max_length=160)
+    hub_verified = models.BooleanField(
+        default=False,
+        help_text="Kraftaa staff reviewed this public profile and confirmed it is a credible match for the creator.",
+    )
+    hub_verified_at = models.DateTimeField(null=True, blank=True)
+    hub_verified_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="verified_creator_social_handles",
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

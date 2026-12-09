@@ -4,9 +4,9 @@ from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
-from django.views.generic import TemplateView
+from django.views.generic import RedirectView, TemplateView
 
-from apps.core.views import home, health, api_docs, creator_partnerships, creator_partnership_upload_signature, clipper_marketplace, edit_distribution_brief, approve_distribution_brief, revoke_distribution_brief, distribution_post, robots_txt, sitemap_xml
+from apps.core.views import home, health, api_docs, creator_partnerships, creator_partnership_upload_signature, clipper_marketplace, edit_distribution_brief, approve_distribution_brief, revoke_distribution_brief, distribution_post, robots_txt, sitemap_xml, collab_clash_lab
 from apps.orders.api import ContentOrderViewSet, SourceAssetViewSet
 from apps.deliverables.api import DeliverableViewSet
 from apps.processing.api import ClipViewSet, ContentIntelligenceViewSet, LearningSignalViewSet, PipelineRunViewSet, PublicationJobViewSet, RepurposeAssetViewSet, TranscriptViewSet
@@ -66,5 +66,14 @@ urlpatterns += [
     ),
 ]
 
-if DEBUG := settings.DEBUG:
+urlpatterns += [
+    path("fan-room/", collab_clash_lab, name="collab-clash-lab"),
+    path(
+        "labs/collab-clash/",
+        RedirectView.as_view(pattern_name="collab-clash-lab", permanent=True, query_string=True),
+        name="collab-clash-legacy",
+    ),
+]
+
+if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
