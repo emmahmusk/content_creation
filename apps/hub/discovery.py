@@ -1,0 +1,154 @@
+"""Low-volume Wikidata and Wikimedia Commons discovery for public-figure candidates."""
+from html import unescape
+
+import requests
+from django.core.cache import cache
+from django.utils.html import strip_tags
+
+
+WIKIDATA_API = "https://www.wikidata.org/w/api.php"
+COMMONS_API = "https://commons.wikimedia.org/w/api.php"
+USER_AGENT = "KraftaaTalentDiscovery/1.0 (https://kraftaa.com; support@kraftaa.com)"
+SEARCH_TIMEOUT = (3.05, 7)
+CACHE_SECONDS = 60 * 60 * 6
+MAX_RESULTS = 10
+SEARCH_LIMIT = 50
+
+CATEGORIES = {
+    "all": ("All public figures", ()),
+    "music": ("Music artists", ("singer", "musician", "rapper", "songwriter", "record producer", "composer", "disc jockey", "vocalist", "instrumentalist", "music artist")),
+    "entertainment": ("Celebrities and entertainers", ("celebrity", "actor", "actress", "film director", "television", "comedian", "screenwriter", "filmmaker", "model", "singer", "musician", "rapper")),
+    "sports": ("Sportspeople", ("athlete", "footballer", "basketball player", "tennis player", "boxer", "sprinter", "wrestler", "sportsman", "sportswoman", "racing driver", "cricketer")),
+    "digital": ("Digital creators", ("influencer", "internet personality", "youtuber", "streamer", "content creator", "blogger", "tiktoker", "video blogger")),
+}
+
+
+class DiscoveryUnavailable(Exception):
+    pass
+
+
+def _request_json(url, params):
+    try:
+        response = requests.get(
+            url,
+            params=params,
+            headers={"User-Agent": USER_AGENT, "Accept": "application/json"},
+            timeout=SEARCH_TIMEOUT,
+        )
+        if response.status_code == 429:
+            raise DiscoveryUnavailable("The public discovery service is busy. Please wait a little and try again.")
+        response.raise_for_status()
+        return response.json()
+    except DiscoveryUnavailable:
+        raise
+    except (requests.RequestException, ValueError) as exc:
+        raise DiscoveryUnavailable("Public-figure search is temporarily unavailable. Please try again shortly.") from exc
+
+
+def _plain(value, max_length=160):
+    if not value:
+        return ""
+    return unescape(strip_tags(str(value))).strip()[:max_length]
+
+
+def _commons_images(filenames):
+    if not filenames:
+        return {}
+    titles = "|".join("File:" + filename.replace("|", "") for filename in filenames[:MAX_RESULTS])
+    payload = _request_json(COMMONS_API, {
+        "action": "query", "format": "json", "formatversion": 2,
+        "titles": titles, "prop": "imageinfo", "iiprop": "url|extmetadata", "iiurlwidth": 420,
+    })
+    images = {}
+    for page in (payload.get("query") or {}).get("pages", []):
+        info = (page.get("imageinfo") or [{}])[0]
+        metadata = info.get("extmetadata") or {}
+        license_name = _plain((metadata.get("LicenseShortName") or {}).get("value"), 60)
+        image_url = info.get("thumburl") or info.get("url")
+        source_url = info.get("descriptionurl")
+        if not image_url or not source_url or not license_name:
+            continue
+        if not image_url.startswith("https://") or not source_url.startswith("https://commons.wikimedia.org/"):
+            continue
+        artist = _plain((metadata.get("Artist") or {}).get("value"), 120)
+        credit = _plain((metadata.get("Credit") or {}).get("value"), 120)
+        license_url = (metadata.get("LicenseUrl") or {}).get("value") or ""
+        if not license_url.startswith("https://creativecommons.org/") and not license_url.startswith("https://commons.wikimedia.org/"):
+            license_url = ""
+        images[page.get("title", "").removeprefix("File:")] = {
+            "url": image_url,
+            "source_url": source_url,
+            "author": artist or credit or "See source file page",
+            "license": license_name,
+            "license_url": license_url,
+        }
+    return images
+
+
+def search_people(query, category="all"):
+    category = category if category in CATEGORIES else "all"
+    query = " ".join(query.split())[:100]
+    if len(query) < 2:
+        return []
+    cache_key = f"hub-public-figure-search:v1:{category}:{query.casefold()}"
+    cached = cache.get(cache_key)
+    if cached is not None:
+        return cached
+
+    search = _request_json(WIKIDATA_API, {
+        "action": "wbsearchentities", "search": query, "language": "en", "uselang": "en",
+        "type": "item", "limit": SEARCH_LIMIT, "format": "json",
+    })
+    hits = [hit for hit in search.get("search", []) if hit.get("id", "").startswith("Q")]
+    if not hits:
+        cache.set(cache_key, [], CACHE_SECONDS)
+        return []
+
+    entities = _request_json(WIKIDATA_API, {
+        "action": "wbgetentities", "ids": "|".join(hit["id"] for hit in hits),
+        "props": "claims", "format": "json",
+    }).get("entities", {})
+
+    matching = []
+    image_names = []
+    terms = CATEGORIES[category][1]
+    for hit in hits:
+        if len(matching) >= MAX_RESULTS:
+            break
+        entity = entities.get(hit["id"], {})
+        label = hit.get("label", "").strip()
+        description = hit.get("description", "").strip()
+        searchable = f"{label} {description}".casefold()
+        if terms and not any(term in searchable for term in terms):
+            continue
+        claims = entity.get("claims", {})
+        # Wikidata search can return groups, works, venues, and other entities.
+        # Keep candidates whose instance-of claim explicitly identifies them as
+        # human; when that claim is absent, let the user verify the public record.
+        instances = claims.get("P31", [])
+        if instances:
+            instance_ids = {
+                claim.get("mainsnak", {}).get("datavalue", {}).get("value", {}).get("id")
+                for claim in instances
+            }
+            if "Q5" not in instance_ids:
+                continue
+        image_claims = claims.get("P18", [])
+        image_name = ""
+        if image_claims:
+            image_name = image_claims[0].get("mainsnak", {}).get("datavalue", {}).get("value", "")
+        if isinstance(image_name, str) and image_name:
+            image_names.append(image_name)
+        matching.append({
+            "id": hit["id"],
+            "name": label or hit["id"],
+            "description": description,
+            "wikidata_url": hit.get("concepturi", f"https://www.wikidata.org/wiki/{hit['id']}"),
+            "image_name": image_name,
+        })
+
+    image_info = _commons_images(image_names)
+    for person in matching:
+        person["image"] = image_info.get(person.pop("image_name", ""))
+    cache.set(cache_key, matching, CACHE_SECONDS)
+    return matching

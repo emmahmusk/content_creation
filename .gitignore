@@ -26,3 +26,5 @@ tmp/verify_cloudinary_*.py
 tmp/cloudinary-handoff-check/
 tmp/referral-preview/
 tmp/collab-clash/
+
+tmp/marketing-flyers/

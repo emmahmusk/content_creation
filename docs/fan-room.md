@@ -16,7 +16,7 @@ This creates the persisted artist snapshots, member picks, and Fan Captain chall
 python manage.py collab_clash
 ```
 
-The command uses the current date by default and stores the result in `CollabArtistSnapshot`, so every web instance can serve the same data. In Render, run it from the service Shell after the first deploy. Artist searches create their own persistent database snapshots on demand.
+The command uses the current date by default and stores the result in `CollabArtistSnapshot`, so every web instance can serve the same data. In Render, run it from the service Shell after the first deploy. Artist searches create their own persistent database snapshots on demand. MusicBrainz `429`, `502`, `503`, and `504` responses are retried with backoff; a failed refresh leaves any previously saved snapshot in place, so you can retry later.
 
 Optional licensed portrait enrichment can also run against a database snapshot from Render Shell:
 

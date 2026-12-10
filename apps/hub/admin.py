@@ -3,8 +3,23 @@ from django.template.response import TemplateResponse
 from django.urls import path, reverse
 from django.utils.html import format_html
 
-from .models import BrandBrief, CreatorProfile, HubSettings
+from .models import ArtistOpportunity, BrandBrief, CreatorProfile, HubSettings
 from .services import matching_creators
+
+
+@admin.register(ArtistOpportunity)
+class ArtistOpportunityAdmin(admin.ModelAdmin):
+    list_display = ("name", "category", "is_published", "display_order", "updated_at")
+    list_filter = ("is_published",)
+    search_fields = ("name", "category", "summary")
+    fields = ("name", "image_url", "profile_url", "category", "summary", "is_published", "display_order")
+    change_form_template = "admin/hub/artistopportunity/change_form.html"
+
+    class Media:
+        js = ("admin/js/artist-opportunity-upload.js",)
+
+    def has_delete_permission(self, request, obj=None):
+        return request.user.is_superuser or request.user.has_perm("hub.delete_artistopportunity")
 
 
 @admin.register(HubSettings)

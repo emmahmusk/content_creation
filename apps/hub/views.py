@@ -1,14 +1,19 @@
+import json
 import uuid
+from pathlib import PurePath
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_GET, require_http_methods
+from django.views.decorators.http import require_GET, require_POST, require_http_methods
 
 from .forms import BrandBriefForm, CreatorProfileForm
-from .models import BrandBrief, CreatorProfile, Industry
+from .discovery import CATEGORIES, DiscoveryUnavailable, search_people
+from .models import ArtistOpportunity, BrandBrief, CreatorProfile, Industry
 from .services import community_settings
 
 
@@ -96,3 +101,93 @@ def support(request):
 @require_GET
 def partners(request):
     return render(request, "hub/partners.html")
+
+
+@login_required
+@never_cache
+@require_GET
+def artist_opportunities(request):
+    artists = ArtistOpportunity.objects.filter(is_published=True)
+    query = " ".join(request.GET.get("q", "").split())[:100]
+    category = request.GET.get("category", "all")
+    if category not in CATEGORIES:
+        category = "all"
+    people, search_error = [], ""
+    if query:
+        if len(query) < 2:
+            search_error = "Enter at least two characters to search."
+        else:
+            try:
+                people = search_people(query, category)
+            except DiscoveryUnavailable as exc:
+                search_error = str(exc)
+    return render(request, "hub/artist_opportunities.html", {
+        "artists": artists,
+        "people": people,
+        "search_query": query,
+        "search_category": category,
+        "search_categories": [(key, value[0]) for key, value in CATEGORIES.items()],
+        "search_error": search_error,
+    })
+
+
+@login_required
+@never_cache
+@require_GET
+def partnership_agreement(request):
+    return render(request, "hub/partnership_agreement.html")
+
+
+@login_required
+@never_cache
+@require_GET
+def download_partnership_agreement(request):
+    from .agreement_document import build_agreement_docx
+    response = HttpResponse(
+        build_agreement_docx(),
+        content_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    )
+    response["Content-Disposition"] = 'attachment; filename="Kraftaa-Creator-Brand-Campaign-Agreement.docx"'
+    response["Cache-Control"] = "private, no-store"
+    return response
+
+
+@login_required
+@never_cache
+@require_POST
+def artist_image_upload_signature(request):
+    if not request.user.is_active or not request.user.is_staff or not (
+        request.user.has_perm("hub.add_artistopportunity") or request.user.has_perm("hub.change_artistopportunity")
+    ):
+        return JsonResponse({"error": "You do not have permission to upload artist images."}, status=403)
+    try:
+        payload = json.loads(request.body)
+        filename, size = payload.get("filename"), payload.get("size")
+        content_type = payload.get("content_type")
+        if not isinstance(payload, dict):
+            raise ValueError
+        if not isinstance(filename, str) or not filename.strip() or len(filename) > 255:
+            raise ValueError
+        if type(size) is not int or size <= 0 or size > 8 * 1024 * 1024:
+            return JsonResponse({"error": "Choose an image smaller than 8 MB."}, status=413)
+        extension = PurePath(filename).suffix.lower()
+        if extension not in {".jpg", ".jpeg", ".png", ".webp"} or content_type not in {"image/jpeg", "image/png", "image/webp"}:
+            raise ValueError
+    except (ValueError, UnicodeDecodeError, AttributeError):
+        return JsonResponse({"error": "Choose a JPG, PNG or WebP image and try again."}, status=400)
+    if not all((settings.CLOUDINARY_CLOUD_NAME, settings.CLOUDINARY_API_KEY, settings.CLOUDINARY_API_SECRET)):
+        return JsonResponse({"error": "Cloudinary is not configured in this environment."}, status=503)
+    try:
+        import cloudinary.utils
+        public_id = f"kraftaa/artist-opportunities/{uuid.uuid4().hex}"
+        params = {"timestamp": __import__("time").time_ns() // 1_000_000_000, "public_id": public_id, "overwrite": "false"}
+        signature = cloudinary.utils.api_sign_request(params, settings.CLOUDINARY_API_SECRET)
+    except Exception:
+        return JsonResponse({"error": "Could not prepare a secure Cloudinary upload. Please try again."}, status=503)
+    return JsonResponse({
+        "cloud_name": settings.CLOUDINARY_CLOUD_NAME,
+        "api_key": settings.CLOUDINARY_API_KEY,
+        "upload_url": f"https://api.cloudinary.com/v1_1/{settings.CLOUDINARY_CLOUD_NAME}/image/upload",
+        "params": params,
+        "signature": signature,
+    })

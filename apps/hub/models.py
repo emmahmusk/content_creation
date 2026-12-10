@@ -63,6 +63,38 @@ class HubSettings(models.Model):
         return "Community figures and supporter checkout"
 
 
+class ArtistOpportunity(models.Model):
+    """An admin-curated artist prospect for creator and brand conversations."""
+    name = models.CharField(max_length=160)
+    image_url = models.URLField(max_length=1000, blank=True, help_text="HTTPS image URL. Use the direct Cloudinary upload control for uploads. Only use images you have permission to publish.")
+    profile_url = models.URLField(max_length=1000, blank=True, help_text="Optional official artist or Spotify profile link.")
+    category = models.CharField(max_length=100, blank=True, help_text="For example: Afrobeats, film, gaming, fashion.")
+    summary = models.CharField(max_length=240, blank=True, help_text="A short audience or collaboration note for brands.")
+    is_published = models.BooleanField(default=True)
+    display_order = models.PositiveSmallIntegerField(default=100)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["display_order", "name"]
+        verbose_name = "Artist opportunity"
+        verbose_name_plural = "Artist opportunities"
+
+    def clean(self):
+        from urllib.parse import urlsplit
+        from django.core.exceptions import ValidationError
+        for field in ("image_url", "profile_url"):
+            value = getattr(self, field).strip()
+            if value:
+                parsed = urlsplit(value)
+                if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
+                    raise ValidationError({field: "Use a secure HTTPS URL without embedded credentials."})
+                setattr(self, field, value)
+
+    def __str__(self):
+        return self.name
+
+
 class CreatorProfile(models.Model):
     class Status(models.TextChoices):
         PENDING = "pending", "Awaiting review"

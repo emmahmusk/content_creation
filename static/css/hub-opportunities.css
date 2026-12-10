@@ -1,0 +1,62 @@
+.artist-opportunities-page,.agreement-page{padding-bottom:clamp(48px,7vw,96px)}
+.artist-directory,.agreement-steps{margin-top:clamp(42px,6vw,76px)}
+.talent-search-section{margin-top:clamp(42px,6vw,76px);padding:clamp(22px,4vw,38px);border:1px solid var(--rule);border-radius:24px;background:color-mix(in srgb,var(--accent) 3%,var(--layer))}
+.talent-search-form{display:grid;grid-template-columns:minmax(220px,1fr) minmax(190px,.38fr) auto;gap:14px;align-items:end}
+.talent-search-field,.talent-search-type{display:grid;gap:7px}
+.talent-search-field label,.talent-search-type label{color:var(--text-primary);font-size:12px;font-weight:700}
+.talent-search-field input,.talent-search-type select{box-sizing:border-box;width:100%;min-height:52px;padding:0 15px;border:1px solid var(--rule);border-radius:12px;background:var(--canvas);color:var(--text-primary);font:500 14px "DM Sans",sans-serif}
+.talent-search-field input:focus,.talent-search-type select:focus{outline:2px solid var(--accent);outline-offset:2px}
+.talent-search-form .hub-button{min-height:52px;white-space:nowrap}
+.talent-search-attribution{margin:12px 0 0;color:var(--text-secondary);font-size:11px;line-height:1.65}
+.talent-search-results{margin-top:24px}
+.talent-results-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
+.talent-results-heading h3{margin:0;color:var(--text-primary);font:800 19px Manrope,sans-serif}
+.talent-results-heading span{color:var(--text-secondary);font-size:11px}
+.talent-results-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.talent-result-card{min-width:0;padding:16px;border:1px solid var(--rule);border-radius:16px;background:var(--layer)}
+.talent-result-main{display:flex;gap:14px;align-items:center}
+.talent-result-image{display:grid;flex:0 0 76px;place-items:center;width:76px;height:76px;overflow:hidden;border:1px solid var(--rule);border-radius:14px;background:var(--canvas-soft);color:var(--accent);font:800 26px Manrope,sans-serif}
+.talent-result-image img{display:block;width:100%;height:100%;object-fit:contain}
+.talent-result-copy{min-width:0}
+.talent-result-copy h4{margin:0;color:var(--text-primary);font:800 17px/1.25 Manrope,sans-serif;letter-spacing:-.03em}
+.talent-result-copy p{margin:5px 0;color:var(--text-secondary);font-size:12px;line-height:1.45}
+.talent-result-copy>a,.talent-result-action{color:var(--accent);font-size:11px;font-weight:700;text-decoration-color:color-mix(in srgb,var(--accent) 45%,transparent);text-underline-offset:3px}
+.talent-photo-credit{display:flex;flex-wrap:wrap;gap:6px 12px;margin:12px 0 0;color:var(--text-secondary);font-size:10px;line-height:1.5}
+.talent-photo-credit a{color:var(--text-secondary);text-decoration-color:var(--rule);text-underline-offset:2px}
+.talent-result-action{display:inline-block;margin-top:13px}
+.talent-search-message{margin-top:18px;padding:20px 24px}
+.talent-search-message h3{margin-top:0}
+.talent-search-message>p:last-child{margin-bottom:0}
+.hub-section-heading{display:grid;grid-template-columns:1.2fr .8fr;gap:32px;align-items:end;margin-bottom:28px}
+.hub-section-heading h2{margin:8px 0 0;color:var(--text-primary);font:800 clamp(32px,4.5vw,56px)/1.06 Manrope,sans-serif;letter-spacing:-.055em}
+.hub-section-heading>p{max-width:430px;margin:0;color:var(--text-secondary);font-size:15px;line-height:1.7}
+.artist-directory-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.artist-opportunity-card{display:flex;min-width:0;gap:18px;align-items:center;padding:18px;border:1px solid var(--rule);border-radius:20px;background:var(--layer);box-shadow:var(--premium-shadow)}
+.artist-opportunity-photo{display:grid;flex:0 0 96px;place-items:center;width:96px;height:96px;overflow:hidden;border:1px solid var(--rule);border-radius:16px;background:var(--canvas-soft);color:var(--accent);font:800 32px Manrope,sans-serif}
+.artist-opportunity-photo img{display:block;width:100%;height:100%;object-fit:contain}
+.artist-opportunity-copy{min-width:0}
+.artist-opportunity-copy .hub-kicker{margin:0 0 5px;font-size:9px}
+.artist-opportunity-copy h3{margin:0;color:var(--text-primary);font:800 20px/1.2 Manrope,sans-serif;letter-spacing:-.035em}
+.artist-opportunity-copy>p:not(.hub-kicker){margin:7px 0 0;color:var(--text-secondary);font-size:12px;line-height:1.55}
+.artist-opportunity-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}
+.artist-opportunity-links a,.artist-directory-disclaimer{color:var(--text-secondary);font-size:11px}
+.artist-opportunity-links a{font-weight:700;text-decoration-color:var(--accent);text-underline-offset:3px}
+.artist-directory-note h2,.agreement-quick-check h2{margin:8px 0 12px;color:var(--text-primary);font:800 clamp(21px,2.5vw,30px)/1.12 Manrope,sans-serif;letter-spacing:-.04em}
+.artist-directory-note>p:last-child{color:var(--text-secondary);font-size:13px;line-height:1.7}
+.hub-empty{padding:38px;border:1px solid var(--rule);border-radius:20px;background:var(--layer)}
+.hub-empty h3{margin:10px 0;color:var(--text-primary);font:800 24px Manrope,sans-serif}
+.hub-empty p:not(.hub-kicker){color:var(--text-secondary)}
+.hub-empty a{color:var(--accent);font-weight:700}
+.artist-directory-disclaimer{margin-top:18px;line-height:1.7}
+.agreement-quick-check ul{padding-left:19px;color:var(--text-secondary);font-size:13px;line-height:1.8}
+.agreement-page .hub-button{display:inline-flex;align-items:center;gap:14px}
+.agreement-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.agreement-steps>div{padding:22px;border:1px solid var(--rule);border-radius:18px;background:var(--layer)}
+.agreement-steps span{color:var(--accent);font:800 12px Manrope,sans-serif;letter-spacing:.12em}
+.agreement-steps h3{margin:15px 0 7px;color:var(--text-primary);font:800 18px Manrope,sans-serif}
+.agreement-steps p,.agreement-notice p{margin:0;color:var(--text-secondary);font-size:12px;line-height:1.7}
+.agreement-notice{margin-top:20px;padding:20px 22px;border:1px solid color-mix(in srgb,var(--accent) 25%,var(--rule));border-radius:16px;background:color-mix(in srgb,var(--accent) 5%,var(--layer))}
+.agreement-notice strong{display:block;margin-bottom:7px;color:var(--text-primary);font-size:13px}
+@media(max-width:900px){.artist-directory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.talent-search-form{grid-template-columns:1fr 1fr}.talent-search-form .hub-button{grid-column:1/-1;justify-content:center}.talent-results-grid{grid-template-columns:1fr}}
+@media(max-width:650px){.hub-section-heading{grid-template-columns:1fr;gap:8px}.artist-directory-grid,.agreement-steps{grid-template-columns:1fr}.artist-opportunity-card{gap:14px;padding:14px}.artist-opportunity-photo{flex-basis:76px;width:76px;height:76px}.hub-empty{padding:26px 20px}.talent-search-section{padding:22px 16px}.talent-search-form{grid-template-columns:1fr}.talent-search-form .hub-button{grid-column:auto}.talent-result-card{padding:13px}.talent-result-image{flex-basis:64px;width:64px;height:64px}}

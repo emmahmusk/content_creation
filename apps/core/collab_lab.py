@@ -1,7 +1,8 @@
 """MusicBrainz sampling helpers for the Kraftaa Fan Room."""
 
 from collections import defaultdict
-from datetime import date
+from datetime import date, datetime, timezone
+from email.utils import parsedate_to_datetime
 from itertools import combinations
 import re
 import time
@@ -23,7 +24,9 @@ class MusicBrainzClient:
         self.user_agent = f"KraftaaCollabLab/0.2 ({contact})"
 
     def get(self, resource, params=None):
-        for attempt in range(3):
+        retryable_statuses = {429, 502, 503, 504}
+        max_attempts = 5
+        for attempt in range(max_attempts):
             if self.last_request is not None:
                 self.sleep(max(0, MIN_INTERVAL_SECONDS - (self.clock() - self.last_request)))
             self.last_request = self.clock()
@@ -33,10 +36,20 @@ class MusicBrainzClient:
                 headers={"User-Agent": self.user_agent, "Accept": "application/json"},
                 timeout=18,
             )
-            if response.status_code not in {429, 502, 503, 504} or attempt == 2:
-                response.raise_for_status()
-                return response.json()
-            self.sleep(2 ** (attempt + 1))
+            if response.status_code in retryable_statuses and attempt < max_attempts - 1:
+                retry_after = response.headers.get("Retry-After", "").strip()
+                try:
+                    delay = float(retry_after)
+                except ValueError:
+                    try:
+                        delay = (parsedate_to_datetime(retry_after) - datetime.now(timezone.utc)).total_seconds()
+                    except (TypeError, ValueError, OverflowError):
+                        delay = min(60, 2 ** (attempt + 1))
+                delay = max(MIN_INTERVAL_SECONDS, min(300, delay))
+                self.sleep(delay)
+                continue
+            response.raise_for_status()
+            return response.json()
 
     def resolve_artist(self, name):
         results = self.search_artists(name)

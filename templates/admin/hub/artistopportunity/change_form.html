@@ -1,0 +1,13 @@
+{% extends "admin/change_form.html" %}
+{% load static %}
+{% block after_field_sets %}
+  {{ block.super }}
+  <section id="artist-image-upload" class="artist-image-upload" data-signature-url="{% url 'hub:artist-image-upload-signature' %}" style="margin:20px 0;padding:18px;border:1px solid #d9d9df;border-radius:10px;background:#fff">
+    <h2 style="margin:0 0 8px">Upload artist image directly to Cloudinary</h2>
+    <p style="margin:0 0 12px">Choose a JPG, PNG or WebP image under 8 MB. The upload goes from this browser to Cloudinary; only its secure URL is saved here.</p>
+    <input id="artist-image-file" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp">
+    <button type="button" class="button" id="artist-image-upload-button">Upload image</button>
+    <p id="artist-image-upload-status" role="status" aria-live="polite" style="margin:10px 0 0"></p>
+    <img id="artist-image-upload-preview" alt="Artist image preview" hidden style="max-width:180px;max-height:180px;object-fit:contain;margin-top:12px">
+  </section>
+{% endblock %}
