@@ -1,6 +1,9 @@
+import re
+from urllib.parse import urlsplit
+
 from django import forms
 
-from .models import BrandBrief, CreatorProfile, Industry
+from .models import BrandBrief, BrandTalentInterest, CreatorProfile, Industry
 
 
 class InterestField(forms.MultipleChoiceField):
@@ -28,6 +31,76 @@ class BrandBriefForm(forms.ModelForm):
     class Meta:
         model = BrandBrief
         fields = ("brand_name", "contact_name", "email", "interests", "objective", "audience", "budget", "talent", "requested_talent")
-        labels = {"objective": "What should the campaign achieve?", "audience": "Who would you like to reach?",
+        labels = {"objective": "What should the campaign achieve?", "audience": "Who would you like to reach? Describe your audience type or persona.",
                   "budget": "Indicative budget (include currency)", "talent": "Creator preference", "requested_talent": "Any particular creator or celebrity? (optional)"}
-        widgets = {"objective": forms.Textarea(attrs={"rows": 4}), "budget": forms.TextInput(attrs={"placeholder": "For example: NGN 500,000, or discuss with our team"})}
+        widgets = {"objective": forms.Textarea(attrs={"rows": 4}),
+                   "audience": forms.TextInput(attrs={"placeholder": "e.g. young parents, Lagos foodies, or first-time car buyers"}),
+                   "budget": forms.TextInput(attrs={"placeholder": "For example: NGN 500,000, or discuss with our team"})}
+
+
+class BrandTalentInterestForm(forms.ModelForm):
+    consent = forms.BooleanField(label="Kraftaa may contact me about this talent interest and use these details to assess a possible fit.")
+    talent_key = forms.CharField(widget=forms.HiddenInput, max_length=80)
+    talent_name = forms.CharField(widget=forms.HiddenInput, max_length=160)
+    talent_category = forms.CharField(widget=forms.HiddenInput, max_length=100, required=False)
+    source_url = forms.URLField(widget=forms.HiddenInput, max_length=1000, required=False)
+    talent_image_url = forms.URLField(widget=forms.HiddenInput, max_length=1000, required=False)
+    talent_image_source_url = forms.URLField(widget=forms.HiddenInput, max_length=1000, required=False)
+    talent_image_credit = forms.CharField(widget=forms.HiddenInput, max_length=240, required=False)
+    talent_image_license = forms.CharField(widget=forms.HiddenInput, max_length=80, required=False)
+
+    class Meta:
+        model = BrandTalentInterest
+        fields = ("brand_name", "contact_email", "talent_key", "talent_name", "talent_category", "source_url",
+                  "talent_image_url", "talent_image_source_url", "talent_image_credit", "talent_image_license")
+        labels = {"brand_name": "Brand or organization", "contact_email": "Business email or best contact email"}
+        widgets = {"brand_name": forms.TextInput(attrs={"autocomplete": "organization", "maxlength": 160}),
+                   "contact_email": forms.EmailInput(attrs={"autocomplete": "email", "maxlength": 254, "placeholder": "you@company.com"})}
+
+    def clean_talent_key(self):
+        value = self.cleaned_data["talent_key"].strip()
+        if not re.fullmatch(r"(?:wikidata:Q[1-9]\d*|roster:[1-9]\d*)", value):
+            raise forms.ValidationError("Choose a talent profile from the directory.")
+        return value
+
+    def clean_source_url(self):
+        value = self.cleaned_data.get("source_url", "").strip()
+        if not value:
+            return value
+        parsed = urlsplit(value)
+        if parsed.scheme == "http" and parsed.hostname == "www.wikidata.org" and re.fullmatch(r"/entity/Q[1-9]\d*", parsed.path):
+            return f"https://www.wikidata.org/wiki/{parsed.path.rsplit('/', 1)[-1]}"
+        if parsed.scheme != "https":
+            raise forms.ValidationError("Use a secure HTTPS profile link.")
+        return value
+
+    def clean_talent_image_url(self):
+        value = self.cleaned_data.get("talent_image_url", "").strip()
+        if not value:
+            return value
+        parsed = urlsplit(value)
+        try:
+            valid_port = parsed.port in (None, 443)
+        except ValueError:
+            valid_port = False
+        if (parsed.scheme != "https" or parsed.hostname not in {"upload.wikimedia.org", "thumb.wikimedia.org"}
+                or parsed.username or parsed.password or not valid_port
+                or not parsed.path.startswith("/wikipedia/commons/")):
+            raise forms.ValidationError("Choose a portrait served from Wikimedia Commons.")
+        if not self.cleaned_data.get("talent_key", "").startswith("wikidata:"):
+            raise forms.ValidationError("This portrait is not linked to a Wikidata talent record.")
+        return value
+
+    def clean_talent_image_source_url(self):
+        value = self.cleaned_data.get("talent_image_source_url", "").strip()
+        if not value:
+            return value
+        parsed = urlsplit(value)
+        try:
+            valid_port = parsed.port in (None, 443)
+        except ValueError:
+            valid_port = False
+        if (parsed.scheme != "https" or parsed.hostname != "commons.wikimedia.org"
+                or parsed.username or parsed.password or not valid_port or not parsed.path.startswith("/wiki/File:")):
+            raise forms.ValidationError("Use the Wikimedia Commons file page as the image source.")
+        return value

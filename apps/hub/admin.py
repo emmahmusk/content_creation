@@ -1,9 +1,12 @@
+import csv
+
 from django.contrib import admin
+from django.http import HttpResponse
 from django.template.response import TemplateResponse
 from django.urls import path, reverse
 from django.utils.html import format_html
 
-from .models import ArtistOpportunity, BrandBrief, CreatorProfile, HubSettings
+from .models import ArtistOpportunity, BrandBrief, BrandTalentInterest, CreatorProfile, HubSettings
 from .services import matching_creators
 
 
@@ -72,3 +75,38 @@ class BrandBriefAdmin(admin.ModelAdmin):
         return TemplateResponse(request, "admin/hub/brandbrief/matches.html", {
             **self.admin_site.each_context(request), "title": f"Creator interest matches · {brief.brand_name}",
             "brief": brief, "matches": matching_creators(brief), "opts": self.model._meta})
+
+
+@admin.register(BrandTalentInterest)
+class BrandTalentInterestAdmin(admin.ModelAdmin):
+    list_display = ("brand_name", "talent_name", "talent_category", "is_active", "review_status", "contact_email", "updated_at")
+    list_filter = ("is_active", "review_status", "talent_category")
+    search_fields = ("brand_name", "contact_email", "talent_name", "submitted_by__username", "submitted_by__email")
+    readonly_fields = ("submitted_by", "brand_name", "contact_email", "talent_key", "talent_name", "talent_category", "source_url", "talent_image_url", "talent_image_public_id", "talent_image_source_url", "talent_image_credit", "talent_image_license", "consented_at", "created_at", "updated_at")
+    fields = readonly_fields + ("is_active", "review_status", "internal_notes")
+    actions = ("export_interests_csv",)
+
+    def has_add_permission(self, request):
+        return False
+
+    @admin.action(description="Export selected talent interests as CSV", permissions=["view"])
+    def export_interests_csv(self, request, queryset):
+        response = HttpResponse(content_type="text/csv; charset=utf-8")
+        response["Content-Disposition"] = 'attachment; filename="kraftaa-brand-talent-interests.csv"'
+        response.write("\ufeff")
+        writer = csv.writer(response)
+        writer.writerow(("Brand", "Contact email", "Account", "Talent", "Category", "Source URL", "Portrait URL", "Portrait source", "Portrait credit", "Portrait license", "Active", "Review status", "Consent recorded at", "Created at", "Updated at", "Internal notes"))
+
+        def safe_cell(value):
+            value = "" if value is None else str(value)
+            return "'" + value if value.startswith(("=", "+", "-", "@", "\t", "\r")) else value
+
+        for interest in queryset.select_related("submitted_by").iterator():
+            writer.writerow(safe_cell(value) for value in (
+                interest.brand_name, interest.contact_email, interest.submitted_by.get_username(),
+                interest.talent_name, interest.talent_category, interest.source_url, interest.talent_image_url,
+                interest.talent_image_source_url, interest.talent_image_credit, interest.talent_image_license,
+                "Yes" if interest.is_active else "No", interest.get_review_status_display(),
+                interest.consented_at.isoformat(), interest.created_at.isoformat(), interest.updated_at.isoformat(), interest.internal_notes,
+            ))
+        return response

@@ -770,7 +770,7 @@ def creator_partnership_upload_signature(request):
 def robots_txt(request):
     sitemap_url = f"{settings.KRAFTAA_PUBLIC_BASE_URL}/sitemap.xml"
     private_paths = (
-        "/admin/", "/accounts/profile/", "/orders/", "/credits/wallet/",
+        "/admin", "/creators-brands/admin/", "/accounts/profile/", "/orders/", "/credits/wallet/",
         "/credits/payment/", "/credits/buy/", "/music/", "/intelligence/",
         "/clipper-marketplace/",
         "/api/", "/api-auth/",
@@ -784,10 +784,47 @@ def robots_txt(request):
     body = "\n".join(directives)
     return HttpResponse(body, content_type="text/plain; charset=utf-8")
 
+
+def llms_txt(request):
+    """Describe Kraftaa's public pages for assistants that consume llms.txt."""
+    body = f"""# Kraftaa
+
+> Kraftaa helps creators and content teams turn long-form video into reviewed, captioned short-form clips.
+
+Kraftaa's AI-assisted workflow finds candidate moments in video and stream replays. People review the suggestions, choose clips, and approve production before export. The service does not promise views, audience growth, or income.
+
+## Public pages
+- [Home]({settings.KRAFTAA_PUBLIC_BASE_URL}/): Video clipping workflow and product overview.
+- [Creator and Brand Hub]({settings.KRAFTAA_PUBLIC_BASE_URL}{reverse('hub:home')}): How Kraftaa supports creator and brand introductions.
+- [For brands]({settings.KRAFTAA_PUBLIC_BASE_URL}{reverse('hub:brands')}): Campaign briefs, profile review and creator matching.
+- [Creator partnerships]({settings.KRAFTAA_PUBLIC_BASE_URL}{reverse('creator-partnerships')}): Partnership routes for creators.
+- [Pricing]({settings.KRAFTAA_PUBLIC_BASE_URL}{reverse('credits:pricing')}): Clip credit plans.
+- [Privacy]({settings.KRAFTAA_PUBLIC_BASE_URL}{reverse('privacy-policy')}): Privacy practices.
+- [Terms]({settings.KRAFTAA_PUBLIC_BASE_URL}{reverse('terms-of-service')}): Service terms.
+- [Sitemap]({settings.KRAFTAA_PUBLIC_BASE_URL}/sitemap.xml): Indexable public pages.
+
+## Contact
+For support or business enquiries, email {settings.KRAFTAA_SUPPORT_EMAIL}.
+"""
+    return HttpResponse(body, content_type="text/plain; charset=utf-8")
+
+
 def sitemap_xml(request):
-    urls = ("/", "/credits/", "/developers/api/", reverse("privacy-policy"), reverse("terms-of-service"),
-            reverse("creator-partnerships"), reverse("referrals:home"),
-            reverse("hub:home"), reverse("hub:creators"), reverse("hub:brands"), reverse("hub:partners"), reverse("hub:support"))
+    urls = (
+        "/",
+        reverse("credits:pricing"),
+        reverse("api-docs"),
+        reverse("privacy-policy"),
+        reverse("terms-of-service"),
+        reverse("creator-partnerships"),
+        reverse("referrals:home"),
+        reverse("hub:home"),
+        reverse("hub:creators"),
+        reverse("hub:brands"),
+        reverse("hub:partnership-agreement"),
+        reverse("hub:partners"),
+        reverse("hub:support"),
+    )
     entries = "".join(
         f"<url><loc>{settings.KRAFTAA_PUBLIC_BASE_URL}{path}</loc></url>"
         for path in urls

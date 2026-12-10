@@ -6,15 +6,17 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.http import HttpResponse, JsonResponse
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
 
-from .forms import BrandBriefForm, CreatorProfileForm
-from .discovery import CATEGORIES, DiscoveryUnavailable, search_people
-from .models import ArtistOpportunity, BrandBrief, CreatorProfile, Industry
+from .forms import BrandBriefForm, BrandTalentInterestForm, CreatorProfileForm
+from .discovery import CATEGORIES, DiscoveryUnavailable, search_people, wikidata_portrait
+from .models import ArtistOpportunity, BrandBrief, BrandTalentInterest, CreatorProfile, Industry
 from .services import community_settings
+from .talent_images import TalentImageStorageError, store_wikimedia_portrait
 
 
 @require_GET
@@ -129,6 +131,112 @@ def artist_opportunities(request):
         "search_categories": [(key, value[0]) for key, value in CATEGORIES.items()],
         "search_error": search_error,
     })
+
+
+@login_required
+@never_cache
+@require_http_methods(["GET", "POST"])
+def brand_talent_interests(request):
+    if request.method == "POST":
+        form = BrandTalentInterestForm(request.POST)
+        if form.is_valid():
+            values = {field: form.cleaned_data[field] for field in (
+                "brand_name", "contact_email", "talent_name", "talent_category", "source_url")}
+            portrait_error = False
+            image_url = form.cleaned_data.get("talent_image_url")
+            if image_url:
+                try:
+                    existing_portrait = BrandTalentInterest.objects.filter(
+                        talent_key=form.cleaned_data["talent_key"], talent_image_url__startswith="https://res.cloudinary.com/"
+                    ).exclude(talent_image_public_id="").first()
+                    portrait = ({"secure_url": existing_portrait.talent_image_url,
+                                 "public_id": existing_portrait.talent_image_public_id}
+                                if existing_portrait else store_wikimedia_portrait(form.cleaned_data["talent_key"], image_url))
+                    values.update({
+                        "talent_image_url": portrait["secure_url"],
+                        "talent_image_public_id": portrait["public_id"],
+                        "talent_image_source_url": form.cleaned_data.get("talent_image_source_url", ""),
+                        "talent_image_credit": form.cleaned_data.get("talent_image_credit", ""),
+                        "talent_image_license": form.cleaned_data.get("talent_image_license", ""),
+                    })
+                except TalentImageStorageError:
+                    portrait_error = True
+            values["consented_at"] = timezone.now()
+            interest, created = BrandTalentInterest.objects.get_or_create(
+                submitted_by=request.user,
+                brand_name=values["brand_name"],
+                talent_key=form.cleaned_data["talent_key"],
+                defaults=values,
+            )
+            if not created:
+                was_inactive = not interest.is_active
+                for field, value in values.items():
+                    setattr(interest, field, value)
+                interest.is_active = True
+                if was_inactive:
+                    interest.review_status = BrandTalentInterest.ReviewStatus.NEW
+                interest.save()
+            if portrait_error:
+                messages.warning(request, "Talent interest saved. We could not copy the portrait to Cloudinary yet, so we will try again when you return to your shortlist.")
+            else:
+                messages.success(request, "Talent interest saved. Kraftaa’s team can now review it.")
+            return redirect(f"{reverse('hub:brand-talent-interests')}#my-interests")
+    else:
+        last_interest = BrandTalentInterest.objects.filter(submitted_by=request.user).first()
+        form = BrandTalentInterestForm(initial={
+            "brand_name": request.GET.get("brand", "")[:160] or (last_interest.brand_name if last_interest else ""),
+            "contact_email": request.GET.get("email", "")[:254] or (last_interest.contact_email if last_interest else request.user.email),
+            "talent_key": request.GET.get("key", "")[:80],
+            "talent_name": request.GET.get("name", "")[:160],
+            "talent_category": request.GET.get("category", "")[:100],
+            "source_url": request.GET.get("source", "")[:1000],
+            "talent_image_url": request.GET.get("talent_image_url", "")[:1000],
+            "talent_image_source_url": request.GET.get("talent_image_source_url", "")[:1000],
+            "talent_image_credit": request.GET.get("talent_image_credit", "")[:240],
+            "talent_image_license": request.GET.get("talent_image_license", "")[:80],
+        })
+    interests = list(BrandTalentInterest.objects.filter(submitted_by=request.user))
+    # Older interests were saved before portraits were transferred to
+    # Cloudinary. Fill them opportunistically, without blocking the shortlist
+    # if either public source or Cloudinary is temporarily unavailable.
+    for interest in interests:
+        if interest.talent_image_url or not interest.talent_key.startswith("wikidata:"):
+            continue
+        qid = interest.talent_key.partition(":")[2]
+        try:
+            image = wikidata_portrait(qid)
+            if not image:
+                continue
+            existing_portrait = BrandTalentInterest.objects.filter(
+                talent_key=interest.talent_key, talent_image_url__startswith="https://res.cloudinary.com/"
+            ).exclude(talent_image_public_id="").first()
+            portrait = ({"secure_url": existing_portrait.talent_image_url,
+                         "public_id": existing_portrait.talent_image_public_id}
+                        if existing_portrait else store_wikimedia_portrait(interest.talent_key, image["url"]))
+            interest.talent_image_url = portrait["secure_url"]
+            interest.talent_image_public_id = portrait["public_id"]
+            interest.talent_image_source_url = image["source_url"]
+            interest.talent_image_credit = image["author"]
+            interest.talent_image_license = image["license"]
+            interest.save(update_fields=("talent_image_url", "talent_image_public_id", "talent_image_source_url",
+                                         "talent_image_credit", "talent_image_license", "updated_at"))
+        except (DiscoveryUnavailable, TalentImageStorageError):
+            continue
+    return render(request, "hub/brand_talent_interests.html", {
+        "form": form,
+        "interests": interests,
+    }, status=400 if request.method == "POST" and form.errors else 200)
+
+
+@login_required
+@never_cache
+@require_POST
+def withdraw_brand_talent_interest(request, interest_id):
+    interest = get_object_or_404(BrandTalentInterest, pk=interest_id, submitted_by=request.user)
+    interest.is_active = False
+    interest.save(update_fields=("is_active", "updated_at"))
+    messages.success(request, f"Your interest in {interest.talent_name} has been withdrawn. The record remains in your history.")
+    return redirect(f"{reverse('hub:brand-talent-interests')}#my-interests")
 
 
 @login_required

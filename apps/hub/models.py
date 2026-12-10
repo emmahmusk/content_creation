@@ -95,6 +95,46 @@ class ArtistOpportunity(models.Model):
         return self.name
 
 
+class BrandTalentInterest(models.Model):
+    class ReviewStatus(models.TextChoices):
+        NEW = "new", "New interest"
+        REVIEWING = "reviewing", "Reviewing"
+        CONTACTED = "contacted", "Brand contacted"
+        CLOSED = "closed", "Closed"
+
+    submitted_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="brand_talent_interests")
+    brand_name = models.CharField(max_length=160)
+    contact_email = models.EmailField()
+    talent_key = models.CharField(max_length=80)
+    talent_name = models.CharField(max_length=160)
+    talent_category = models.CharField(max_length=100, blank=True)
+    source_url = models.URLField(max_length=1000, blank=True)
+    # Public portraits are copied to Cloudinary at save time. Keep only the
+    # durable Cloudinary URL/ID plus attribution; never persist a local file.
+    talent_image_url = models.URLField(max_length=1000, blank=True)
+    talent_image_public_id = models.CharField(max_length=255, blank=True)
+    talent_image_source_url = models.URLField(max_length=1000, blank=True)
+    talent_image_credit = models.CharField(max_length=240, blank=True)
+    talent_image_license = models.CharField(max_length=80, blank=True)
+    consented_at = models.DateTimeField()
+    is_active = models.BooleanField(default=True, help_text="Brands can withdraw an interest without deleting its history.")
+    review_status = models.CharField(max_length=12, choices=ReviewStatus.choices, default=ReviewStatus.NEW)
+    internal_notes = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-updated_at"]
+        constraints = [
+            models.UniqueConstraint(fields=("submitted_by", "brand_name", "talent_key"), name="hub_unique_brand_talent_interest"),
+        ]
+        verbose_name = "Brand talent interest"
+        verbose_name_plural = "Brand talent interests"
+
+    def __str__(self):
+        return f"{self.brand_name}: {self.talent_name}"
+
+
 class CreatorProfile(models.Model):
     class Status(models.TextChoices):
         PENDING = "pending", "Awaiting review"

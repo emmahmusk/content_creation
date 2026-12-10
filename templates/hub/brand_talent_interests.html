@@ -1,0 +1,29 @@
+{% extends 'hub/base.html' %}
+{% block title %}My talent interests | Kraftaa{% endblock %}
+{% block meta_description %}Save talent your brand is interested in and update your shortlist as campaign plans evolve.{% endblock %}
+{% block content %}<div class="hub-shell brand-talent-interests-page">
+  <section class="hub-hero"><div><p class="hub-kicker">FOR BRANDS AND MARKETING LEADERS</p><h1>Keep your talent<br><em>shortlist in one place.</em></h1><p class="hub-lead">Save the creators and public figures you want Kraftaa to explore for your next campaign, locally or globally. We’ll review fit and availability, then contact you if an introduction looks possible.</p><a class="hub-button" href="{% url 'hub:artist-opportunities' %}">Explore talent ↗</a></div><aside class="hub-panel artist-directory-note"><p class="hub-kicker">FOR BRAND STRATEGISTS, CMOS AND VPS OF MARKETING</p><h2>Turn interest into a next step.</h2><p>Add anyone you would like Kraftaa to explore. We’ll review identity, audience fit and availability. If a suitable introduction may be possible, we’ll email the business address you provide. This starts a conversation, not a guaranteed partnership or confirmation of talent availability.</p></aside></section>
+
+  {% if messages %}<div class="talent-interest-messages" role="status">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>{% endif %}
+
+  <section class="talent-interest-form-section" id="interest-form" aria-labelledby="interest-form-heading"><div class="hub-section-heading"><div><p class="hub-kicker">ADD OR UPDATE YOUR SHORTLIST</p><h2 id="interest-form-heading">Register an interest</h2></div><p>Save multiple people as your campaign takes shape. Use a business email, or another address you check regularly. If a potential introduction is available, Kraftaa will contact you there.</p></div>
+    <form class="hub-panel talent-interest-form" method="post">
+      {% csrf_token %}
+      {% for hidden in form.hidden_fields %}{{ hidden }}{% if hidden.errors %}<div class="talent-interest-field-errors">{{ hidden.errors }}</div>{% endif %}{% endfor %}
+      {{ form.non_field_errors }}
+      <div class="talent-interest-fields">
+        <div class="hub-field">{{ form.brand_name.label_tag }}{{ form.brand_name }}{{ form.brand_name.errors }}</div>
+        <div class="hub-field">{{ form.contact_email.label_tag }}{{ form.contact_email }}<small>Use an inbox your team monitors so we can reach you about availability and next steps.</small>{{ form.contact_email.errors }}</div>
+      </div>
+      {% if form.talent_name.value %}<p class="talent-interest-selected"><span>Selected talent</span><strong>{{ form.talent_name.value }}</strong>{% if form.talent_category.value %}<small>{{ form.talent_category.value }}</small>{% endif %}</p>{% else %}<p class="talent-interest-prompt">Choose someone from <a href="{% url 'hub:artist-opportunities' %}">Explore talent</a> to start an interest record.</p>{% endif %}
+      <div class="hub-consent">{{ form.consent }}{{ form.consent.label_tag }}</div>{{ form.consent.errors }}
+      <button class="hub-button" type="submit"{% if not form.talent_name.value %} disabled{% endif %}>Save brand interest ↗</button>
+      <p class="hub-note">Your brand name and contact email are visible only to your account and authorized Kraftaa staff. <a href="{% url 'privacy-policy' %}">Privacy Policy</a>.</p>
+    </form>
+  </section>
+
+  <section class="talent-interest-list" id="my-interests" aria-labelledby="my-interests-heading"><div class="hub-section-heading"><div><p class="hub-kicker">YOUR SAVED INTERESTS</p><h2 id="my-interests-heading">Your shortlist</h2></div><p>Only your account and authorized Kraftaa staff can see these records.</p></div>
+    {% if interests %}<div class="talent-interest-list-items">{% for interest in interests %}<article class="talent-interest-row{% if not interest.is_active %} is-withdrawn{% endif %}"><div class="talent-interest-identity">{% if interest.talent_image_url %}<img class="talent-interest-portrait" src="{{ interest.talent_image_url }}" alt="Portrait of {{ interest.talent_name }}" width="64" height="64" loading="lazy" decoding="async">{% else %}<span class="talent-interest-initial" aria-hidden="true">{{ interest.talent_name|slice:':1'|upper }}</span>{% endif %}<div><h3>{{ interest.talent_name }}</h3><p>{{ interest.brand_name }}{% if interest.talent_category %} · {{ interest.talent_category }}{% endif %}</p>{% if interest.talent_image_source_url %}<small class="talent-interest-photo-credit"><a href="{{ interest.talent_image_source_url }}" target="_blank" rel="noopener noreferrer">Photo: {{ interest.talent_image_credit|default:'Wikimedia Commons' }} · {{ interest.talent_image_license }} ↗</a></small>{% endif %}</div></div><div class="talent-interest-status"><span class="talent-interest-badge{% if not interest.is_active %} is-muted{% endif %}">{% if interest.is_active %}Active interest{% else %}Withdrawn{% endif %}</span><small>{{ interest.get_review_status_display }} · Updated {{ interest.updated_at|date:'M j, Y' }}</small></div><div class="talent-interest-actions">{% if interest.source_url %}<a href="{{ interest.source_url }}" target="_blank" rel="noopener noreferrer">Source ↗</a>{% endif %}{% if interest.is_active %}<form method="post" action="{% url 'hub:withdraw-brand-talent-interest' interest.pk %}">{% csrf_token %}<button type="submit">Withdraw</button></form>{% endif %}</div></article>{% endfor %}</div>
+    {% else %}<div class="hub-empty"><h3>Your shortlist starts here.</h3><p>Search the talent directory and register the people your brand wants Kraftaa to explore.</p><a href="{% url 'hub:artist-opportunities' %}">Explore talent ↗</a></div>{% endif %}
+  </section>
+</div>{% endblock %}

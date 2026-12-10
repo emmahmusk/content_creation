@@ -1,10 +1,37 @@
+import json
+
 from apps.orders.models import ContentOrder
 from django.conf import settings
 
 
 def navigation(request):
+    social_links = {
+        name: url for name, url in settings.KRAFTAA_SOCIAL_LINKS.items() if url
+    }
+    organization = {
+        "@type": "Organization",
+        "@id": f"{settings.KRAFTAA_PUBLIC_BASE_URL}/#organization",
+        "name": "Kraftaa",
+        "url": f"{settings.KRAFTAA_PUBLIC_BASE_URL}/",
+        "logo": f"{settings.KRAFTAA_PUBLIC_BASE_URL}/static/images/kraftaa-wordmark.png",
+        "description": "Kraftaa helps creators and teams turn long-form video into reviewed, captioned short-form clips.",
+        "sameAs": list(social_links.values()),
+    }
+    website = {
+        "@type": "WebSite",
+        "@id": f"{settings.KRAFTAA_PUBLIC_BASE_URL}/#website",
+        "url": f"{settings.KRAFTAA_PUBLIC_BASE_URL}/",
+        "name": "Kraftaa",
+        "publisher": {"@id": organization["@id"]},
+    }
+    identity_schema = json.dumps(
+        {"@context": "https://schema.org", "@graph": [organization, website]},
+        ensure_ascii=False,
+    ).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
     context = {
         "public_base_url": settings.KRAFTAA_PUBLIC_BASE_URL,
+        "kraftaa_social_links": social_links,
+        "kraftaa_identity_schema": identity_schema,
         "collab_lab_available": True,
     }
     if not request.user.is_authenticated:

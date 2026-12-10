@@ -13,6 +13,14 @@ DEBUG = os.getenv("DEBUG", "False").lower() in {"1", "true", "yes"}
 ALLOWED_HOSTS = [x.strip() for x in os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if x.strip()]
 CSRF_TRUSTED_ORIGINS = [x.strip() for x in os.getenv("CSRF_TRUSTED_ORIGINS", "").split(",") if x.strip()]
 KRAFTAA_PUBLIC_BASE_URL = os.getenv("KRAFTAA_PUBLIC_BASE_URL", "https://kraftaa.com").rstrip("/")
+# Replace these provisional profile URLs with Kraftaa's confirmed handles.
+KRAFTAA_SOCIAL_LINKS = {
+    "instagram": os.getenv("KRAFTAA_INSTAGRAM_URL", "https://www.instagram.com/kraftaa/").strip(),
+    "x": os.getenv("KRAFTAA_X_URL", "https://x.com/kraftaa").strip(),
+    "linkedin": os.getenv("KRAFTAA_LINKEDIN_URL", "https://www.linkedin.com/company/kraftaa/").strip(),
+    "youtube": os.getenv("KRAFTAA_YOUTUBE_URL", "https://www.youtube.com/@kraftaa").strip(),
+    "facebook": os.getenv("KRAFTAA_FACEBOOK_URL", "https://www.facebook.com/kraftaa/").strip(),
+}
 
 INSTALLED_APPS = [
     "django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes", "django.contrib.humanize",
@@ -22,6 +30,7 @@ INSTALLED_APPS = [
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "apps.core.middleware.AdminNoIndexMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",

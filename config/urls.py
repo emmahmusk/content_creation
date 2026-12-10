@@ -6,7 +6,7 @@ from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 from django.views.generic import RedirectView, TemplateView
 
-from apps.core.views import home, health, api_docs, creator_partnerships, creator_partnership_upload_signature, clipper_marketplace, edit_distribution_brief, approve_distribution_brief, revoke_distribution_brief, distribution_post, robots_txt, sitemap_xml, collab_clash_lab
+from apps.core.views import home, health, api_docs, creator_partnerships, creator_partnership_upload_signature, clipper_marketplace, edit_distribution_brief, approve_distribution_brief, revoke_distribution_brief, distribution_post, robots_txt, sitemap_xml, llms_txt, collab_clash_lab
 from apps.orders.api import ContentOrderViewSet, SourceAssetViewSet
 from apps.deliverables.api import DeliverableViewSet
 from apps.processing.api import ClipViewSet, ContentIntelligenceViewSet, LearningSignalViewSet, PipelineRunViewSet, PublicationJobViewSet, RepurposeAssetViewSet, TranscriptViewSet
@@ -48,6 +48,7 @@ urlpatterns = [
     path("clipper-marketplace/briefs/<int:pk>/revoke/", revoke_distribution_brief, name="revoke-distribution-brief"),
     path("clipper-marketplace/briefs/<int:pk>/posts/new/", distribution_post, name="distribution-post"),
     path("robots.txt", robots_txt, name="robots-txt"), path("sitemap.xml", sitemap_xml, name="sitemap"),
+    path("llms.txt", llms_txt, name="llms-txt"),
     path("credits/", include("apps.credits.urls")),
     path("referrals/", include("apps.referrals.urls")),
     path("creators-brands/", include("apps.hub.urls")),

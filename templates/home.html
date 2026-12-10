@@ -1,15 +1,17 @@
 {% extends 'base.html' %}
 {% load static %}
 {% block title %}AI Video & Stream Replay Clipper for Creators | Kraftaa{% endblock %}
-{% block meta_description %}Turn stream replays, podcasts, and videos into short clips for Reels, Shorts, and TikTok. Choose standout moments and export captioned vertical videos with Kraftaa.{% endblock %}
+{% block meta_description %}Turn streams, podcasts and long videos into captioned clips for Reels, Shorts and TikTok. Pick AI-found moments and export with Kraftaa.{% endblock %}
 {% block og_title %}AI video and stream replay clipper for creators | Kraftaa{% endblock %}
 {% block og_description %}Make short clips for Reels, Shorts, and TikTok from stream replays, podcasts, and videos. Pick the moments you want and export captioned vertical videos with Kraftaa.{% endblock %}
+{% block twitter_title %}AI video and stream replay clipper for creators | Kraftaa{% endblock %}
+{% block twitter_description %}Make short clips for Reels, Shorts, and TikTok from stream replays, podcasts, and videos. Pick the moments you want and export captioned vertical videos with Kraftaa.{% endblock %}
 {% block body_class %}landing-page{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{% static 'css/hub.css' %}"><link rel="stylesheet" href="{% static 'css/hero-rotation.css' %}?v=20261206a"><script defer src="{% static 'js/hero-rotation.js' %}?v=20261206a"></script>{% endblock %}
+{% block extra_head %}<link rel="preload" as="image" href="{% static 'images/hero-clipping-studio.webp' %}" fetchpriority="high"><link rel="stylesheet" href="{% static 'css/hub.css' %}"><link rel="stylesheet" href="{% static 'css/hero-rotation.css' %}?v=20261206a"><link rel="stylesheet" href="{% static 'css/seo-content.css' %}"><script defer src="{% static 'js/hero-rotation.js' %}?v=20261206a"></script>{% endblock %}
 {% block content %}
 <section class="hero">
   <div class="hero-glow"></div><div class="hero-orb orb-one"></div><div class="hero-orb orb-two"></div>
-  <figure class="hero-image" aria-hidden="true"><img src="{% static 'images/hero-clipping-studio.jpg' %}" alt="" fetchpriority="high"></figure>
+  <figure class="hero-image"><img src="{% static 'images/hero-clipping-studio.webp' %}" alt="Creator recording a video in a studio" width="1920" height="1280" fetchpriority="high" decoding="async"></figure>
   <div class="hero-inner">
     <div class="hero-lead-copy">
       <div class="hero-badge"><span>AI podcast, stream replay &amp; video clipping</span></div>
@@ -89,4 +91,14 @@
 </section>
 
 <section class="outcomes-section"><div class="outcome-quote"><span>THE HIGH-VOLUME ADVANTAGE</span><h2 class="calm-display"><span>More publishable clips.</span><em>Less production waste.</em></h2><p>Find the strongest moments, choose what matters, and spend production only on clips your team will use.</p><a class="btn btn-lime" href="{% url 'register' %}">Create your first project <b>→</b></a></div><div class="outcome-grid"><div><strong>10×</strong><span>more candidate moments from every source</span></div><div><strong>1</strong><span>approval-first pipeline for the whole content team</span></div><div><strong>24h</strong><span>from long-form source to finished short-form batch</span></div><div><strong>↓</strong><span>less AI spend on clips your team would reject</span></div></div></section>
+
+<section class="seo-content-section" aria-labelledby="seo-content-heading">
+  <div class="seo-content-intro"><p class="hub-kicker">AI VIDEO CLIPPING FOR CREATORS</p><h2 id="seo-content-heading">Turn long videos into short clips your audience can watch anywhere.</h2><p>Kraftaa helps creators and content teams make short-form video from stream replays, podcasts, interviews, webinars and other long recordings. Start with a source you have permission to use, review the moments our AI identifies, then choose what is ready for production.</p></div>
+  <div class="seo-content-grid">
+    <article><span>01</span><h3>Find moments in long recordings</h3><p>AI-assisted analysis surfaces candidate highlights in a full-length video or stream replay, so your team can spend less time scrubbing through footage.</p></article>
+    <article><span>02</span><h3>Keep people in control</h3><p>Review each suggestion, choose the clips worth making, and approve the work before production starts. The team decides what represents the source and the creator.</p></article>
+    <article><span>03</span><h3>Prepare short-form exports</h3><p>Build captioned vertical clips for channels such as Instagram Reels, YouTube Shorts and TikTok. Review the result in Kraftaa before publishing or downloading.</p></article>
+  </div>
+  <p class="seo-content-note">Kraftaa is a video clipping and production workflow. It does not promise audience growth, views or earnings. Only upload or link recordings you are entitled to use.</p>
+</section>
 {% endblock %}

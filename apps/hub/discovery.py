@@ -51,6 +51,19 @@ def _plain(value, max_length=160):
     return unescape(strip_tags(str(value))).strip()[:max_length]
 
 
+def _commercial_reuse_license(name, url):
+    """Only use image licenses that explicitly permit commercial reuse."""
+    label = (name or "").casefold()
+    license_url = (url or "").casefold()
+    if "public domain" in label or "cc0" in label or "creativecommons.org/publicdomain/" in license_url:
+        return True
+    if "noncommercial" in label or "non-commercial" in label or "no derivatives" in label or "no-derivatives" in label:
+        return False
+    return ("creativecommons.org/licenses/by/" in license_url
+            or "creativecommons.org/licenses/by-sa/" in license_url
+            or "cc by 4" in label or "cc by-sa 4" in label)
+
+
 def _commons_images(filenames):
     if not filenames:
         return {}
@@ -64,15 +77,15 @@ def _commons_images(filenames):
         info = (page.get("imageinfo") or [{}])[0]
         metadata = info.get("extmetadata") or {}
         license_name = _plain((metadata.get("LicenseShortName") or {}).get("value"), 60)
+        license_url = (metadata.get("LicenseUrl") or {}).get("value") or ""
         image_url = info.get("thumburl") or info.get("url")
         source_url = info.get("descriptionurl")
-        if not image_url or not source_url or not license_name:
+        if not image_url or not source_url or not license_name or not _commercial_reuse_license(license_name, license_url):
             continue
         if not image_url.startswith("https://") or not source_url.startswith("https://commons.wikimedia.org/"):
             continue
         artist = _plain((metadata.get("Artist") or {}).get("value"), 120)
         credit = _plain((metadata.get("Credit") or {}).get("value"), 120)
-        license_url = (metadata.get("LicenseUrl") or {}).get("value") or ""
         if not license_url.startswith("https://creativecommons.org/") and not license_url.startswith("https://commons.wikimedia.org/"):
             license_url = ""
         images[page.get("title", "").removeprefix("File:")] = {
@@ -143,7 +156,9 @@ def search_people(query, category="all"):
             "id": hit["id"],
             "name": label or hit["id"],
             "description": description,
-            "wikidata_url": hit.get("concepturi", f"https://www.wikidata.org/wiki/{hit['id']}"),
+            # Wikidata's concepturi is sometimes returned as HTTP. Publish a
+            # canonical HTTPS URL so it also passes the interest form's URL check.
+            "wikidata_url": f"https://www.wikidata.org/wiki/{hit['id']}",
             "image_name": image_name,
         })
 
@@ -152,3 +167,26 @@ def search_people(query, category="all"):
         person["image"] = image_info.get(person.pop("image_name", ""))
     cache.set(cache_key, matching, CACHE_SECONDS)
     return matching
+
+
+def wikidata_portrait(qid):
+    """Return Commons portrait metadata for a Wikidata QID, if one is known."""
+    import re
+
+    if not re.fullmatch(r"Q[1-9]\d*", qid or ""):
+        return None
+    cache_key = f"hub-wikidata-portrait:v1:{qid}"
+    cached = cache.get(cache_key)
+    if cached is not None:
+        return None if cached is False else cached
+    entities = _request_json(WIKIDATA_API, {
+        "action": "wbgetentities", "ids": qid, "props": "claims", "format": "json",
+    }).get("entities", {})
+    claims = (entities.get(qid) or {}).get("claims", {})
+    image_claims = claims.get("P18", [])
+    filename = ""
+    if image_claims:
+        filename = image_claims[0].get("mainsnak", {}).get("datavalue", {}).get("value", "")
+    image = _commons_images([filename]).get(filename) if isinstance(filename, str) and filename else None
+    cache.set(cache_key, image or False, CACHE_SECONDS)
+    return image
