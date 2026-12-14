@@ -24,6 +24,8 @@
     <div class="clash-hero-foot"><span>AN UNOFFICIAL RESEARCH EXPERIMENT</span><span>01 / 03 <span aria-hidden="true">↓</span></span></div>
   </section>
 
+  {% include 'core/_community_artist_leaderboard.html' %}
+
   <nav class="clash-journey" aria-label="Your Current favorite journey">
     <a href="#artist-catalog"><span>01</span><strong>Find your artist</strong><small>Pick the name you stand behind</small></a>
     <i aria-hidden="true">→</i>
@@ -77,7 +79,7 @@
     <p id="clash-choice" class="clash-choice" role="status" aria-live="polite"></p>
   </section>
   {% endif %}
-  <section class="clash-section clash-community-artists" id="community-artist-leaderboard" aria-labelledby="clash-community-artists-title"><div class="clash-section-heading"><div><p class="clash-eyebrow">CHAPTER 03 · THE FAN ROOM</p><h2 id="clash-community-artists-title">Who are fans<br><em>backing right now?</em></h2></div><p>Every pick adds a voice. Open an artist to see which three songs Kraftaa members are putting forward.</p></div>
+  <section class="clash-section clash-captain-section" aria-label="Fan Captain challenge">
     {% if fan_captain_challenge %}
     <section class="clash-captain-panel" id="fan-captain-challenge" aria-labelledby="captain-title">
       <div class="clash-captain-copy">
@@ -106,7 +108,7 @@
       </div>
     </section>
     {% endif %}
-    {% if community_artists %}<div class="clash-community-list">{% for artist in community_artists %}<details class="clash-community-artist"><summary><span class="clash-community-rank">{{ forloop.counter|stringformat:'02d' }}</span>{% include 'core/_artist_portrait.html' with artist=artist %}<span class="clash-community-name"><strong>{{ artist.artist_name }}</strong><small>{{ artist.total_picks }} member pick{{ artist.total_picks|pluralize }}</small></span><span class="clash-community-toggle" aria-hidden="true">+</span></summary><div class="clash-community-tracks"><span class="clash-community-tracks-label">THE THREE MOST-BACKED TRACKS</span>{% for track in artist.top_tracks %}<div class="clash-community-track"><b>{{ forloop.counter|stringformat:'02d' }}</b><span><strong>{{ track.recording_title }}</strong>{% if track.collaborators %}<small>with {{ track.collaborators|join:', ' }}</small>{% endif %}</span><em>{{ track.pick_count }} pick{{ track.pick_count|pluralize }}</em></div>{% empty %}<p>Track details are not available yet.</p>{% endfor %}<a href="{% url 'collab-clash-lab' %}?sample={{ artist.sample }}#matchups">Open {{ artist.artist_name }}’s artist file ↗</a></div></details>{% endfor %}</div><p class="clash-poll-footnote">Rankings count saved Kraftaa member picks across artist files. They show what this community is backing, not streams, sales or everyone’s opinion.</p>{% else %}{% include 'core/_fan_room_starters.html' %}{% endif %}</section>
+  </section>
 
   {% if debate.outside and not snapshot.focus_artist_id %}
   <section class="clash-section clash-other" id="lineup" aria-labelledby="lineup-title">
@@ -135,3 +137,5 @@
 </div>
 <script defer src="{% static 'js/collab-clash-lab.js' %}?v=20261209c"></script>
 {% endblock %}
+
+

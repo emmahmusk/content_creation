@@ -535,7 +535,7 @@ def collab_clash_lab(request):
     community_artists = list(
         CollabMemberVote.objects.values("artist_id")
         .annotate(
-            total_picks=Count("id"),
+            total_picks=Count("user_id", distinct=True),
             artist_name=Subquery(latest_artist_vote.values("artist_name")[:1]),
             artist_image_url=Subquery(latest_artist_vote.values("artist_image_url")[:1]),
             sample=Subquery(latest_artist_vote.values("sample_name")[:1]),
@@ -546,7 +546,7 @@ def collab_clash_lab(request):
     track_rows = (
         CollabMemberVote.objects.filter(artist_id__in=community_artist_ids)
         .values("artist_id", "recording_id", "recording_title")
-        .annotate(pick_count=Count("id"))
+        .annotate(pick_count=Count("user_id", distinct=True))
         .order_by("artist_id", "-pick_count", "recording_title")
     )
     top_tracks_by_artist = {}
@@ -569,6 +569,7 @@ def collab_clash_lab(request):
         artist["top_tracks"] = top_tracks_by_artist.get(artist["artist_id"], [])
         for track in artist["top_tracks"]:
             track["collaborators"] = collaborators_by_track.get((artist["artist_id"], track["recording_id"]), [])
+    community_member_picks = CollabMemberVote.objects.values("artist_id", "user_id").distinct().count()
     fan_captain_campaign = None
     fan_captain_leaders = []
     captain_share_url = ""
@@ -609,6 +610,7 @@ def collab_clash_lab(request):
         "artist_query": artist_query,
         "artist_profiles": artist_profiles,
         "community_artists": community_artists,
+        "community_member_picks": community_member_picks,
         "starter_artists": starter_artists,
         "is_authenticated": request.user.is_authenticated,
         "sample_name": sample_name,
