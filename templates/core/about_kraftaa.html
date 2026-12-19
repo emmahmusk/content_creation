@@ -4,36 +4,90 @@
 {% block meta_description %}The story behind Kraftaa. A difficult chapter, a new perspective, and a belief in clear commitments between brands and creators.{% endblock %}
 {% block og_title %}The Mind Behind Kraftaa{% endblock %}
 {% block og_description %}A life rebuilt. A purpose worth building. Discover the belief behind Kraftaa.{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{% static 'css/about-kraftaa.css' %}?v=20261219b"><link rel="preconnect" href="https://res.cloudinary.com">{% endblock %}
+{% block extra_head %}
+<link rel="preconnect" href="https://res.cloudinary.com">
+<link rel="stylesheet" href="{% static 'css/about-kraftaa.css' %}?v=20261219j">
+<script defer src="{% static 'js/founder-story.js' %}"></script>
+<script defer src="{% static 'js/founder-slideshow.js' %}?v=20261219c"></script>
+{% endblock %}
 {% block body_class %}about-kraftaa-page{% endblock %}
 {% block content %}
 <div class="founder-page">
   <section class="founder-hero" aria-labelledby="founder-heading">
     <div class="founder-opening">
-      <div class="founder-eyebrow"><span class="founder-dot"></span> THE MIND BEHIND KRAFTAA</div>
-      <h1 id="founder-heading">A life rebuilt.<br>A purpose<br><em>worth building.</em></h1>
-      <p>Behind every meaningful idea is a person. Behind Kraftaa is a belief that what we learn from life can help us build something better for others.</p>
-      <a class="founder-read" href="#the-story">Read the story <span aria-hidden="true">↓</span></a>
-      <div class="founder-opening-note"><span>01 — A NEW CHAPTER</span><span>People. Purpose. Possibility.</span></div>
+      <div class="founder-eyebrow">THE MIND BEHIND KRAFTAA</div>
+      <h1 id="founder-heading">
+        <span>A life rebuilt.</span>
+        <span>A purpose</span>
+        <em>worth building.</em>
+      </h1>
+      <p>Starting again changed how Kraftaa’s founder thinks about trust. Today, that lesson shapes how brands and creators make promises to each other and keep them.</p>
+      <a class="founder-read" href="#the-story">Read the story
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 3v17m-7-7 7 7 7-7"/>
+        </svg>
+      </a>
     </div>
-    <figure class="founder-portrait">
-      <img src="https://res.cloudinary.com/drwddil3b/image/upload/f_auto,q_auto,w_960/v1797691291/kraftaa/founder/portrait-20261219.png" srcset="https://res.cloudinary.com/drwddil3b/image/upload/f_auto,q_auto,w_480/v1797691291/kraftaa/founder/portrait-20261219.png 480w, https://res.cloudinary.com/drwddil3b/image/upload/f_auto,q_auto,w_960/v1797691291/kraftaa/founder/portrait-20261219.png 960w" sizes="(max-width: 760px) 100vw, 46vw" width="1122" height="1402" fetchpriority="high" alt="Kraftaa’s founder seated thoughtfully in an orange chair">
-      <figcaption><span>THE PERSON BEHIND THE PURPOSE</span><strong>Every story has room<br>for another chapter.</strong></figcaption>
+    <figure class="founder-portrait" data-founder-slideshow aria-label="Founder portraits">
+      <img class="founder-slide is-active" src="https://res.cloudinary.com/drwddil3b/image/upload/f_auto,q_auto,w_960/v1797691291/kraftaa/founder/portrait-20261219.png" srcset="https://res.cloudinary.com/drwddil3b/image/upload/f_auto,q_auto,w_480/v1797691291/kraftaa/founder/portrait-20261219.png 480w, https://res.cloudinary.com/drwddil3b/image/upload/f_auto,q_auto,w_960/v1797691291/kraftaa/founder/portrait-20261219.png 960w" sizes="(max-width: 760px) 100vw, 46vw" width="1122" height="1402" fetchpriority="high" alt="Kraftaa’s founder seated thoughtfully in an orange chair">
+      <img class="founder-slide founder-slide-reflection" aria-hidden="true" src="https://res.cloudinary.com/drwddil3b/image/upload/f_auto,q_auto,w_960/v1797693339/kraftaa/founder/reflection-20261219.png" srcset="https://res.cloudinary.com/drwddil3b/image/upload/f_auto,q_auto,w_480/v1797693339/kraftaa/founder/reflection-20261219.png 480w, https://res.cloudinary.com/drwddil3b/image/upload/f_auto,q_auto,w_960/v1797693339/kraftaa/founder/reflection-20261219.png 960w" sizes="(max-width: 760px) 100vw, 46vw" width="1122" height="1402" decoding="async" alt="Kraftaa’s founder resting his chin on his hand in the orange chair">
+      <div class="founder-slide-controls" hidden>
+        <div class="founder-slide-tracks" role="group" aria-label="Choose a portrait">
+          <button type="button" data-slide="0" aria-label="Show seated portrait" aria-pressed="true"><span></span></button>
+          <button type="button" data-slide="1" aria-label="Show seated close-up" aria-pressed="false"><span></span></button>
+        </div>
+        <button type="button" class="founder-slide-toggle" aria-label="Pause photo slideshow" title="Pause photo slideshow">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+            <path class="founder-pause" d="M3.5 2h3v12h-3zm6 0h3v12h-3z"/>
+            <path class="founder-play" d="M3.5 1.5 14 8 3.5 14.5z"/>
+          </svg>
+        </button>
+      </div>
+      <figcaption><span>FOUNDER’S TECH NAME</span><strong>emmah musk</strong></figcaption>
     </figure>
   </section>
-  <nav class="founder-chapters" aria-label="Explore the founder story"><span>A STORY IN THREE PARTS</span><a href="#the-story"><b>01</b> The perspective</a><a href="#the-belief"><b>02</b> The belief</a><a href="#the-next-chapter"><b>03</b> The next chapter</a></nav>
+  <nav class="founder-chapters" aria-label="Explore the founder story">
+    <span>A STORY IN THREE PARTS</span>
+    <a href="#the-story"><b>01</b> The perspective</a>
+    <a href="#the-belief"><b>02</b> The belief</a>
+    <a href="#the-next-chapter"><b>03</b> The next chapter</a>
+  </nav>
   <section class="founder-story" id="the-story" aria-labelledby="story-heading">
-    <div class="founder-story-visual">
+    <div class="founder-intro">
       <span class="founder-eyebrow">01 / THE PERSPECTIVE</span>
-      <figure class="founder-candid"><img src="https://res.cloudinary.com/drwddil3b/image/upload/f_auto,q_auto,w_640/v1797691281/kraftaa/founder/kraftaa-20261219.jpg" width="1080" height="1440" loading="lazy" alt="The founder pointing to the Kraftaa name on his hoodie"><figcaption>A person. An idea. Something to build.</figcaption></figure>
-    </div>
-    <article class="founder-prose">
       <h2 id="story-heading">What life teaches us.<br><em>What we choose to build.</em></h2>
       <p class="founder-lead">The person behind Kraftaa has lived through a deeply difficult chapter that affected his relationships and career. Coming through it changed how he thinks about responsibility, trust, and the importance of clear commitments.</p>
-      <p>Those experiences are part of the perspective behind Kraftaa: an understanding that trust matters, that expectations deserve to be clear, and that commitments carry weight.</p>
-      <p>That perspective has become a purpose. To create a place where brands can explain what they need, creators can understand what they are agreeing to, and both can begin a working relationship with greater clarity.</p>
-      <div class="founder-margin-note"><span>THE IDEA THAT STAYED</span><p>Turn a hard-won perspective into something useful for others.</p></div>
-    </article>
+    </div>
+    <figure class="founder-illustration">
+      <img src="https://res.cloudinary.com/drwddil3b/image/upload/f_auto,q_auto,w_960/v1797695025/kraftaa/founder/another-chapter-5e721c46.png"
+           srcset="https://res.cloudinary.com/drwddil3b/image/upload/f_auto,q_auto,w_480/v1797695025/kraftaa/founder/another-chapter-5e721c46.png 480w,
+                   https://res.cloudinary.com/drwddil3b/image/upload/f_auto,q_auto,w_960/v1797695025/kraftaa/founder/another-chapter-5e721c46.png 960w"
+           sizes="(max-width: 480px) 94vw, (max-width: 760px) 440px, (max-width: 1320px) 39vw, 488px"
+           width="1122" height="1402" loading="lazy" decoding="async"
+           alt="A traveler follows a path from the pages of an open book through green hills toward the rising sun.">
+      <svg viewBox="0 0 1122 1402" aria-hidden="true" focusable="false">
+        <defs>
+          <radialGradient id="founder-sunrise">
+            <stop stop-color="#fffbd1"/>
+            <stop offset="1" stop-color="#ffd179" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <!-- Split the trail at the figure so the light passes behind the traveler. -->
+        <path class="founder-trail" pathLength="1" d="M696 936 C688 778 478 742 476 667 S600 552 745 523"/>
+        <path class="founder-trail founder-trail-far" pathLength="1" d="M772 515 C937 466 944 431 766 403 C632 384 961 377 795 355 Q770 349 803 345"/>
+        <ellipse class="founder-sunrise" cx="795" cy="345" rx="210" ry="105" fill="url(#founder-sunrise)"/>
+      </svg>
+      <figcaption><span>Every story has room</span> <em>for another chapter.</em></figcaption>
+    </figure>
+    <div class="founder-prose">
+      <p>Consider a creator who has spent a week filming, only to hear that the brand had something else in mind. A conversation before the first take could have saved that week.</p>
+      <p>That’s why Kraftaa starts with a campaign brief. The brand explains what it hopes to achieve. The creator can ask questions, agree on what to deliver and set a deadline both sides can count on.</p>
+      <aside class="founder-margin-note" aria-label="A dedication from the founder">
+        <span>A DEDICATION FROM THE FOUNDER</span>
+        <p>I dedicate the idea behind Kraftaa to Elon Musk. His example inspired me to think from first principles. What do a brand and a creator need to know about each other before they can work together in good faith?</p>
+        <div class="founder-signature">emmah musk <small>my tech name</small></div>
+      </aside>
+    </div>
   </section>
   <section class="founder-belief" id="the-belief" aria-labelledby="belief-heading">
     <div class="founder-belief-heading"><span class="founder-eyebrow">02 / THE BELIEF</span><h2 id="belief-heading">Trust starts with<br><em>understanding each other.</em></h2><p>For Kraftaa, that belief has a practical meaning.</p></div>
@@ -46,7 +100,10 @@
   </section>
   <section class="founder-future" id="the-next-chapter" aria-labelledby="future-heading">
     <div><span class="founder-eyebrow">03 / THE NEXT CHAPTER</span><h2 id="future-heading">Your next chapter<br>can mean something<br><em>to someone else.</em></h2><p>There is a hope at the heart of this story: that a difficult past can leave room for a meaningful future. That what someone builds next can help another person move forward.</p><p>Kraftaa is one expression of that hope. A commitment to more thoughtful connections, clearer work, and the possibility of starting again.</p></div>
-    <figure><img src="https://res.cloudinary.com/drwddil3b/image/upload/f_auto,q_auto,w_640/v1797691279/kraftaa/founder/personal-20261219.jpg" width="810" height="1080" loading="lazy" alt="A personal portrait of Kraftaa’s founder wearing glasses and a blue shirt"><figcaption>Behind the platform, a human story.</figcaption></figure>
+    <figure>
+      <img src="https://res.cloudinary.com/drwddil3b/image/upload/f_auto,q_auto,w_960/v1797693339/kraftaa/founder/reflection-20261219.png" srcset="https://res.cloudinary.com/drwddil3b/image/upload/f_auto,q_auto,w_480/v1797693339/kraftaa/founder/reflection-20261219.png 480w, https://res.cloudinary.com/drwddil3b/image/upload/f_auto,q_auto,w_960/v1797693339/kraftaa/founder/reflection-20261219.png 960w" sizes="(max-width: 760px) 100vw, 36vw" width="1122" height="1402" loading="lazy" decoding="async" alt="Kraftaa’s founder resting his chin on his hand in the orange chair">
+      <figcaption>Behind the platform, a human story.</figcaption>
+    </figure>
   </section>
   <section class="founder-book" aria-labelledby="book-heading"><div><span class="founder-eyebrow">BEYOND THIS PAGE</span><h2 id="book-heading">There is more to the story.</h2><p>If you’d like to read more about his journey, explore his latest book.</p></div><div class="founder-book-status"><span>THE FOUNDER’S LATEST BOOK</span><p>Book details coming soon.</p></div></section>
   <div class="founder-signoff"><span>Built with purpose. Made for people.</span><a href="{% url 'hub:home' %}">Discover Kraftaa <span aria-hidden="true">↗</span></a></div>
