@@ -66,7 +66,7 @@ def creator_profile(request):
 @never_cache
 @require_http_methods(["GET", "POST"])
 def brands(request):
-    initial = {"request_key": uuid.uuid4()}
+    initial = {"request_key": uuid.uuid4(), "sprint_requested": request.GET.get("offer") == "creator-match-sprint"}
     if request.user.is_authenticated:
         initial.update({"email": request.user.email, "contact_name": request.user.get_full_name() or request.user.get_username()})
     form = BrandBriefForm(request.POST if request.method == "POST" else None, initial=initial)

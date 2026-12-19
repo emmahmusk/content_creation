@@ -30,9 +30,10 @@ class BrandBriefForm(forms.ModelForm):
 
     class Meta:
         model = BrandBrief
-        fields = ("brand_name", "contact_name", "email", "interests", "objective", "audience", "budget", "talent", "requested_talent")
+        fields = ("brand_name", "contact_name", "email", "interests", "objective", "audience", "budget", "talent", "requested_talent", "sprint_requested")
         labels = {"objective": "What should the campaign achieve?", "audience": "Who would you like to reach? Describe your audience type or persona.",
-                  "budget": "Indicative budget (include currency)", "talent": "Creator preference", "requested_talent": "Any particular creator or celebrity? (optional)"}
+                  "budget": "Indicative budget (include currency)", "talent": "Creator preference", "requested_talent": "Any particular creator or celebrity? (optional)",
+                  "sprint_requested": "I’m interested in the Creator Match Sprint (₦50,000 pilot fee). Kraftaa will confirm scope and payment by email before work begins."}
         widgets = {"objective": forms.Textarea(attrs={"rows": 4}),
                    "audience": forms.TextInput(attrs={"placeholder": "e.g. young parents, Lagos foodies, or first-time car buyers"}),
                    "budget": forms.TextInput(attrs={"placeholder": "For example: NGN 500,000, or discuss with our team"})}

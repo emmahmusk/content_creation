@@ -51,10 +51,10 @@ class CreatorProfileAdmin(admin.ModelAdmin):
 
 @admin.register(BrandBrief)
 class BrandBriefAdmin(admin.ModelAdmin):
-    list_display = ("brand_name", "contact_name", "talent", "status", "created_at", "shortlist_link")
-    list_filter = ("status", "talent")
+    list_display = ("brand_name", "contact_name", "talent", "sprint_requested", "status", "created_at", "shortlist_link")
+    list_filter = ("status", "talent", "sprint_requested")
     search_fields = ("brand_name", "email", "objective")
-    readonly_fields = ("submitted_by", "brand_name", "contact_name", "email", "interests", "objective", "audience", "budget", "talent", "requested_talent", "request_key", "consented_at", "created_at", "shortlist_link")
+    readonly_fields = ("submitted_by", "brand_name", "contact_name", "email", "interests", "objective", "audience", "budget", "talent", "requested_talent", "sprint_requested", "request_key", "consented_at", "created_at", "shortlist_link")
 
     def has_add_permission(self, request):
         return False

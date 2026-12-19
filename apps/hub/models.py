@@ -182,6 +182,7 @@ class BrandBrief(models.Model):
     budget = models.CharField(max_length=200, blank=True)
     talent = models.CharField(max_length=16, choices=Talent.choices, default=Talent.OPEN)
     requested_talent = models.CharField(max_length=200, blank=True)
+    sprint_requested = models.BooleanField(default=False)
     consented_at = models.DateTimeField()
     created_at = models.DateTimeField(auto_now_add=True)
     status = models.CharField(max_length=16, choices=Status.choices, default=Status.NEW)
