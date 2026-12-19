@@ -39,6 +39,7 @@ urlpatterns = [
     path("admin/creator-partnerships/upload-signature/", creator_partnership_upload_signature, name="creator-partnership-upload-signature"),
     path("admin/", admin.site.urls), path("", home, name="home"), path("health/", health, name="health"),
     path("developers/api/", api_docs, name="api-docs"),
+    path("about/the-mind-behind-kraftaa/", TemplateView.as_view(template_name="core/about_kraftaa.html"), name="about-kraftaa"),
     path("privacy/", TemplateView.as_view(template_name="core/privacy.html", extra_context=policy_context), name="privacy-policy"),
     path("terms/", TemplateView.as_view(template_name="core/terms.html", extra_context=policy_context), name="terms-of-service"),
     path("creator-partnerships/", creator_partnerships, name="creator-partnerships"),

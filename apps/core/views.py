@@ -797,6 +797,7 @@ Kraftaa's AI-assisted workflow finds candidate moments in video and stream repla
 
 ## Public pages
 - [Home]({settings.KRAFTAA_PUBLIC_BASE_URL}/): Video clipping workflow and product overview.
+- [The mind behind Kraftaa]({settings.KRAFTAA_PUBLIC_BASE_URL}{reverse('about-kraftaa')}): The belief in clear briefs and credible commitments between brands and creators.
 - [Creator and Brand Hub]({settings.KRAFTAA_PUBLIC_BASE_URL}{reverse('hub:home')}): How Kraftaa supports creator and brand introductions.
 - [For brands]({settings.KRAFTAA_PUBLIC_BASE_URL}{reverse('hub:brands')}): Campaign briefs, profile review and creator matching.
 - [Creator partnerships]({settings.KRAFTAA_PUBLIC_BASE_URL}{reverse('creator-partnerships')}): Partnership routes for creators.
@@ -816,6 +817,7 @@ def sitemap_xml(request):
         "/",
         reverse("credits:pricing"),
         reverse("api-docs"),
+        reverse("about-kraftaa"),
         reverse("privacy-policy"),
         reverse("terms-of-service"),
         reverse("creator-partnerships"),

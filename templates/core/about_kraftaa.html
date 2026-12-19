@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}The Mind Behind Kraftaa | Kraftaa{% endblock %}
+{% block meta_description %}The story and belief behind Kraftaa: clearer commitments, stronger trust, and more credible collaboration between brands and creators.{% endblock %}
+{% block og_title %}The Mind Behind Kraftaa{% endblock %}
+{% block og_description %}A difficult chapter shaped a belief in responsibility, trust, and clear commitments between brands and creators.{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/about-kraftaa.css' %}?v=20261219a">{% endblock %}
+{% block body_class %}about-kraftaa-page{% endblock %}
+{% block content %}
+<main class="about-kraftaa">
+  <section class="about-kraftaa-hero">
+    <div class="about-kraftaa-hero-inner">
+      <span class="about-kraftaa-kicker">THE BELIEF BEHIND KRAFTAA</span>
+      <h1>Built from a difficult chapter.<br><em>Made to help people work better together.</em></h1>
+      <p class="about-kraftaa-intro">Kraftaa began with a conviction that clearer expectations can create more credible relationships between the brands that need creators and the creators who bring campaigns to life.</p>
+    </div>
+    <div class="about-kraftaa-index" aria-hidden="true"><span>01</span><i></i><span>PEOPLE · PURPOSE · PROMISE</span></div>
+  </section>
+
+  <article class="about-kraftaa-story">
+    <aside class="about-kraftaa-side"><span>THE PERSON</span><i></i><small>A story of perspective</small></aside>
+    <div class="about-kraftaa-copy">
+      <p class="about-kraftaa-lead">The person behind Kraftaa has lived through a deeply difficult chapter that affected his relationships and career. Coming through it changed how he thinks about responsibility, trust, and the importance of clear commitments.</p>
+      <p>That perspective informs the kind of work Kraftaa is here to support. A brand should be able to explain what a campaign needs to achieve in a clear, structured brief. A creator should be able to understand the goal, the deliverables, the timeline, and the service level expected of them.</p>
+      <p>When both sides know what they are agreeing to, they can spend less time guessing and more time doing meaningful work. Clear briefs help brands communicate with care. Clear commitments give creators a fair chance to deliver their best.</p>
+      <aside class="about-kraftaa-principle"><span>THE PRINCIPLE</span><p>Better collaboration begins when people can be clear with one another—and trusted to follow through.</p></aside>
+      <p>Kraftaa is being built around that belief: to make the connection between brands and creators more structured, transparent, and respectful. It is one person’s effort to turn a hard-won perspective into something useful for others.</p>
+    </div>
+  </article>
+
+  <section class="about-kraftaa-brief">
+    <div class="about-kraftaa-brief-mark" aria-hidden="true">K.</div>
+    <div><span class="about-kraftaa-kicker">WHAT KRAFTAA STANDS FOR</span><h2>Clear briefs.<br>Credible commitments.</h2></div>
+    <p>Brands set out what they hope to achieve. Creators understand the work and the agreed service level. Kraftaa aims to give both sides a clearer place to begin.</p>
+  </section>
+
+  <section class="about-kraftaa-book">
+    <div><span class="about-kraftaa-kicker">A LITTLE MORE OF THE STORY</span><h2>There’s more to read.</h2><p>If you’d like to read more about his journey, look out for his latest book.</p></div>
+    <div class="about-kraftaa-book-note" aria-label="Book information will be added soon"><span>THE FOUNDER’S LATEST BOOK</span><i>Book details coming soon</i></div>
+  </section>
+
+  <section class="about-kraftaa-close"><p>When people have room to start again, what they build next can help others move forward.</p><a class="btn btn-lime" href="{% url 'home' %}#workflow">See how Kraftaa works <b>↗</b></a></section>
+</main>
+{% endblock %}

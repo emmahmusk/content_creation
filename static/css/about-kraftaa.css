@@ -1,0 +1,35 @@
+.about-kraftaa{max-width:1320px;margin:0 auto;padding:clamp(100px,13vw,180px) clamp(22px,7vw,100px) 100px;color:var(--text-primary)}
+.about-kraftaa-hero{position:relative;min-height:480px;display:flex;flex-direction:column;justify-content:center;padding:clamp(42px,8vw,112px) 0 52px;border-bottom:1px solid var(--rule)}
+.about-kraftaa-hero-inner{max-width:1050px}
+.about-kraftaa-kicker{display:inline-block;color:var(--accent);font-size:10px;font-weight:800;letter-spacing:.19em;text-transform:uppercase}
+.about-kraftaa-hero h1{max-width:1000px;margin:24px 0 26px;font-size:clamp(42px,7vw,88px);line-height:.99;letter-spacing:-.075em}
+.about-kraftaa-hero h1 em{color:var(--text-secondary);font-style:normal}
+.about-kraftaa-intro{max-width:690px;margin:0;color:var(--text-secondary);font-size:clamp(17px,2vw,22px);line-height:1.65}
+.about-kraftaa-index{display:flex;align-items:center;gap:15px;margin-top:66px;color:var(--text-secondary);font-size:9px;font-weight:800;letter-spacing:.16em}
+.about-kraftaa-index>span:first-child{color:var(--text-primary);font-size:12px}
+.about-kraftaa-index i,.about-kraftaa-side i{display:block;width:64px;height:1px;background:var(--rule)}
+.about-kraftaa-story{display:grid;grid-template-columns:minmax(120px,.4fr) minmax(0,1fr);gap:clamp(30px,8vw,120px);padding:clamp(65px,9vw,120px) 0}
+.about-kraftaa-side{display:flex;flex-direction:column;align-items:flex-start;gap:13px;color:var(--text-secondary);font-size:9px;font-weight:800;letter-spacing:.16em}
+.about-kraftaa-side span{color:var(--accent)}
+.about-kraftaa-side i{width:42px}
+.about-kraftaa-side small{font-size:11px;font-weight:500;letter-spacing:0}
+.about-kraftaa-copy{max-width:760px}
+.about-kraftaa-copy>p{margin:0 0 23px;color:var(--text-secondary);font-size:17px;line-height:1.85}
+.about-kraftaa-copy .about-kraftaa-lead{color:var(--text-primary);font-family:Manrope,sans-serif;font-size:clamp(23px,3vw,34px);font-weight:600;line-height:1.4;letter-spacing:-.045em}
+.about-kraftaa-principle{margin:48px 0;padding:20px 0 20px 28px;border-left:2px solid var(--accent)}
+.about-kraftaa-principle>span{color:var(--accent);font-size:9px;font-weight:800;letter-spacing:.16em}
+.about-kraftaa-principle p{max-width:630px;margin:10px 0;color:var(--text-primary);font-family:Manrope,sans-serif;font-size:clamp(22px,3vw,32px);font-weight:600;line-height:1.35;letter-spacing:-.035em}
+.about-kraftaa-brief{display:grid;grid-template-columns:92px 1fr 1fr;align-items:center;gap:clamp(20px,4vw,54px);padding:clamp(34px,5vw,64px);border:1px solid var(--rule);border-radius:22px;background:var(--layer)}
+.about-kraftaa-brief-mark{display:grid;place-items:center;width:70px;height:70px;border:1px solid var(--rule);border-radius:22px;color:var(--accent);font-family:Manrope,sans-serif;font-size:27px;font-weight:800;letter-spacing:-.08em}
+.about-kraftaa-brief h2,.about-kraftaa-book h2{margin:13px 0 0;font-size:clamp(28px,4vw,44px);line-height:1.04;letter-spacing:-.065em}
+.about-kraftaa-brief>p,.about-kraftaa-book>div:first-child p{margin:0;color:var(--text-secondary);font-size:15px;line-height:1.75}
+.about-kraftaa-book{display:grid;grid-template-columns:1fr minmax(220px,.65fr);align-items:center;gap:36px;padding:clamp(70px,9vw,118px) 0}
+.about-kraftaa-book>div:first-child p{max-width:520px;margin-top:18px}
+.about-kraftaa-book-note{display:flex;flex-direction:column;gap:14px;padding:25px;border:1px solid var(--rule);border-radius:16px;background:var(--canvas-soft)}
+.about-kraftaa-book-note span{color:var(--text-secondary);font-size:9px;font-weight:800;letter-spacing:.16em}
+.about-kraftaa-book-note i{color:var(--text-primary);font-size:14px;font-style:normal}
+.about-kraftaa-close{display:flex;align-items:center;justify-content:space-between;gap:28px;padding:35px 0 0;border-top:1px solid var(--rule)}
+.about-kraftaa-close p{max-width:680px;margin:0;font-family:Manrope,sans-serif;font-size:clamp(23px,3.5vw,38px);font-weight:600;line-height:1.25;letter-spacing:-.05em}
+.about-kraftaa-close .btn{flex:none}
+@media(max-width:700px){.about-kraftaa{padding:92px 20px 70px}.about-kraftaa-hero{min-height:0;padding:55px 0 30px}.about-kraftaa-hero h1{font-size:clamp(40px,12vw,66px)}.about-kraftaa-index{margin-top:40px}.about-kraftaa-story{grid-template-columns:1fr;gap:28px;padding:60px 0}.about-kraftaa-brief{grid-template-columns:58px 1fr;gap:22px;padding:25px 20px;border-radius:17px}.about-kraftaa-brief-mark{width:52px;height:52px;border-radius:16px;font-size:21px}.about-kraftaa-brief>p{grid-column:1/-1}.about-kraftaa-book{grid-template-columns:1fr;gap:24px;padding:65px 0}.about-kraftaa-close{align-items:flex-start;flex-direction:column}.about-kraftaa-close .btn{width:100%}}
+@media(prefers-reduced-motion:reduce){.about-kraftaa *{scroll-behavior:auto!important}}

@@ -5,7 +5,7 @@
   <div class="nav-links compact-nav-links" id="primary-menu">
     <details class="nav-dropdown" data-nav-dropdown><summary>{% if user.is_authenticated %}Workspace{% else %}Explore{% endif %}<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-dropdown-panel">
       {% if user.is_authenticated %}<a href="{% url 'orders:create' %}"><strong>New project</strong><small>Start your next clip batch</small></a><a href="{% url 'orders:dashboard' %}">My projects</a><a href="{% url 'credits:wallet' %}">Clip wallet & purchases</a><a href="{% url 'music:home' %}">Music studio</a><a href="{% url 'profile' %}">Social profiles</a>{% else %}<a href="{% url 'home' %}#platform">The clipping platform</a><a href="{% url 'home' %}#workflow">How it works</a>{% endif %}
-      <a href="{% url 'credits:pricing' %}">Credit plans & pricing</a>
+      <a href="{% url 'about-kraftaa' %}">The mind behind Kraftaa</a><a href="{% url 'credits:pricing' %}">Credit plans & pricing</a>
     </div></details>
     <details class="nav-dropdown nav-hub-dropdown" data-nav-dropdown><summary>Creators ↔ Brands<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-dropdown-panel nav-hub-panel">
       <a class="nav-hub-overview" href="{% url 'hub:home' %}"{% if request.resolver_match.view_name == 'hub:home' %} aria-current="page"{% endif %}><strong>Creator ↔ Brand Hub</strong><small>Shared interests. Clear briefs. Useful collaborations.</small></a>
