@@ -1,44 +1,54 @@
 {% extends 'base.html' %}
 {% load static %}
-{% block title %}The Mind Behind Kraftaa | Kraftaa{% endblock %}
-{% block meta_description %}The story and belief behind Kraftaa: clearer commitments, stronger trust, and more credible collaboration between brands and creators.{% endblock %}
+{% block title %}The Mind Behind Kraftaa | A New Chapter{% endblock %}
+{% block meta_description %}The story behind Kraftaa. A difficult chapter, a new perspective, and a belief in clear commitments between brands and creators.{% endblock %}
 {% block og_title %}The Mind Behind Kraftaa{% endblock %}
-{% block og_description %}A difficult chapter shaped a belief in responsibility, trust, and clear commitments between brands and creators.{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{% static 'css/about-kraftaa.css' %}?v=20261219a">{% endblock %}
+{% block og_description %}A life rebuilt. A purpose worth building. Discover the belief behind Kraftaa.{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/about-kraftaa.css' %}?v=20261219b"><link rel="preconnect" href="https://res.cloudinary.com">{% endblock %}
 {% block body_class %}about-kraftaa-page{% endblock %}
 {% block content %}
-<main class="about-kraftaa">
-  <section class="about-kraftaa-hero">
-    <div class="about-kraftaa-hero-inner">
-      <span class="about-kraftaa-kicker">THE BELIEF BEHIND KRAFTAA</span>
-      <h1>Built from a difficult chapter.<br><em>Made to help people work better together.</em></h1>
-      <p class="about-kraftaa-intro">Kraftaa began with a conviction that clearer expectations can create more credible relationships between the brands that need creators and the creators who bring campaigns to life.</p>
+<div class="founder-page">
+  <section class="founder-hero" aria-labelledby="founder-heading">
+    <div class="founder-opening">
+      <div class="founder-eyebrow"><span class="founder-dot"></span> THE MIND BEHIND KRAFTAA</div>
+      <h1 id="founder-heading">A life rebuilt.<br>A purpose<br><em>worth building.</em></h1>
+      <p>Behind every meaningful idea is a person. Behind Kraftaa is a belief that what we learn from life can help us build something better for others.</p>
+      <a class="founder-read" href="#the-story">Read the story <span aria-hidden="true">↓</span></a>
+      <div class="founder-opening-note"><span>01 — A NEW CHAPTER</span><span>People. Purpose. Possibility.</span></div>
     </div>
-    <div class="about-kraftaa-index" aria-hidden="true"><span>01</span><i></i><span>PEOPLE · PURPOSE · PROMISE</span></div>
+    <figure class="founder-portrait">
+      <img src="https://res.cloudinary.com/drwddil3b/image/upload/f_auto,q_auto,w_960/v1797691291/kraftaa/founder/portrait-20261219.png" srcset="https://res.cloudinary.com/drwddil3b/image/upload/f_auto,q_auto,w_480/v1797691291/kraftaa/founder/portrait-20261219.png 480w, https://res.cloudinary.com/drwddil3b/image/upload/f_auto,q_auto,w_960/v1797691291/kraftaa/founder/portrait-20261219.png 960w" sizes="(max-width: 760px) 100vw, 46vw" width="1122" height="1402" fetchpriority="high" alt="Kraftaa’s founder seated thoughtfully in an orange chair">
+      <figcaption><span>THE PERSON BEHIND THE PURPOSE</span><strong>Every story has room<br>for another chapter.</strong></figcaption>
+    </figure>
   </section>
-
-  <article class="about-kraftaa-story">
-    <aside class="about-kraftaa-side"><span>THE PERSON</span><i></i><small>A story of perspective</small></aside>
-    <div class="about-kraftaa-copy">
-      <p class="about-kraftaa-lead">The person behind Kraftaa has lived through a deeply difficult chapter that affected his relationships and career. Coming through it changed how he thinks about responsibility, trust, and the importance of clear commitments.</p>
-      <p>That perspective informs the kind of work Kraftaa is here to support. A brand should be able to explain what a campaign needs to achieve in a clear, structured brief. A creator should be able to understand the goal, the deliverables, the timeline, and the service level expected of them.</p>
-      <p>When both sides know what they are agreeing to, they can spend less time guessing and more time doing meaningful work. Clear briefs help brands communicate with care. Clear commitments give creators a fair chance to deliver their best.</p>
-      <aside class="about-kraftaa-principle"><span>THE PRINCIPLE</span><p>Better collaboration begins when people can be clear with one another—and trusted to follow through.</p></aside>
-      <p>Kraftaa is being built around that belief: to make the connection between brands and creators more structured, transparent, and respectful. It is one person’s effort to turn a hard-won perspective into something useful for others.</p>
+  <nav class="founder-chapters" aria-label="Explore the founder story"><span>A STORY IN THREE PARTS</span><a href="#the-story"><b>01</b> The perspective</a><a href="#the-belief"><b>02</b> The belief</a><a href="#the-next-chapter"><b>03</b> The next chapter</a></nav>
+  <section class="founder-story" id="the-story" aria-labelledby="story-heading">
+    <div class="founder-story-visual">
+      <span class="founder-eyebrow">01 / THE PERSPECTIVE</span>
+      <figure class="founder-candid"><img src="https://res.cloudinary.com/drwddil3b/image/upload/f_auto,q_auto,w_640/v1797691281/kraftaa/founder/kraftaa-20261219.jpg" width="1080" height="1440" loading="lazy" alt="The founder pointing to the Kraftaa name on his hoodie"><figcaption>A person. An idea. Something to build.</figcaption></figure>
     </div>
-  </article>
-
-  <section class="about-kraftaa-brief">
-    <div class="about-kraftaa-brief-mark" aria-hidden="true">K.</div>
-    <div><span class="about-kraftaa-kicker">WHAT KRAFTAA STANDS FOR</span><h2>Clear briefs.<br>Credible commitments.</h2></div>
-    <p>Brands set out what they hope to achieve. Creators understand the work and the agreed service level. Kraftaa aims to give both sides a clearer place to begin.</p>
+    <article class="founder-prose">
+      <h2 id="story-heading">What life teaches us.<br><em>What we choose to build.</em></h2>
+      <p class="founder-lead">The person behind Kraftaa has lived through a deeply difficult chapter that affected his relationships and career. Coming through it changed how he thinks about responsibility, trust, and the importance of clear commitments.</p>
+      <p>Those experiences are part of the perspective behind Kraftaa: an understanding that trust matters, that expectations deserve to be clear, and that commitments carry weight.</p>
+      <p>That perspective has become a purpose. To create a place where brands can explain what they need, creators can understand what they are agreeing to, and both can begin a working relationship with greater clarity.</p>
+      <div class="founder-margin-note"><span>THE IDEA THAT STAYED</span><p>Turn a hard-won perspective into something useful for others.</p></div>
+    </article>
   </section>
-
-  <section class="about-kraftaa-book">
-    <div><span class="about-kraftaa-kicker">A LITTLE MORE OF THE STORY</span><h2>There’s more to read.</h2><p>If you’d like to read more about his journey, look out for his latest book.</p></div>
-    <div class="about-kraftaa-book-note" aria-label="Book information will be added soon"><span>THE FOUNDER’S LATEST BOOK</span><i>Book details coming soon</i></div>
+  <section class="founder-belief" id="the-belief" aria-labelledby="belief-heading">
+    <div class="founder-belief-heading"><span class="founder-eyebrow">02 / THE BELIEF</span><h2 id="belief-heading">Trust starts with<br><em>understanding each other.</em></h2><p>For Kraftaa, that belief has a practical meaning.</p></div>
+    <div class="founder-principles">
+      <article><span>01</span><h3>Say what matters.</h3><p>A brand’s campaign brief should set out the goal, audience, deliverables, deadlines, and what successful work looks like.</p></article>
+      <article><span>02</span><h3>Agree on the promise.</h3><p>Creators should understand the scope and agree to the service level—the standards and timelines they are expected to meet.</p></article>
+      <article><span>03</span><h3>Follow through.</h3><p>Creators are responsible for delivering against those commitments. Clear expectations give both sides a shared basis for reviewing the work.</p></article>
+    </div>
+    <a class="founder-text-link" href="{% url 'hub:home' %}">Explore the Creator ↔ Brand Hub <span aria-hidden="true">↗</span></a>
   </section>
-
-  <section class="about-kraftaa-close"><p>When people have room to start again, what they build next can help others move forward.</p><a class="btn btn-lime" href="{% url 'home' %}#workflow">See how Kraftaa works <b>↗</b></a></section>
-</main>
+  <section class="founder-future" id="the-next-chapter" aria-labelledby="future-heading">
+    <div><span class="founder-eyebrow">03 / THE NEXT CHAPTER</span><h2 id="future-heading">Your next chapter<br>can mean something<br><em>to someone else.</em></h2><p>There is a hope at the heart of this story: that a difficult past can leave room for a meaningful future. That what someone builds next can help another person move forward.</p><p>Kraftaa is one expression of that hope. A commitment to more thoughtful connections, clearer work, and the possibility of starting again.</p></div>
+    <figure><img src="https://res.cloudinary.com/drwddil3b/image/upload/f_auto,q_auto,w_640/v1797691279/kraftaa/founder/personal-20261219.jpg" width="810" height="1080" loading="lazy" alt="A personal portrait of Kraftaa’s founder wearing glasses and a blue shirt"><figcaption>Behind the platform, a human story.</figcaption></figure>
+  </section>
+  <section class="founder-book" aria-labelledby="book-heading"><div><span class="founder-eyebrow">BEYOND THIS PAGE</span><h2 id="book-heading">There is more to the story.</h2><p>If you’d like to read more about his journey, explore his latest book.</p></div><div class="founder-book-status"><span>THE FOUNDER’S LATEST BOOK</span><p>Book details coming soon.</p></div></section>
+  <div class="founder-signoff"><span>Built with purpose. Made for people.</span><a href="{% url 'hub:home' %}">Discover Kraftaa <span aria-hidden="true">↗</span></a></div>
+</div>
 {% endblock %}
