@@ -12,7 +12,7 @@ from django.views.decorators.http import require_GET, require_POST
 from urllib.parse import urlencode
 
 from .forms import PartnerJoinForm, PayoutForm
-from .models import ReferralCommission, ReferralPartner, ReferralPayout
+from .models import FanScoutCommission, ReferralCommission, ReferralPartner, ReferralPayout
 from .services import ATTRIBUTION_SECONDS, COOKIE_NAME, COOKIE_SALT, active_partner, balances, cancel_payout, cookie_code, request_payout
 
 
@@ -33,12 +33,27 @@ def invitation(request, code):
     return response
 
 
+@never_cache
+@require_GET
+def fan_scout_invitation(request, code):
+    partner = active_partner(code)
+    if not partner:
+        raise Http404("This Fan Scout invitation is no longer available.")
+    talent = request.GET.get("talent", "").strip()[:160]
+    request.session["fan_scout_partner_id"] = partner.pk
+    request.session["fan_scout_talent"] = talent
+    request.session["fan_scout_active"] = True
+    return redirect(reverse("hub:brands") + "?fan_scout=1#brand-brief")
+
+
 def _context(request, join_form=None, payout_form=None):
     partner = ReferralPartner.objects.filter(user=request.user).first() if request.user.is_authenticated else None
     context = {"partner": partner, "join_form": join_form or PartnerJoinForm(), "payout_form": payout_form or PayoutForm()}
     if partner:
         link = request.build_absolute_uri(reverse("referrals:invite", args=[partner.code]))
+        fan_scout_link = request.build_absolute_uri(reverse("referrals:fan-scout-invitation", args=[partner.code]))
         context.update({"referral_link": link,
+            "fan_scout_link": fan_scout_link,
             "whatsapp_link": "https://wa.me/?" + urlencode({"text": f"Try Kraftaa to turn recordings into finished clips: {link}\nI may earn a commission on eligible purchases through my link."}),
             "balances": [balances(partner, currency) for currency in ("NGN", "USD")],
             "referral_count": partner.referrals.count(),
@@ -47,6 +62,10 @@ def _context(request, join_form=None, payout_form=None):
             "referral_rows": partner.referrals.annotate(purchases=Count("commissions")).order_by("-created_at")[:30],
             "commissions": ReferralCommission.objects.filter(
                 referral__partner=partner).annotate(reversed_amount=Sum("reversals__amount")).order_by("-earned_at")[:30],
+            "fan_scout_commissions": FanScoutCommission.objects.filter(partner=partner).annotate(
+                reversed_amount=Sum("reversals__amount")).select_related("brief").order_by("-earned_at")[:30],
+            "fan_scout_briefs": partner.fan_scout_briefs.only(
+                "id", "fan_scout_talent", "status", "created_at").order_by("-created_at")[:20],
             "payouts": partner.payouts.all()[:20], "now": timezone.now()})
     return context
 
@@ -72,7 +91,10 @@ def join(request):
 @login_required
 @require_POST
 def withdraw(request):
-    partner = get_object_or_404(ReferralPartner, user=request.user)
+    partner = ReferralPartner.objects.filter(user=request.user).first()
+    if not partner:
+        messages.info(request, "Join the free rewards programme before requesting a withdrawal.")
+        return redirect(reverse("referrals:home") + "#join")
     form = PayoutForm(request.POST)
     if form.is_valid():
         try:
@@ -82,7 +104,7 @@ def withdraw(request):
             form.add_error(None, error)
         else:
             messages.success(request, "Payout requested. Our team will review your rewards and bank details before making the transfer.")
-            return redirect("referrals:home")
+            return redirect(reverse("referrals:home") + "#payout-history")
     return render(request, "referrals/home.html", _context(request, payout_form=form), status=400)
 
 

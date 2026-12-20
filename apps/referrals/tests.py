@@ -168,7 +168,7 @@ class ReferralTests(TestCase):
         response = self.client.post(reverse("referrals:withdraw"), {
             "currency": "NGN", "amount": "1000", "bank_name": "Bank", "account_name": "Partner Name",
             "account_number": "0123456789", "confirm_account": "on"})
-        self.assertRedirects(response, reverse("referrals:home"))
+        self.assertRedirects(response, reverse("referrals:home") + "#payout-history")
         self.assertEqual(ReferralPayout.objects.get().amount, Decimal("1000.00"))
         self.assertEqual(balances(self.partner, "NGN")["available"], Decimal("7750.00"))
 

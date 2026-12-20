@@ -36,7 +36,7 @@
   clip-path:inset(0 81.3% 0 0);
   content:"";
   pointer-events:none;
-  animation:kraftaa-k-palette 12s steps(1,end) var(--kraftaa-k-delay,0s) infinite;
+
 }
 .kraftaa-animated-logo .kraftaa-holiday-hat{
   position:absolute;

@@ -183,6 +183,13 @@ class BrandBrief(models.Model):
     talent = models.CharField(max_length=16, choices=Talent.choices, default=Talent.OPEN)
     requested_talent = models.CharField(max_length=200, blank=True)
     sprint_requested = models.BooleanField(default=False)
+    fan_scout_partner = models.ForeignKey("referrals.ReferralPartner", null=True, blank=True, on_delete=models.SET_NULL, related_name="fan_scout_briefs")
+    fan_scout_talent = models.CharField(max_length=160, blank=True)
+    fan_scout_fee_currency = models.CharField(max_length=3, choices=[("NGN", "NGN"), ("USD", "USD")], blank=True, help_text="Finance record only. Set the currency of Kraftaa's connection fee.")
+    fan_scout_connection_fee = models.DecimalField(max_digits=14, decimal_places=2, null=True, blank=True, help_text="Finance record only. Excludes talent, travel and production fees.")
+    fan_scout_fee_received_at = models.DateTimeField(null=True, blank=True, help_text="Set only after the agreed Kraftaa connection fee is confirmed received.")
+    fan_scout_introduction_completed_at = models.DateTimeField(null=True, blank=True, help_text="When the introduction is completed, a 20% Fan Scout reward enters the 30-day review hold.")
+    fan_scout_fee_refunded_at = models.DateTimeField(null=True, blank=True, help_text="Record a full connection-fee refund. Any Fan Scout reward from this brief is reversed.")
     consented_at = models.DateTimeField()
     created_at = models.DateTimeField(auto_now_add=True)
     status = models.CharField(max_length=16, choices=Status.choices, default=Status.NEW)
@@ -193,3 +200,38 @@ class BrandBrief(models.Model):
 
     def __str__(self):
         return self.brand_name
+
+
+class CollaborationIdea(models.Model):
+    class Kind(models.TextChoices):
+        ARTISTS = "artists", "Artist + artist"
+        BRAND = "brand", "Brand + artist, celebrity or creator"
+
+    class Status(models.TextChoices):
+        NEW = "new", "New suggestion"
+        REVIEWING = "reviewing", "Reviewing the fit"
+        EXPLORING = "exploring", "Exploring an introduction"
+        CONNECTED = "connected", "Introduction made"
+        CLOSED = "closed", "Closed"
+
+    request_key = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    submitted_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)
+    contact_name = models.CharField(max_length=120)
+    email = models.EmailField()
+    kind = models.CharField(max_length=16, choices=Kind.choices)
+    first_name = models.CharField(max_length=160)
+    second_name = models.CharField(max_length=160)
+    first_wikidata_id = models.CharField(max_length=24, blank=True)
+    second_wikidata_id = models.CharField(max_length=24, blank=True)
+    idea = models.TextField(max_length=3000)
+    consented_at = models.DateTimeField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    status = models.CharField(max_length=16, choices=Status.choices, default=Status.NEW)
+    internal_notes = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.first_name} + {self.second_name}"

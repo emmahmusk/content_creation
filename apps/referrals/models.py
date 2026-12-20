@@ -55,6 +55,37 @@ class ReferralCommission(models.Model):
         return f"{self.currency} {self.amount} · {self.referral.partner}"
 
 
+class FanScoutCommission(models.Model):
+    """Reward earned only after a paid Fan Scout introduction is completed."""
+    partner = models.ForeignKey(ReferralPartner, on_delete=models.PROTECT, related_name="fan_scout_commissions")
+    brief = models.OneToOneField("hub.BrandBrief", on_delete=models.PROTECT, related_name="fan_scout_commission")
+    currency = models.CharField(max_length=3, choices=[("NGN", "NGN"), ("USD", "USD")])
+    connection_fee = models.DecimalField(max_digits=14, decimal_places=2)
+    rate = models.DecimalField(max_digits=5, decimal_places=2, default=Decimal("20.00"))
+    amount = models.DecimalField(max_digits=14, decimal_places=2)
+    earned_at = models.DateTimeField()
+    available_at = models.DateTimeField(db_index=True)
+
+    class Meta:
+        ordering = ["-earned_at", "-pk"]
+        constraints = [models.CheckConstraint(condition=Q(connection_fee__gt=0), name="positive_fan_scout_fee"),
+                       models.CheckConstraint(condition=Q(amount__gt=0), name="positive_fan_scout_commission")]
+
+    def __str__(self):
+        return f"{self.currency} {self.amount} · Fan Scout · {self.partner}"
+
+
+class FanScoutCommissionReversal(models.Model):
+    commission = models.ForeignKey(FanScoutCommission, on_delete=models.PROTECT, related_name="reversals")
+    amount = models.DecimalField(max_digits=14, decimal_places=2)
+    reason = models.CharField(max_length=240)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.CheckConstraint(condition=Q(amount__gt=0), name="positive_fan_scout_reversal")]
+
+
 class CommissionReversal(models.Model):
     commission = models.ForeignKey(ReferralCommission, on_delete=models.PROTECT, related_name="reversals")
     amount = models.DecimalField(max_digits=14, decimal_places=2)

@@ -3,7 +3,8 @@ from django.core.exceptions import ValidationError
 from django.db import IntegrityError
 from django.http import HttpResponseRedirect
 
-from .models import CommissionReversal, Referral, ReferralCommission, ReferralPartner, ReferralPayout
+from .models import (CommissionReversal, FanScoutCommission, FanScoutCommissionReversal,
+                     Referral, ReferralCommission, ReferralPartner, ReferralPayout)
 from .services import payout_bank_details, reverse_commission, review_payout
 
 
@@ -62,6 +63,20 @@ class CommissionAdmin(FinanceAdmin):
 class ReversalAdmin(FinanceAdmin):
     list_display = ("commission", "amount", "reason", "created_by", "created_at")
     readonly_fields = tuple(field.name for field in CommissionReversal._meta.fields)
+
+
+@admin.register(FanScoutCommission)
+class FanScoutCommissionAdmin(FinanceAdmin):
+    list_display = ("partner", "brief", "currency", "connection_fee", "rate", "amount", "earned_at", "available_at")
+    list_filter = ("currency", "available_at")
+    search_fields = ("partner__user__username", "brief__fan_scout_talent", "brief__brand_name")
+    readonly_fields = tuple(field.name for field in FanScoutCommission._meta.fields)
+
+
+@admin.register(FanScoutCommissionReversal)
+class FanScoutCommissionReversalAdmin(FinanceAdmin):
+    list_display = ("commission", "amount", "reason", "created_by", "created_at")
+    readonly_fields = tuple(field.name for field in FanScoutCommissionReversal._meta.fields)
 
 
 @admin.register(ReferralPayout)

@@ -190,3 +190,25 @@ def wikidata_portrait(qid):
     image = _commons_images([filename]).get(filename) if isinstance(filename, str) and filename else None
     cache.set(cache_key, image or False, CACHE_SECONDS)
     return image
+
+
+def search_collaboration_entities(query):
+    """Lightweight name suggestions, including people and organizations."""
+    query = " ".join(query.split())[:80]
+    if len(query) < 2:
+        return []
+    key = f"hub-collaboration-search:v1:{query.casefold()}"
+    cached = cache.get(key)
+    if cached is not None:
+        return cached
+    payload = _request_json(WIKIDATA_API, {
+        "action": "wbsearchentities", "search": query, "language": "en", "uselang": "en",
+        "type": "item", "limit": 8, "format": "json",
+    })
+    results = [{"id": hit["id"], "name": _plain(hit.get("label"), 160),
+                "description": _plain(hit.get("description"), 180),
+                "url": f"https://www.wikidata.org/wiki/{hit['id']}"}
+               for hit in payload.get("search", [])
+               if hit.get("id", "").startswith("Q") and hit.get("id", "")[1:].isdigit() and hit.get("label")]
+    cache.set(key, results, CACHE_SECONDS)
+    return results

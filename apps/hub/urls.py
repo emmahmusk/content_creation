@@ -4,6 +4,9 @@ from . import views
 
 app_name = "hub"
 urlpatterns = [
+    path("collaboration-ideas/search/", views.collaboration_search, name="collaboration-search"),
+    path("collaboration-ideas/", views.collaboration_idea, name="collaboration-idea"),
+    path("collaboration-ideas/received/", views.collaboration_idea_received, name="collaboration-idea-received"),
     path("", views.home, name="home"),
     path("creators/", views.creators, name="creators"),
     path("creators/profile/", views.creator_profile, name="creator-profile"),

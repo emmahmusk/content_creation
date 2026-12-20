@@ -15,6 +15,21 @@
       }
     });
   }
+  document.querySelectorAll('[data-ref-copy-target]').forEach((button) => {
+    const target = document.getElementById(button.dataset.refCopyTarget);
+    const message = button.parentElement?.nextElementSibling;
+    if (!target) return;
+    button.addEventListener('click', async () => {
+      try {
+        if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
+        await navigator.clipboard.writeText(target.value);
+        if (message) message.textContent = 'Fan Scout link copied. Add the talent name before sharing.';
+      } catch (error) {
+        target.focus(); target.select();
+        if (message) message.textContent = 'Link selected. Use your device’s Copy command.';
+      }
+    });
+  });
   const count = document.getElementById('ref-count');
   const spend = document.getElementById('ref-spend');
   const estimate = document.getElementById('ref-estimate');

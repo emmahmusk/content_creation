@@ -13,7 +13,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
 
 from .forms import BrandBriefForm, BrandTalentInterestForm, CreatorProfileForm
-from .discovery import CATEGORIES, DiscoveryUnavailable, search_people, wikidata_portrait
+from .discovery import CATEGORIES, DiscoveryUnavailable, search_people, search_collaboration_entities, wikidata_portrait
 from .models import ArtistOpportunity, BrandBrief, BrandTalentInterest, CreatorProfile, Industry
 from .services import community_settings
 from .talent_images import TalentImageStorageError, store_wikimedia_portrait
@@ -66,7 +66,8 @@ def creator_profile(request):
 @never_cache
 @require_http_methods(["GET", "POST"])
 def brands(request):
-    initial = {"request_key": uuid.uuid4(), "sprint_requested": request.GET.get("offer") == "creator-match-sprint"}
+    initial = {"request_key": uuid.uuid4(), "sprint_requested": request.GET.get("offer") == "creator-match-sprint",
+               "fan_scout_talent": request.session.get("fan_scout_talent", "")}
     if request.user.is_authenticated:
         initial.update({"email": request.user.email, "contact_name": request.user.get_full_name() or request.user.get_username()})
     form = BrandBriefForm(request.POST if request.method == "POST" else None, initial=initial)
@@ -79,10 +80,19 @@ def brands(request):
         if request.session.get("hub_last_brief", 0) > timezone.now().timestamp() - 45:
             form.add_error(None, "Your last brief was received. Please wait a moment before sending a new enquiry.")
         else:
-            data = {name: form.cleaned_data[name] for name in form._meta.fields}
+            data = {name: form.cleaned_data[name] for name in form._meta.fields if name != "fan_scout_talent"}
+            data["fan_scout_talent"] = request.session.get("fan_scout_talent", "")[:160]
+            partner_id = request.session.get("fan_scout_partner_id")
+            if partner_id:
+                from apps.referrals.models import ReferralPartner
+                data["fan_scout_partner"] = ReferralPartner.objects.filter(pk=partner_id, is_active=True).first()
             with transaction.atomic():
                 BrandBrief.objects.get_or_create(request_key=form.cleaned_data["request_key"], defaults={
                     **data, "submitted_by": request.user if request.user.is_authenticated else None, "consented_at": timezone.now()})
+            request.session["hub_last_brief_type"] = "fan-scout" if request.session.get("fan_scout_active") else "creator-match-sprint"
+            request.session.pop("fan_scout_partner_id", None)
+            request.session.pop("fan_scout_talent", None)
+            request.session.pop("fan_scout_active", None)
             request.session["hub_last_brief"] = timezone.now().timestamp()
             return redirect("hub:brief-received")
     return render(request, "hub/brands.html", {"form": form, "community": community_settings()},
@@ -92,7 +102,8 @@ def brands(request):
 @never_cache
 @require_GET
 def brief_received(request):
-    return render(request, "hub/brief_received.html")
+    brief_type = request.session.pop("hub_last_brief_type", "creator-match-sprint")
+    return render(request, "hub/brief_received.html", {"fan_scout_brief": brief_type == "fan-scout"})
 
 
 @require_GET
@@ -299,3 +310,45 @@ def artist_image_upload_signature(request):
         "params": params,
         "signature": signature,
     })
+
+
+@never_cache
+@require_http_methods(["GET", "POST"])
+def collaboration_idea(request):
+    from .forms import CollaborationIdeaForm
+    from .models import CollaborationIdea
+    initial = {"request_key": uuid.uuid4()}
+    if request.user.is_authenticated:
+        initial.update(email=request.user.email, contact_name=request.user.get_full_name() or request.user.get_username())
+    form = CollaborationIdeaForm(request.POST if request.method == "POST" else None, initial=initial)
+    if request.method == "POST" and form.is_valid():
+        key = form.cleaned_data["request_key"]
+        if form.cleaned_data["website_confirmation"] or CollaborationIdea.objects.filter(request_key=key).exists():
+            return redirect("hub:collaboration-idea-received")
+        now = timezone.now()
+        if request.session.get("hub_last_idea", 0) > now.timestamp() - 60:
+            form.add_error(None, "Your last idea was received. Please wait a minute before sharing another.")
+        else:
+            data = {name: form.cleaned_data[name] for name in form._meta.fields}
+            CollaborationIdea.objects.get_or_create(request_key=key, defaults={**data,
+                "submitted_by": request.user if request.user.is_authenticated else None, "consented_at": now})
+            request.session["hub_last_idea"] = now.timestamp()
+            return redirect("hub:collaboration-idea-received")
+    return render(request, "hub/collaboration_idea.html", {"form": form}, status=400 if request.method == "POST" else 200)
+
+
+@require_GET
+def collaboration_idea_received(request):
+    return render(request, "hub/collaboration_idea_received.html")
+
+
+@require_GET
+def collaboration_search(request):
+    query = " ".join(request.GET.get("q", "").split())[:80]
+    if len(query) < 2:
+        return JsonResponse({"results": []})
+    try:
+        results = search_collaboration_entities(query)
+    except DiscoveryUnavailable as error:
+        return JsonResponse({"results": [], "error": str(error)}, status=503)
+    return JsonResponse({"results": results})

@@ -13,13 +13,19 @@ SECTIONS = [
         "Each signer confirms they are authorized to enter this agreement for the party named above.",
     ]),
     ("2. Campaign and term", [
-        "Campaign name and objective: [complete]",
+        "Campaign name and brand goal: [state the concrete result the brand wants, such as awareness, qualified visits, event attendance or sales]",
+        "Why this creator fits the goal and intended audience: [complete]",
+        "Success measure, data source, reporting period and who supplies the report: [complete or state that no numeric target applies]",
         "Start date: [complete]    End date: [complete]    Publication window: [complete]",
-        "Target audience, market and key message: [complete]",
+        "Target audience or persona, location or market, and message people should remember: [complete]",
+        "Required audience action and destination, such as a visit, sign-up, purchase or event RSVP: [complete or state none]",
+        "The brand goal guides the brief; no audience, sales or performance result is guaranteed unless the parties expressly agree a separate, measurable obligation.",
         "The parties will attach the approved campaign brief and any required brand or platform guidelines. A later change to the brief must be agreed in writing.",
     ]),
     ("3. Deliverables and publication", [
-        "List each deliverable, format, quantity, platform or channel, due date, caption, tags and required call to action. Attach a schedule if needed.",
+        "For each creator task, specify the concept, deliverable, format, quantity, duration, platform or channel, draft deadline, publication date, caption, tags, link and required call to action. Attach a schedule if needed.",
+        "Creator responsibilities beyond posting, such as an event appearance, interview, live session, community response or performance: [describe each task, location, duration and timing, or state none]",
+        "Brand responsibilities and inputs, including product samples, claims, assets, access, approvals and their delivery dates: [complete]",
         "Deliverable schedule: [complete or attach and identify the schedule]",
         "The creator will publish only after the brand has approved the final version in writing. The creator controls their account and will not be required to publish material that is unlawful, unsafe, misleading or inconsistent with the agreed brief.",
     ]),
@@ -30,7 +36,8 @@ SECTIONS = [
         "State whether the fee includes production, agency commission, taxes, withholding or other charges. No additional expense is payable unless approved in writing. Each party handles its own tax obligations as required by applicable law.",
     ]),
     ("5. Review, revisions and approval", [
-        "Brand feedback deadline: [complete]    Included revision rounds: [complete]",
+        "Named brand approval owner and contact: [complete]    Draft submission method: [complete]",
+        "Brand feedback deadline: [complete]    Included revision rounds: [complete]    Final acceptance criteria tied to the agreed deliverables: [complete]",
         "A revision is limited to bringing a submitted deliverable into line with the agreed brief. New concepts, reshoots or material changes require written agreement on extra time and fees.",
         "If the brand misses the feedback deadline, the parties will agree a revised publication date. Silence is not approval to publish.",
     ]),
@@ -98,12 +105,12 @@ def _paragraph(text="", style=None, bold=False, color=None, size=None, after=100
 
 def build_agreement_docx():
     body = [
-        _paragraph("KRAFTAA  /  CREATOR + BRAND PARTNERSHIPS", bold=True, color="315EEA", size=18, after=180),
+        _paragraph("KRAFTAA  /  CREATOR + BRAND PARTNERSHIPS", bold=True, color="B5522D", size=18, after=180),
         _paragraph("CREATOR–BRAND CAMPAIGN AGREEMENT", style="Title", after=80),
         _paragraph("Editable working template  |  Complete all blanks and attach the approved campaign brief", color="626778", size=19, after=260),
         _paragraph("HOW TO USE THIS TEMPLATE", style="Heading1"),
         _paragraph("Complete every field, mark non-applicable terms as “N/A,” and attach the final deliverable schedule and brief. Keep a signed copy for each party. Do not begin work or publish until the scope, fee, rights and dates are clear and both parties have signed.", after=150),
-        _paragraph("This is a general template, not jurisdiction-specific legal advice. Have a qualified lawyer review it for your location and campaign before signing.", bold=True, color="315EEA", after=240),
+        _paragraph("This is a general template, not jurisdiction-specific legal advice. Have a qualified lawyer review it for your location and campaign before signing.", bold=True, color="B5522D", after=240),
     ]
     for heading, paragraphs in SECTIONS:
         body.append(_paragraph(heading, style="Heading1", after=80))
@@ -112,7 +119,7 @@ def build_agreement_docx():
     body.extend([
         _paragraph("PLATFORM ROLE", style="Heading1", after=80),
         _paragraph("Kraftaa provides a platform for discovery and workflow support. Unless Kraftaa signs a separate written agreement, it is not a party, guarantor, payment agent or legal representative to this creator–brand agreement and does not guarantee campaign results, creator availability or audience outcomes.", after=180),
-        _paragraph("Kraftaa  |  support@kraftaa.com", bold=True, color="315EEA", after=0),
+        _paragraph("Kraftaa  |  support@kraftaa.com", bold=True, color="B5522D", after=0),
     ])
     document = f'''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>{''.join(body)}<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>'''
@@ -121,7 +128,7 @@ def build_agreement_docx():
 <w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Aptos" w:hAnsi="Aptos"/><w:sz w:val="21"/><w:color w:val="17151D"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="100" w:line="290" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>
 <w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style>
 <w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:rPr><w:b/><w:sz w:val="34"/><w:color w:val="17151D"/></w:rPr></w:style>
-<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="220" w:after="100"/></w:pPr><w:rPr><w:b/><w:sz w:val="24"/><w:color w:val="315EEA"/></w:rPr></w:style>
+<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="220" w:after="100"/></w:pPr><w:rPr><w:b/><w:sz w:val="24"/><w:color w:val="B5522D"/></w:rPr></w:style>
 </w:styles>'''
     output = BytesIO()
     with ZipFile(output, "w", ZIP_DEFLATED) as docx:

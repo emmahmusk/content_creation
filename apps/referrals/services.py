@@ -13,7 +13,8 @@ from django.db import IntegrityError, transaction
 from django.db.models import Sum
 from django.utils import timezone
 
-from .models import CommissionReversal, Referral, ReferralCommission, ReferralPartner, ReferralPayout
+from .models import (CommissionReversal, FanScoutCommission, FanScoutCommissionReversal,
+                     Referral, ReferralCommission, ReferralPartner, ReferralPayout)
 
 COOKIE_NAME = "kraftaa_referral"
 COOKIE_SALT = "kraftaa-direct-referral-v1"
@@ -95,15 +96,58 @@ def _sum(queryset, field="amount"):
 def balances(partner, currency, now=None):
     now = now or timezone.now()
     all_commissions = ReferralCommission.objects.filter(referral__partner=partner, currency=currency)
+    fan_scout_commissions = FanScoutCommission.objects.filter(partner=partner, currency=currency)
     mature = all_commissions.filter(available_at__lte=now)
     pending = all_commissions.filter(available_at__gt=now)
-    mature_total = _sum(mature) - _sum(CommissionReversal.objects.filter(commission__in=mature))
-    pending_total = _sum(pending) - _sum(CommissionReversal.objects.filter(commission__in=pending))
+    fan_mature = fan_scout_commissions.filter(available_at__lte=now)
+    fan_pending = fan_scout_commissions.filter(available_at__gt=now)
+    mature_total = (_sum(mature) - _sum(CommissionReversal.objects.filter(commission__in=mature))
+                    + _sum(fan_mature) - _sum(FanScoutCommissionReversal.objects.filter(commission__in=fan_mature)))
+    pending_total = (_sum(pending) - _sum(CommissionReversal.objects.filter(commission__in=pending))
+                     + _sum(fan_pending) - _sum(FanScoutCommissionReversal.objects.filter(commission__in=fan_pending)))
     payouts = partner.payouts.filter(currency=currency)
     reserved = _sum(payouts.filter(status=ReferralPayout.Status.REQUESTED))
     paid = _sum(payouts.filter(status=ReferralPayout.Status.PAID))
     return {"currency": currency, "pending": pending_total, "available": mature_total - reserved - paid,
             "requested": reserved, "paid": paid, "earned": mature_total + pending_total}
+
+
+@transaction.atomic
+def sync_fan_scout_reward(brief, reviewer):
+    """Finance records fee receipt, completed intro and any refund on the brief."""
+    if not reviewer.is_active or not reviewer.is_superuser:
+        raise ValidationError("Only a finance administrator can record Fan Scout rewards.")
+    from apps.hub.models import BrandBrief
+    initial = BrandBrief.objects.select_related("fan_scout_partner").get(pk=brief.pk)
+    if not initial.fan_scout_partner_id:
+        return None
+    partner = ReferralPartner.objects.select_for_update().get(pk=initial.fan_scout_partner_id)
+    brief = BrandBrief.objects.select_for_update().get(pk=initial.pk)
+    commission = FanScoutCommission.objects.select_for_update().filter(brief=brief).first()
+    if brief.fan_scout_fee_refunded_at:
+        if commission:
+            remaining = commission.amount - _sum(commission.reversals.all())
+            if remaining > 0:
+                FanScoutCommissionReversal.objects.create(
+                    commission=commission, amount=remaining,
+                    reason="Fan Scout connection fee refunded to the brand", created_by=reviewer)
+        return commission
+    if commission or not (brief.fan_scout_fee_received_at and brief.fan_scout_introduction_completed_at):
+        return commission
+    if not partner.is_active or not partner.user.is_active:
+        raise ValidationError("The referring partner is inactive. Review the attribution before recording a reward.")
+    if brief.fan_scout_fee_currency not in {"NGN", "USD"} or not brief.fan_scout_connection_fee or brief.fan_scout_connection_fee <= 0:
+        raise ValidationError("Record a positive NGN or USD Kraftaa connection fee before marking the introduction complete.")
+    if brief.fan_scout_connection_fee.as_tuple().exponent < -2:
+        raise ValidationError("The connection fee can have at most two decimal places.")
+    amount = (brief.fan_scout_connection_fee * Decimal("20.00") / 100).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    if amount <= 0:
+        raise ValidationError("The connection fee is too small to produce a reward.")
+    earned_at = brief.fan_scout_introduction_completed_at
+    return FanScoutCommission.objects.create(
+        partner=partner, brief=brief, currency=brief.fan_scout_fee_currency,
+        connection_fee=brief.fan_scout_connection_fee, rate=Decimal("20.00"), amount=amount,
+        earned_at=earned_at, available_at=earned_at + timedelta(days=HOLD_DAYS))
 
 
 def _cipher():

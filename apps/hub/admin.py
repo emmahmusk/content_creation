@@ -1,6 +1,9 @@
 import csv
+from decimal import Decimal, ROUND_HALF_UP
 
 from django.contrib import admin
+from django import forms
+from django.core.exceptions import ValidationError
 from django.http import HttpResponse
 from django.template.response import TemplateResponse
 from django.urls import path, reverse
@@ -51,10 +54,64 @@ class CreatorProfileAdmin(admin.ModelAdmin):
 
 @admin.register(BrandBrief)
 class BrandBriefAdmin(admin.ModelAdmin):
-    list_display = ("brand_name", "contact_name", "talent", "sprint_requested", "status", "created_at", "shortlist_link")
-    list_filter = ("status", "talent", "sprint_requested")
+    class Form(forms.ModelForm):
+        class Meta:
+            model = BrandBrief
+            fields = "__all__"
+
+        def clean(self):
+            data = super().clean()
+            fee_received = data.get("fan_scout_fee_received_at")
+            completed = data.get("fan_scout_introduction_completed_at")
+            refunded = data.get("fan_scout_fee_refunded_at")
+            fee = data.get("fan_scout_connection_fee")
+            currency = data.get("fan_scout_fee_currency")
+            partner = data.get("fan_scout_partner")
+            if completed and not (fee_received and fee and fee > 0 and currency in {"NGN", "USD"} and partner):
+                raise ValidationError("To record a completed Fan Scout introduction, record its partner, paid connection fee, currency and fee-received date first.")
+            if completed and fee_received and completed < fee_received:
+                raise ValidationError("The introduction completion date cannot precede fee receipt.")
+            if refunded and not fee_received:
+                raise ValidationError("Only record a refund after the connection fee has been received.")
+            if refunded and fee_received and refunded < fee_received:
+                raise ValidationError("The refund date cannot precede fee receipt.")
+            if completed and fee and (fee * Decimal("20.00") / 100).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP) <= 0:
+                raise ValidationError("This connection fee is too small to generate a Fan Scout reward.")
+            if completed and partner and not partner.is_active and not refunded and not hasattr(self.instance, "fan_scout_commission"):
+                raise ValidationError("The referring partner is inactive. Review or reactivate the attribution before completing this introduction.")
+            return data
+
+    form = Form
+    list_display = ("brand_name", "contact_name", "talent", "sprint_requested", "fan_scout_talent", "fan_scout_partner", "fan_scout_fee_currency", "fan_scout_connection_fee", "status", "created_at", "shortlist_link")
+    list_filter = ("status", "talent", "sprint_requested", "fan_scout_partner")
     search_fields = ("brand_name", "email", "objective")
-    readonly_fields = ("submitted_by", "brand_name", "contact_name", "email", "interests", "objective", "audience", "budget", "talent", "requested_talent", "sprint_requested", "request_key", "consented_at", "created_at", "shortlist_link")
+    readonly_fields = ("submitted_by", "brand_name", "contact_name", "email", "interests", "objective", "audience", "budget", "talent", "requested_talent", "sprint_requested", "fan_scout_partner", "fan_scout_talent", "request_key", "consented_at", "created_at", "shortlist_link")
+    fieldsets = (
+        ("Brand brief", {"fields": ("brand_name", "contact_name", "email", "interests", "objective", "audience", "budget", "talent", "requested_talent", "sprint_requested", "fan_scout_partner", "fan_scout_talent")}),
+        ("Fan Scout fee and outcome · finance review", {"fields": ("fan_scout_fee_currency", "fan_scout_connection_fee", "fan_scout_fee_received_at", "fan_scout_introduction_completed_at", "fan_scout_fee_refunded_at")}),
+        ("Kraftaa review", {"fields": ("status", "internal_notes", "shortlist_link")}),
+        ("Submission record", {"fields": ("submitted_by", "request_key", "consented_at", "created_at")}),
+    )
+
+    def get_readonly_fields(self, request, obj=None):
+        fields = list(self.readonly_fields)
+        if not request.user.is_superuser:
+            fields.extend(("fan_scout_fee_currency", "fan_scout_connection_fee", "fan_scout_fee_received_at",
+                           "fan_scout_introduction_completed_at", "fan_scout_fee_refunded_at"))
+        elif obj and hasattr(obj, "fan_scout_commission"):
+            fields.extend(("fan_scout_fee_currency", "fan_scout_connection_fee", "fan_scout_fee_received_at",
+                           "fan_scout_introduction_completed_at"))
+            if obj.fan_scout_fee_refunded_at or obj.fan_scout_commission.reversals.exists():
+                fields.append("fan_scout_fee_refunded_at")
+        elif obj and obj.fan_scout_fee_refunded_at:
+            fields.append("fan_scout_fee_refunded_at")
+        return tuple(fields)
+
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+        if obj.fan_scout_partner_id:
+            from apps.referrals.services import sync_fan_scout_reward
+            sync_fan_scout_reward(obj, request.user)
 
     def has_add_permission(self, request):
         return False
@@ -110,3 +167,18 @@ class BrandTalentInterestAdmin(admin.ModelAdmin):
                 interest.consented_at.isoformat(), interest.created_at.isoformat(), interest.updated_at.isoformat(), interest.internal_notes,
             ))
         return response
+
+
+from .models import CollaborationIdea
+
+
+@admin.register(CollaborationIdea)
+class CollaborationIdeaAdmin(admin.ModelAdmin):
+    list_display = ("first_name", "second_name", "kind", "contact_name", "status", "created_at")
+    list_filter = ("kind", "status", "created_at")
+    search_fields = ("first_name", "second_name", "contact_name", "email", "idea")
+    readonly_fields = ("request_key", "submitted_by", "contact_name", "email", "kind", "first_name", "first_wikidata_id", "second_name", "second_wikidata_id", "idea", "consented_at", "created_at", "updated_at")
+    fields = readonly_fields + ("status", "internal_notes")
+
+    def has_add_permission(self, request):
+        return False

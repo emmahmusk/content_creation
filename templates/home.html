@@ -7,18 +7,18 @@
 {% block twitter_title %}AI video and stream replay clipper for creators | Kraftaa{% endblock %}
 {% block twitter_description %}Make short clips for Reels, Shorts, and TikTok from stream replays, podcasts, and videos. Pick the moments you want and export captioned vertical videos with Kraftaa.{% endblock %}
 {% block body_class %}landing-page{% endblock %}
-{% block extra_head %}<link rel="preload" as="image" href="{% static 'images/hero-clipping-studio.webp' %}" fetchpriority="high"><link rel="stylesheet" href="{% static 'css/hub.css' %}"><link rel="stylesheet" href="{% static 'css/hero-rotation.css' %}?v=20261206a"><link rel="stylesheet" href="{% static 'css/seo-content.css' %}"><script defer src="{% static 'js/hero-rotation.js' %}?v=20261206a"></script>{% endblock %}
+{% block extra_head %}<link rel="preload" as="image" href="{% static 'images/hero-clipping-studio.webp' %}" fetchpriority="high"><link rel="stylesheet" href="{% static 'css/hub.css' %}"><link rel="stylesheet" href="{% static 'css/hero-rotation.css' %}?v=20261206a"><link rel="stylesheet" href="{% static 'css/seo-content.css' %}"><script defer src="{% static 'js/hero-rotation.js' %}?v=20261220a"></script>{% endblock %}
 {% block content %}
 <section class="hero">
   <div class="hero-glow"></div><div class="hero-orb orb-one"></div><div class="hero-orb orb-two"></div>
   <figure class="hero-image"><img src="{% static 'images/hero-clipping-studio.webp' %}" alt="Creator recording a video in a studio" width="1920" height="1280" fetchpriority="high" decoding="async"></figure>
   <div class="hero-inner">
     <div class="hero-lead-copy">
-      <div class="hero-badge"><span>AI podcast, stream replay &amp; video clipping</span></div>
+      <div class="hero-badge"><span>Video clips &amp; Creator ↔ Brand Hub</span></div>
       <h1 class="calm-display" data-hero-heading><span data-hero-primary>Start with a video.</span><span data-hero-secondary>Leave with clips.</span></h1>
-      <p class="hero-copy">Find standout moments in stream replays, podcasts, and videos. Choose your clips and export them with captions.</p>
+      <p class="hero-copy" data-hero-copy>Create captioned clips from your videos. For brand campaigns, Kraftaa helps brands and creators agree on the goal, the work and the terms before creating.</p>
     </div>
-    <div class="hero-actions"><a class="btn btn-lime" href="{% url 'register' %}">Create your first clip batch <span>→</span></a><a class="btn btn-ghost" href="#workflow"><i class="play-icon">▶</i> See how it works</a></div>
+    <div class="hero-actions"><a class="btn btn-lime" data-hero-primary-action href="{% url 'register' %}">Create your first clip batch <span>→</span></a><a class="btn btn-ghost" data-hero-secondary-action href="#workflow"><i class="play-icon">▶</i> See how it works</a></div>
     <a class="hero-brand-sprint-link" href="{% url 'hub:brands' %}#creator-match-sprint"><span class="hero-brand-sprint-kicker">FOR BRANDS</span><strong>Get 3 creator options with availability checked in 72 hours</strong><span aria-hidden="true">See the ₦50,000 pilot ↗</span></a>
   </div>
   <div class="hero-quick-flow" aria-label="Upload a video or stream replay, let AI find standout moments, choose clips, and export captioned clips">

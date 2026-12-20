@@ -24,13 +24,14 @@ class CreatorProfileForm(forms.ModelForm):
 
 class BrandBriefForm(forms.ModelForm):
     request_key = forms.UUIDField(widget=forms.HiddenInput)
+    fan_scout_talent = forms.CharField(required=False, max_length=160, widget=forms.HiddenInput)
     interests = InterestField(label="Brand interests / categories")
     consent = forms.BooleanField(label="Kraftaa may contact me about this brief and use these details to assess suitable creator matches.")
     website_confirmation = forms.CharField(required=False, label="Leave this field empty", widget=forms.HiddenInput)
 
     class Meta:
         model = BrandBrief
-        fields = ("brand_name", "contact_name", "email", "interests", "objective", "audience", "budget", "talent", "requested_talent", "sprint_requested")
+        fields = ("brand_name", "contact_name", "email", "interests", "objective", "audience", "budget", "talent", "requested_talent", "sprint_requested", "fan_scout_talent")
         labels = {"objective": "What should the campaign achieve?", "audience": "Who would you like to reach? Describe your audience type or persona.",
                   "budget": "Indicative budget (include currency)", "talent": "Creator preference", "requested_talent": "Any particular creator or celebrity? (optional)",
                   "sprint_requested": "I’m interested in the Creator Match Sprint (₦50,000 pilot fee). Kraftaa will confirm scope and payment by email before work begins."}
@@ -105,3 +106,24 @@ class BrandTalentInterestForm(forms.ModelForm):
                 or parsed.username or parsed.password or not valid_port or not parsed.path.startswith("/wiki/File:")):
             raise forms.ValidationError("Use the Wikimedia Commons file page as the image source.")
         return value
+
+
+from .models import CollaborationIdea
+
+
+class CollaborationIdeaForm(forms.ModelForm):
+    request_key = forms.UUIDField(widget=forms.HiddenInput)
+    website_confirmation = forms.CharField(required=False, widget=forms.HiddenInput)
+    consent = forms.BooleanField(label="Kraftaa may review my suggestion and contact me at this email about it.")
+
+    class Meta:
+        model = CollaborationIdea
+        fields = ("kind", "first_name", "first_wikidata_id", "second_name", "second_wikidata_id", "idea", "contact_name", "email")
+        labels = {"kind": "What collaboration would you love to see?", "first_name": "First artist or brand", "second_name": "Second artist, celebrity or creator", "idea": "Why would they be a great match?", "contact_name": "Your name", "email": "An email where we can reach you"}
+        widgets = {"first_wikidata_id": forms.HiddenInput, "second_wikidata_id": forms.HiddenInput, "idea": forms.Textarea(attrs={"rows": 4, "placeholder": "What would you love them to bring to life together?"})}
+
+    def clean(self):
+        data = super().clean()
+        if data.get("first_name", "").casefold() == data.get("second_name", "").casefold() and data.get("first_name"):
+            self.add_error("second_name", "Choose a different person or brand for the collaboration.")
+        return data

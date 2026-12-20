@@ -1,0 +1,23 @@
+.festive-sky{position:fixed;inset:0;z-index:80;overflow:hidden;pointer-events:none;contain:layout paint}
+.festive-sky:empty{display:none}
+.festive-fall,.festive-balloon{position:absolute;left:var(--festive-x);top:-12vh;will-change:transform,opacity;pointer-events:none}
+.festive-fall{font-size:clamp(16px,2vw,25px);line-height:1;filter:drop-shadow(0 3px 8px #0003);animation:festive-fall var(--festive-time,6s) cubic-bezier(.2,.62,.35,1) var(--festive-delay,0s) both}
+.festive-balloon{top:auto;bottom:-15vh;width:25px;height:32px;border-radius:52% 52% 48% 48%;background:radial-gradient(ellipse at 32% 25%,#ffffffaa 0 6%,transparent 23%),linear-gradient(145deg,var(--balloon-light),var(--balloon-color) 72%);box-shadow:inset -3px -4px 7px #0002,0 4px 14px #0002;animation:festive-rise var(--festive-time,7s) ease-in var(--festive-delay,0s) both}
+.festive-balloon::before{content:"";position:absolute;left:10px;bottom:-4px;width:0;height:0;border-left:3px solid transparent;border-right:3px solid transparent;border-top:5px solid var(--balloon-color)}
+.festive-balloon::after{content:"";position:absolute;left:12px;top:calc(100% + 1px);width:1px;height:38px;background:linear-gradient(var(--balloon-color),transparent);transform-origin:top;animation:festive-string 1.4s ease-in-out infinite alternate}
+.festive-balloon--teal{--balloon-color:var(--accent);--balloon-light:var(--lime-2)}
+.festive-balloon--coral{--balloon-color:var(--accent);--balloon-light:var(--lime-2)}
+.festive-balloon--blue{--balloon-color:var(--accent);--balloon-light:var(--lime-2)}
+.festive-firework{position:absolute;left:var(--firework-x);top:var(--firework-y);width:1px;height:1px;pointer-events:none}
+.festive-firework::before{content:"";position:absolute;inset:-4px;border-radius:50%;background:var(--firework-color);box-shadow:0 0 14px 5px color-mix(in srgb,var(--firework-color) 65%,transparent);animation:festive-flash 650ms ease-out both}
+.festive-spark{position:absolute;left:0;top:0;width:3px;height:8px;border-radius:50%;background:linear-gradient(to bottom,#fff,var(--firework-color));box-shadow:0 0 7px color-mix(in srgb,var(--firework-color) 80%,transparent);transform:rotate(var(--spark-angle)) translateY(0);transform-origin:center;animation:festive-burst 850ms cubic-bezier(.13,.65,.3,1) var(--spark-delay,0ms) both}
+.festive-firework--teal{--firework-color:var(--accent)}
+.festive-firework--coral{--firework-color:var(--accent)}
+.festive-firework--blue{--firework-color:var(--accent)}
+@keyframes festive-fall{0%{opacity:0;transform:translate3d(0,-8vh,0) rotate(-12deg)}12%{opacity:.78}82%{opacity:.68}100%{opacity:0;transform:translate3d(var(--festive-drift,32px),115vh,0) rotate(34deg)}}
+@keyframes festive-rise{0%{opacity:0;transform:translate3d(0,0,0) rotate(-8deg)}12%{opacity:.76}82%{opacity:.65}100%{opacity:0;transform:translate3d(var(--festive-drift,-28px),-120vh,0) rotate(10deg)}}
+@keyframes festive-string{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+@keyframes festive-flash{0%{opacity:0;transform:scale(.3)}15%{opacity:.95;transform:scale(1)}100%{opacity:0;transform:scale(2.5)}}
+@keyframes festive-burst{0%{opacity:1;transform:rotate(var(--spark-angle)) translateY(0) scaleY(.75)}70%{opacity:.9}100%{opacity:0;transform:rotate(var(--spark-angle)) translateY(-46px) scaleY(.35)}}
+@media(max-width:600px){.festive-fall{font-size:17px}.festive-balloon{transform:scale(.85)}}
+@media(prefers-reduced-motion:reduce){.festive-sky{display:none!important}}
