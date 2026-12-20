@@ -220,9 +220,7 @@ class CollabLabViewTests(TestCase):
             right = f"artist-{ARTIST_B['id']}"
             (sample_dir / f"{left}.json").write_text(json.dumps(snapshot(ARTIST_A, 13)), encoding="utf-8")
             (sample_dir / f"{right}.json").write_text(json.dumps(snapshot(ARTIST_B, 3)), encoding="utf-8")
-            request = RequestFactory().get(f"/labs/collab-clash/?sample={left}&compare={right}&page=2", REMOTE_ADDR="127.0.0.1")
-            request.user = AnonymousUser()
-            response = collab_clash_lab(request)
+            response = self.client.get(f"/fan-room/?sample={left}&compare={right}&page=2")
             self.assertEqual(response.status_code, 200)
             self.assertContains(response, "Artist A <em>vs</em> Artist B", html=True)
             self.assertContains(response, "Page 2 of 2")
@@ -231,11 +229,17 @@ class CollabLabViewTests(TestCase):
 
     def test_local_artist_search_builds_cached_profile(self):
         with TemporaryDirectory() as folder, override_settings(BASE_DIR=Path(folder)):
-            with patch("apps.core.collab_lab.MusicBrainzClient") as client_type:
+            with patch("apps.core.collab_lab.MusicBrainzClient") as client_type, patch(
+                "apps.core.views._collab_artist_portrait", return_value=None
+            ):
                 client = client_type.return_value
-                client.resolve_artist.return_value = ARTIST_A
+                client.search_artists.return_value = [ARTIST_A.copy()]
+                client.artist.return_value = ARTIST_A
                 client.artist_recordings.return_value = ([{"id": "one", "title": "Solo", "artist-credit": [{"artist": ARTIST_A}]}], 1)
-                response = self.client.post("/labs/collab-clash/", {"artist_name": "Artist A"}, REMOTE_ADDR="127.0.0.1")
+                search = self.client.post("/fan-room/", {"artist_name": "Artist A"}, REMOTE_ADDR="127.0.0.1")
+                self.assertEqual(search.status_code, 200)
+                self.assertContains(search, "Choose the artist you mean")
+                response = self.client.post("/fan-room/", {"artist_name": "Artist A", "artist_id": ARTIST_A["id"]}, REMOTE_ADDR="127.0.0.1")
                 self.assertEqual(response.status_code, 302)
                 target = Path(folder) / "tmp" / "collab-clash" / f"artist-{ARTIST_A['id']}.json"
                 self.assertTrue(target.exists())
@@ -243,17 +247,15 @@ class CollabLabViewTests(TestCase):
                 self.assertIn(f"sample=artist-{ARTIST_A['id']}", response["Location"])
 
     def test_local_page_has_noindex(self):
-        request = RequestFactory().get("/labs/collab-clash/", REMOTE_ADDR="127.0.0.1")
-        request.user = AnonymousUser()
-        response = collab_clash_lab(request)
+        response = self.client.get("/fan-room/", REMOTE_ADDR="127.0.0.1")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response["X-Robots-Tag"], "noindex, nofollow")
-        self.assertIn(b"Collab Clash 2026", response.content)
+        self.assertIn(b"THE 2026 COLLAB FILE", response.content)
         self.assertIn(b'class="nav-clash-pill"', response.content)
 
-    def test_remote_address_is_denied(self):
-        response = collab_clash_lab(RequestFactory().get("/labs/collab-clash/", REMOTE_ADDR="192.0.2.1"))
-        self.assertEqual(response.status_code, 404)
+    def test_remote_address_can_open_public_fan_room(self):
+        response = self.client.get("/fan-room/", REMOTE_ADDR="192.0.2.1")
+        self.assertEqual(response.status_code, 200)
 
     def test_invalid_sample_name_is_denied(self):
         response = collab_clash_lab(RequestFactory().get("/labs/collab-clash/?sample=../secrets", REMOTE_ADDR="127.0.0.1"))

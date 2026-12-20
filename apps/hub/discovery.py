@@ -1,4 +1,4 @@
-"""Low-volume Wikidata and Wikimedia Commons discovery for public-figure candidates."""
+"""Low-volume Wikidata and Wikimedia Commons discovery for people and brands."""
 from html import unescape
 
 import requests
@@ -15,12 +15,17 @@ MAX_RESULTS = 10
 SEARCH_LIMIT = 50
 
 CATEGORIES = {
-    "all": ("All public figures", ()),
+    "all": ("All people and brands", ()),
     "music": ("Music artists", ("singer", "musician", "rapper", "songwriter", "record producer", "composer", "disc jockey", "vocalist", "instrumentalist", "music artist")),
     "entertainment": ("Celebrities and entertainers", ("celebrity", "actor", "actress", "film director", "television", "comedian", "screenwriter", "filmmaker", "model", "singer", "musician", "rapper")),
     "sports": ("Sportspeople", ("athlete", "footballer", "basketball player", "tennis player", "boxer", "sprinter", "wrestler", "sportsman", "sportswoman", "racing driver", "cricketer")),
     "digital": ("Digital creators", ("influencer", "internet personality", "youtuber", "streamer", "content creator", "blogger", "tiktoker", "video blogger")),
+    "brands": ("Brands and organizations", ("brand", "company", "corporation", "business", "organization", "organisation", "enterprise", "record label", "fashion house", "sports club", "football club", "agency", "manufacturer", "retailer")),
 }
+
+# Wikidata instance types for common commercial names and organizations.
+# Descriptions also help find subclasses whose P31 value is more specific.
+ORGANIZATION_INSTANCE_IDS = {"Q431289", "Q783794", "Q43229", "Q4830453", "Q6881511"}
 
 
 class DiscoveryUnavailable(Exception):
@@ -42,7 +47,7 @@ def _request_json(url, params):
     except DiscoveryUnavailable:
         raise
     except (requests.RequestException, ValueError) as exc:
-        raise DiscoveryUnavailable("Public-figure search is temporarily unavailable. Please try again shortly.") from exc
+        raise DiscoveryUnavailable("Public-record search is temporarily unavailable. Please try again shortly.") from exc
 
 
 def _plain(value, max_length=160):
@@ -103,7 +108,7 @@ def search_people(query, category="all"):
     query = " ".join(query.split())[:100]
     if len(query) < 2:
         return []
-    cache_key = f"hub-public-figure-search:v1:{category}:{query.casefold()}"
+    cache_key = f"hub-public-figure-search:v2:{category}:{query.casefold()}"
     cached = cache.get(cache_key)
     if cached is not None:
         return cached
@@ -125,6 +130,7 @@ def search_people(query, category="all"):
     matching = []
     image_names = []
     terms = CATEGORIES[category][1]
+    organization_terms = CATEGORIES["brands"][1]
     for hit in hits:
         if len(matching) >= MAX_RESULTS:
             break
@@ -132,20 +138,28 @@ def search_people(query, category="all"):
         label = hit.get("label", "").strip()
         description = hit.get("description", "").strip()
         searchable = f"{label} {description}".casefold()
-        if terms and not any(term in searchable for term in terms):
+        if category != "brands" and terms and not any(term in searchable for term in terms):
             continue
         claims = entity.get("claims", {})
-        # Wikidata search can return groups, works, venues, and other entities.
-        # Keep candidates whose instance-of claim explicitly identifies them as
-        # human; when that claim is absent, let the user verify the public record.
+        # Keep people and organization-like records; exclude works and venues.
+        # Wikidata classes vary, so descriptions supplement direct P31 values.
         instances = claims.get("P31", [])
-        if instances:
-            instance_ids = {
-                claim.get("mainsnak", {}).get("datavalue", {}).get("value", {}).get("id")
-                for claim in instances
-            }
-            if "Q5" not in instance_ids:
+        instance_ids = {
+            claim.get("mainsnak", {}).get("datavalue", {}).get("value", {}).get("id")
+            for claim in instances
+        }
+        is_person = "Q5" in instance_ids
+        is_organization = bool(instance_ids & ORGANIZATION_INSTANCE_IDS) or any(
+            term in description.casefold() for term in organization_terms
+        )
+        if category == "brands":
+            if is_person or not is_organization:
                 continue
+        elif category == "all":
+            if instances and not (is_person or is_organization):
+                continue
+        elif instances and not is_person:
+            continue
         image_claims = claims.get("P18", [])
         image_name = ""
         if image_claims:

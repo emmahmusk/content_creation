@@ -1,0 +1,41 @@
+{% load humanize static %}
+<section class="movement-hero" aria-labelledby="movement-title">
+  <div class="movement-hero-inner">
+    <div class="movement-copy">
+      <p class="movement-eyebrow"><span class="movement-signal" aria-hidden="true"></span> THE KRAFTAA COMMUNITY</p>
+      <h1 id="movement-title" data-movement-heading aria-label="Earn brand work. Trust through delivery."><span data-movement-primary>Earn brand work.</span> <em data-movement-secondary>Trust through delivery.</em></h1>
+      <p class="movement-lead" data-movement-lead>Clear goals. Agreed terms. Strong delivery gives every collaboration proof worth sharing.</p>
+      <div class="movement-actions"><a class="movement-button movement-button-primary" href="{% url 'hub:home' %}">Find your place <span aria-hidden="true">↗</span></a><a class="movement-button movement-button-quiet" href="{% url 'about-kraftaa' %}">Why we built this <span aria-hidden="true">→</span></a></div>
+      <button class="movement-rotation-toggle" type="button" data-movement-toggle hidden>Pause headlines</button>
+      <div class="movement-people" aria-label="Kraftaa community snapshot"><div><strong>{{ community.creators_onboarded|intcomma }}</strong><span>Creators</span></div><div><strong>{{ community.brands_onboarded|intcomma }}</strong><span>Brands</span></div><small>Community snapshot · {{ community.snapshot_date|date:'F Y' }}</small></div>
+    </div>
+    <div class="movement-map-story">
+    <div class="movement-mini-map" role="img" aria-label="Kraftaa connects fans, brands and creators">
+      <div class="movement-mini-orbit" aria-hidden="true"></div>
+      <span class="movement-mini-node mini-fan">Fans</span><span class="movement-mini-node mini-brand">Brands</span>
+      <span class="movement-mini-core"><img src="{% static 'images/kraftaa-symbol.png' %}" alt=""></span>
+      <span class="movement-mini-node mini-creator">Creators</span>
+    </div>
+    <p>Kraftaa brings everyone together to agree on the work. Follow what happens next.</p>
+    </div>
+  </div>
+  <div class="movement-hero-foot"><span>FROM BELIEF TO ACTION</span><a href="#your-place">Explore the paths <span aria-hidden="true">↓</span></a></div>
+</section>
+<script defer src="{% static 'js/movement-hero.js' %}?v=5"></script>
+
+<section class="movement-paths" id="your-place" aria-labelledby="movement-paths-title">
+  <header class="movement-section-heading"><p class="movement-eyebrow">PICK UP THE THREAD</p><h2 id="movement-paths-title">There is a place for you in this story.</h2><p>Start with what brought you here. Every path leads to a real next step.</p></header>
+  <div class="movement-path-grid">
+    <a class="movement-path" href="{% url 'collab-clash-lab' %}"><span class="movement-path-index">01 / FANS</span><span class="movement-path-icon" aria-hidden="true">✦</span><h3>Back the artist you believe in.</h3><p>Pick your favorite, see where the room stands, and give your people something to debate.</p><strong>Enter the Fan Room <span aria-hidden="true">↗</span></strong></a>
+    <a class="movement-path" href="{% url 'hub:creators' %}"><span class="movement-path-index">02 / CREATORS</span><span class="movement-path-icon" aria-hidden="true">◈</span><h3>Let your work speak clearly.</h3><p>Show your voice and interests. Explore brand work with the scope, fee and rights discussed up front.</p><strong>Explore creator opportunities <span aria-hidden="true">↗</span></strong></a>
+    <a class="movement-path" href="{% url 'hub:brands' %}"><span class="movement-path-index">03 / BRANDS</span><span class="movement-path-icon" aria-hidden="true">↗</span><h3>Find the person who fits the story.</h3><p>Tell us who you need to reach. We review relevant talent and help define the work in clear terms.</p><strong>Explore talent and matching <span aria-hidden="true">↗</span></strong></a>
+    <a class="movement-path" href="{% url 'hub:collaboration-idea' %}"><span class="movement-path-index">04 / EVERYONE</span><span class="movement-path-icon" aria-hidden="true">＋</span><h3>See a collaboration nobody else sees?</h3><p>Suggest two people, or a brand and a creator. Kraftaa reviews promising ideas and explores a connection.</p><strong>Share your idea <span aria-hidden="true">↗</span></strong></a>
+  </div>
+</section>
+
+<section class="movement-promise" aria-labelledby="movement-promise-title">
+  <div><p class="movement-eyebrow">THE BELIEF BEHIND THE BUILD</p><h2 id="movement-promise-title">Good work starts with an honest conversation.</h2><p>Starting again shaped our founder's belief in clear commitments. On Kraftaa, a brand can name its goal. A creator can understand the assignment. Both can review the deliverables, approvals, fee, timeline and usage rights before work begins.</p><div class="movement-actions"><a class="movement-button movement-button-primary" href="{% url 'hub:partnership-agreement' %}">See the agreement <span aria-hidden="true">↗</span></a><a class="movement-button movement-button-quiet" href="{% url 'about-kraftaa' %}">Read the founder's story <span aria-hidden="true">→</span></a></div></div>
+  <ol class="movement-pledges"><li><span>01</span><strong>Say what matters.</strong><small>The brand states the audience, goal and budget.</small></li><li><span>02</span><strong>Agree before creating.</strong><small>Both sides define scope, approvals, fee and rights.</small></li><li><span>03</span><strong>Let the work speak.</strong><small>Useful outcomes can become credible proof of what was done.</small></li></ol>
+</section>
+
+<section class="movement-play" aria-labelledby="movement-play-title"><div><p class="movement-eyebrow">STAY FOR THE CONVERSATION</p><h2 id="movement-play-title">The work matters. So does the energy around it.</h2><p>Follow the fan debate, share a collaboration idea, or turn your own video into clips worth passing on. Participation should feel alive, with clear rules for any rewards.</p></div><div class="movement-play-links"><a href="{% url 'collab-clash-lab' %}">See the Fan Room <span aria-hidden="true">↗</span></a><a href="{% url 'hub:collaboration-idea' %}">Suggest a collaboration <span aria-hidden="true">↗</span></a><a href="{% url 'register' %}">Make your first clips <span aria-hidden="true">↗</span></a></div></section>

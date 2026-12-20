@@ -62,7 +62,7 @@ class BrandTalentInterestForm(forms.ModelForm):
     def clean_talent_key(self):
         value = self.cleaned_data["talent_key"].strip()
         if not re.fullmatch(r"(?:wikidata:Q[1-9]\d*|roster:[1-9]\d*)", value):
-            raise forms.ValidationError("Choose a talent profile from the directory.")
+            raise forms.ValidationError("Choose a person or brand from the directory.")
         return value
 
     def clean_source_url(self):
@@ -88,9 +88,9 @@ class BrandTalentInterestForm(forms.ModelForm):
         if (parsed.scheme != "https" or parsed.hostname not in {"upload.wikimedia.org", "thumb.wikimedia.org"}
                 or parsed.username or parsed.password or not valid_port
                 or not parsed.path.startswith("/wikipedia/commons/")):
-            raise forms.ValidationError("Choose a portrait served from Wikimedia Commons.")
+            raise forms.ValidationError("Choose an image served from Wikimedia Commons.")
         if not self.cleaned_data.get("talent_key", "").startswith("wikidata:"):
-            raise forms.ValidationError("This portrait is not linked to a Wikidata talent record.")
+            raise forms.ValidationError("This image is not linked to a Wikidata record.")
         return value
 
     def clean_talent_image_source_url(self):
@@ -120,7 +120,13 @@ class CollaborationIdeaForm(forms.ModelForm):
         model = CollaborationIdea
         fields = ("kind", "first_name", "first_wikidata_id", "second_name", "second_wikidata_id", "idea", "contact_name", "email")
         labels = {"kind": "What collaboration would you love to see?", "first_name": "First artist or brand", "second_name": "Second artist, celebrity or creator", "idea": "Why would they be a great match?", "contact_name": "Your name", "email": "An email where we can reach you"}
-        widgets = {"first_wikidata_id": forms.HiddenInput, "second_wikidata_id": forms.HiddenInput, "idea": forms.Textarea(attrs={"rows": 4, "placeholder": "What would you love them to bring to life together?"})}
+        widgets = {
+            "first_name": forms.TextInput(attrs={"placeholder": "Search or enter a name"}),
+            "second_name": forms.TextInput(attrs={"placeholder": "Search or enter a name"}),
+            "first_wikidata_id": forms.HiddenInput,
+            "second_wikidata_id": forms.HiddenInput,
+            "idea": forms.Textarea(attrs={"rows": 4, "placeholder": "What would you love them to bring to life together?"}),
+        }
 
     def clean(self):
         data = super().clean()

@@ -51,6 +51,7 @@
             {{ asset_form.external_url }}
             {{ asset_form.external_url.errors }}
             <small>{% if youtube_imports_enabled %}Use a public YouTube video, Google Drive or Dropbox file share, or a direct video/audio link. Drive and Dropbox files must be shared with anyone who has the link. Links that require sign-in, point to folders, or open a webpage instead of a media file cannot be imported. If a provider blocks access, upload the original file.{% else %}YouTube imports are currently unavailable. You can still use a public Google Drive or Dropbox file share, or a direct video/audio link. Shared files must be accessible to anyone with the link; otherwise, upload the recording.{% endif %}</small>
+            {% if youtube_imports_enabled %}<small>For YouTube imports, we remove the downloaded original after the selected clips finish rendering. Cleanup is retried if a storage provider is temporarily unavailable.</small>{% endif %}
           </div>
         </div>
         <div class="rights-notice">

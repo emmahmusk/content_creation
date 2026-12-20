@@ -181,7 +181,7 @@ class ProcessingAccessTests(TestCase):
         self.assertEqual(client.post("/api/v1/publication-jobs/",payload,format="json").status_code,201)
         payload["action"]="publish"
         response=client.post("/api/v1/publication-jobs/",payload,format="json")
-        self.assertEqual(response.status_code,400);self.assertIn("authenticated",str(response.data))
+        self.assertEqual(response.status_code,400);self.assertIn("Direct publishing is available for YouTube and TikTok only.",str(response.data))
 
     @override_settings(GROQ_API_KEY="")
     def test_accepting_trim_recommendation_updates_final_render_instructions(self):

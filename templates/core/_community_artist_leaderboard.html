@@ -1,8 +1,8 @@
 <section class="clash-section clash-community-artists clash-community-artists-top" id="community-artist-leaderboard" aria-labelledby="clash-community-artists-title">
   <div class="clash-community-board-head">
     <div class="clash-section-heading">
-      <div><p class="clash-eyebrow">THE FAN ROOM · COMMUNITY BOARD</p><h2 id="clash-community-artists-title">Who are fans<br><em>backing right now?</em></h2></div>
-      <p>See which artists Kraftaa members are backing. Open a name to see the three tracks fans picked most.</p>
+      <div><p class="clash-eyebrow"><span class="clash-community-signal" aria-hidden="true"><i></i><i></i><i></i></span>THE FAN ROOM · COMMUNITY CHART</p><h2 id="clash-community-artists-title">Who fans<br><em>back right now</em></h2></div>
+      <div class="clash-community-intro"><p>See who the community backs. Open an artist for their most-picked tracks.</p><a class="clash-community-cta" href="#artist-catalog">Back your celebrity <span aria-hidden="true">↗</span></a></div>
     </div>
     <div class="clash-community-total"><strong>{{ community_member_picks }}</strong><span>member picks across artists</span><small>One member counts once per artist.</small></div>
   </div>
@@ -10,7 +10,7 @@
   <div class="clash-community-list">
     {% for artist in community_artists %}
     <details class="clash-community-artist">
-      <summary><span class="clash-community-rank">{{ forloop.counter|stringformat:'02d' }}</span>{% include 'core/_artist_portrait.html' with artist=artist %}<span class="clash-community-name"><strong>{{ artist.artist_name }}</strong><small>{{ artist.total_picks }} member pick{{ artist.total_picks|pluralize }}</small></span><span class="clash-community-toggle" aria-hidden="true">+</span></summary>
+      <summary><span class="clash-community-rank">{{ forloop.counter|stringformat:'02d' }}</span>{% include 'core/_artist_portrait.html' with artist=artist %}<span class="clash-community-name"><strong>{{ artist.artist_name }}</strong><small>{{ artist.total_picks }} member pick{{ artist.total_picks|pluralize }}</small></span><span class="clash-community-open" aria-hidden="true">EXPLORE PICKS</span><span class="clash-community-toggle" aria-hidden="true">+</span></summary>
       <div class="clash-community-tracks"><span class="clash-community-tracks-label">THE THREE MOST-BACKED TRACKS</span>{% for track in artist.top_tracks %}<div class="clash-community-track"><b>{{ forloop.counter|stringformat:'02d' }}</b><span><strong>{{ track.recording_title }}</strong>{% if track.collaborators %}<small>with {{ track.collaborators|join:', ' }}</small>{% endif %}</span><em>{{ track.pick_count }} pick{{ track.pick_count|pluralize }}</em></div>{% empty %}<p>Track details are not available yet.</p>{% endfor %}<a href="{% url 'collab-clash-lab' %}?sample={{ artist.sample }}#matchups">Open {{ artist.artist_name }}’s artist file ↗</a></div>
     </details>
     {% endfor %}

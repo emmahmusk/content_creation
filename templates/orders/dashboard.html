@@ -14,6 +14,8 @@
     <a class="btn btn-lime command-new" href="{% url 'orders:create' %}">New project <span>+</span></a>
   </header>
 
+  <nav class="workspace-paths" aria-label="More ways to take part in Kraftaa"><span>BEYOND THE CLIP</span><a href="{% url 'collab-clash-lab' %}"><b>Back an artist</b><small>Join the Fan Room</small><i aria-hidden="true">↗</i></a><a href="{% url 'hub:home' %}"><b>Build a connection</b><small>Explore creator and brand work</small><i aria-hidden="true">↗</i></a><a href="{% url 'about-kraftaa' %}"><b>Know the reason</b><small>Read the story behind Kraftaa</small><i aria-hidden="true">↗</i></a></nav>
+
   <section class="dashboard-credit-balance" aria-label="Clipping credit balance">
     <div class="dashboard-credit-icon" aria-hidden="true">✦</div>
     <div class="dashboard-credit-summary"><span>AVAILABLE CLIPPING CREDITS</span><strong data-credit-value data-balance="{{ credit_balance }}">{{ credit_balance }}</strong><small>credits ready to use</small></div>

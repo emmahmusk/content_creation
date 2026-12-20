@@ -35,8 +35,8 @@ def launch_snapshot_date():
 
 class HubSettings(models.Model):
     id = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
-    brands_onboarded = models.PositiveIntegerField(default=150)
-    creators_onboarded = models.PositiveIntegerField(default=70)
+    brands_onboarded = models.PositiveIntegerField(default=70)
+    creators_onboarded = models.PositiveIntegerField(default=150)
     users_count = models.PositiveIntegerField(default=220)
     brand_goal = models.PositiveIntegerField(default=10000)
     creator_goal = models.PositiveIntegerField(default=200)
@@ -206,6 +206,7 @@ class CollaborationIdea(models.Model):
     class Kind(models.TextChoices):
         ARTISTS = "artists", "Artist + artist"
         BRAND = "brand", "Brand + artist, celebrity or creator"
+        BRANDS = "brands", "Brand + brand"
 
     class Status(models.TextChoices):
         NEW = "new", "New suggestion"

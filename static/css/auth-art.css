@@ -13,7 +13,7 @@
 .auth-page .register-shell .auth-story h1 em{color:#aebcff}
 .auth-page .register-shell .auth-benefits{margin-top:36px}
 .auth-page .register-shell .auth-benefits li{gap:14px;padding:16px 0;border-color:#ffffff12}
-.auth-page .register-shell .auth-benefits li>i{width:34px;height:34px;border:1px solid #ffffff16;border-radius:10px;background:#ffffff08;color:#aebcff;font-size:9px;font-weight:800;font-style:normal}
+.auth-page .register-shell .auth-benefits li>i{width:34px;height:34px;border:1px solid #ffffff16;border-radius:10px;background:#ffffff08;color:#aebcff;font-size:9px;font-weight:600;font-style:normal}
 .auth-page .register-shell .auth-benefits strong{font-size:13px}
 .auth-page .register-shell .auth-benefits span{max-width:33ch;color:#a3a7b3;font-size:11px;line-height:1.45}
 @media(max-width:1000px){.auth-page .register-shell .auth-story-inner{max-width:660px}.auth-page .register-shell .auth-story h1{max-width:none;font-size:clamp(38px,6vw,54px)}}

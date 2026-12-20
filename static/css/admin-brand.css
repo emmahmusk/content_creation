@@ -103,7 +103,7 @@
 #branding { display: flex; align-items: center; }
 .kraftaa-admin-brand { display: inline-flex; align-items: center; gap: 14px; color: var(--header-branding-color)!important; text-decoration: none; }
 .kraftaa-admin-brand img { display: block; width: 142px; max-height: 38px; object-fit: contain; }
-.kraftaa-admin-brand>span:last-child { padding-left: 14px; border-left: 1px solid #ffffff35; color: #b8b5c1; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.kraftaa-admin-brand>span:last-child { padding-left: 14px; border-left: 1px solid #ffffff35; color: #b8b5c1; font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
 #user-tools { color: #d3d1da; }
 #user-tools a { color: #fff!important; }
 #content { padding: 32px; }

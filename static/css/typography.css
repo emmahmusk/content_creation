@@ -2,8 +2,8 @@
    Loaded last so every legacy `font` shorthand keeps a sans-serif fallback
    while the primary web fonts are downloading or unavailable. */
 :root{
-  --font-body:"DM Sans",Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
-  --font-display:"Manrope","DM Sans",Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  --font-body:"Sora",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  --font-display:var(--font-body);
 }
 
 body,button,input,select,textarea{font-family:var(--font-body)}

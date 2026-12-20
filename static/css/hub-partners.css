@@ -3,7 +3,7 @@
 .hub-partners-promise{padding:27px;border:1px solid var(--rule);border-radius:22px;background:color-mix(in srgb,var(--accent) 7%,var(--layer));box-shadow:0 20px 55px color-mix(in srgb,var(--accent) 7%,transparent)}
 .hub-partners-mark{display:grid;place-items:center;width:52px;height:52px;margin-bottom:20px;border:1px solid color-mix(in srgb,var(--accent) 30%,var(--rule));border-radius:16px;color:var(--accent)}
 .hub-partners-mark svg{width:28px;height:28px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.hub-partners-promise strong{display:block;margin:14px 0;font:700 22px/1.35 Manrope,sans-serif;letter-spacing:-.04em;color:var(--text-primary)}
+.hub-partners-promise strong{display:block;margin:14px 0;font:600 22px/1.35 Sora,sans-serif;letter-spacing:-.04em;color:var(--text-primary)}
 .hub-partners-promise>p:last-child{margin:0;font-size:12px;line-height:1.8}
 .hub-partner-wall{padding:30px 0 42px;border-top:1px solid var(--rule)}
 .hub-partner-heading{margin-bottom:24px}
@@ -30,7 +30,7 @@
 .hub-partners-value{padding:28px 0 10px}
 .hub-partner-value-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:25px 0 17px}
 .hub-partner-value-grid article{min-height:185px}
-.hub-partner-number{display:block;margin-bottom:23px;color:var(--accent);font-size:11px;font-weight:800;letter-spacing:.1em}
+.hub-partner-number{display:block;margin-bottom:23px;color:var(--accent);font-size:11px;font-weight:600;letter-spacing:.1em}
 .hub-partner-value-grid h3{margin:0 0 10px;color:var(--text-primary);font-size:16px}
 .hub-partner-value-grid p{margin:0;font-size:12px;line-height:1.8}
 .hub-partners-note{max-width:920px}

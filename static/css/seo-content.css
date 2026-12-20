@@ -4,7 +4,7 @@
 .seo-content-intro>p:last-child{max-width:760px;margin:0 auto;color:var(--muted,#706b78);font-size:clamp(16px,1.6vw,19px);line-height:1.65}
 .seo-content-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:1240px;margin:0 auto}
 .seo-content-grid article{padding:25px;border:1px solid color-mix(in srgb,var(--ink,#18161d) 12%,transparent);border-radius:20px;background:color-mix(in srgb,var(--canvas,#fff) 90%,transparent)}
-.seo-content-grid article>span{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:1px solid var(--accent,#637fff);color:var(--accent,#637fff);font-size:12px;font-weight:800}
+.seo-content-grid article>span{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:1px solid var(--accent,#637fff);color:var(--accent,#637fff);font-size:12px;font-weight:600}
 .seo-content-grid h3{margin:18px 0 8px;font-size:20px;letter-spacing:-.03em}
 .seo-content-grid p,.seo-content-note{color:var(--muted,#706b78);line-height:1.65}
 .seo-content-grid p{margin:0;font-size:15px}

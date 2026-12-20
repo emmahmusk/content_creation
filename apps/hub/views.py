@@ -21,7 +21,14 @@ from .talent_images import TalentImageStorageError, store_wikimedia_portrait
 
 @require_GET
 def home(request):
-    return render(request, "hub/home.html", {"community": community_settings(), "industries": Industry.choices})
+    # Only show explicitly published, admin-curated profiles here. Individual
+    # brand/fan search interests are private and must not become public activity.
+    spotlights = ArtistOpportunity.objects.filter(is_published=True).order_by("display_order", "name")[:3]
+    return render(request, "hub/home.html", {
+        "community": community_settings(),
+        "industries": Industry.choices,
+        "spotlight_artists": spotlights,
+    })
 
 
 @never_cache
@@ -188,9 +195,9 @@ def brand_talent_interests(request):
                     interest.review_status = BrandTalentInterest.ReviewStatus.NEW
                 interest.save()
             if portrait_error:
-                messages.warning(request, "Talent interest saved. We could not copy the portrait to Cloudinary yet, so we will try again when you return to your shortlist.")
+                messages.warning(request, "Interest saved. We could not copy the image to Cloudinary yet, so we will try again when you return to your shortlist.")
             else:
-                messages.success(request, "Talent interest saved. Kraftaa’s team can now review it.")
+                messages.success(request, "Interest saved. Kraftaa’s team can now review it.")
             return redirect(f"{reverse('hub:brand-talent-interests')}#my-interests")
     else:
         last_interest = BrandTalentInterest.objects.filter(submitted_by=request.user).first()
@@ -317,7 +324,7 @@ def artist_image_upload_signature(request):
 def collaboration_idea(request):
     from .forms import CollaborationIdeaForm
     from .models import CollaborationIdea
-    initial = {"request_key": uuid.uuid4()}
+    initial = {"request_key": uuid.uuid4(), "kind": CollaborationIdea.Kind.ARTISTS}
     if request.user.is_authenticated:
         initial.update(email=request.user.email, contact_name=request.user.get_full_name() or request.user.get_username())
     form = CollaborationIdeaForm(request.POST if request.method == "POST" else None, initial=initial)

@@ -3,10 +3,12 @@
 {% block title %}{% if snapshot.focus_artist_id %}{{ snapshot.catalog.artist.name }} Fan Room | Kraftaa{% else %}Fan Room | Kraftaa{% endif %}{% endblock %}
 {% block meta_description %}Explore documented artist credits, choose your Current favorite, and see which artists Kraftaa members are backing.{% endblock %}
 {% block meta_robots %}noindex,nofollow{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{% static 'css/collab-clash-lab.css' %}?v=20261209k">{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/collab-clash-lab.css' %}?v=20261220p">{% endblock %}
 {% block body_class %}collab-lab-page{% endblock %}
 {% block content %}
 <div class="clash-shell" data-sample="{{ sample_name }}" data-wordmark="{% static 'images/kraftaa-wordmark.png' %}" data-share-url="{{ captain_share_url|default:request.build_absolute_uri }}">
+  {% include 'core/_community_artist_leaderboard.html' %}
+
   <section class="clash-hero{% if snapshot.focus_artist_id %} clash-hero-artist{% endif %}" aria-labelledby="clash-hero-title">
     <div class="clash-hero-copy">
       <p class="clash-kicker">{% if snapshot.focus_artist_id %}THE ARTIST FILE{% else %}THE 2026 COLLAB FILE{% endif %}</p>
@@ -14,6 +16,7 @@
       <p class="clash-hero-deck">Back the track you would defend in any group chat.</p>
       <p class="clash-intro">Choose your Current favorite, share your fan card, and bring your people into the vote. Every pick moves the room.</p>
       <div class="clash-hero-actions"><a class="clash-primary-link" href="#community-artist-leaderboard">Fan Room <span aria-hidden="true">↗</span></a><a class="clash-secondary-link" href="#artist-catalog">Find your artist <span aria-hidden="true">↓</span></a></div>
+      <p class="movement-fan-idea">Have a pairing in mind? <a href="{% url 'hub:collaboration-idea' %}">Suggest a collaboration <span aria-hidden="true">↗</span></a></p>
     </div>
     <div class="clash-art" aria-hidden="true">
       <div class="clash-art-orbit clash-art-orbit-one"></div><div class="clash-art-orbit clash-art-orbit-two"></div>
@@ -23,8 +26,6 @@
     </div>
     <div class="clash-hero-foot"><span>AN UNOFFICIAL RESEARCH EXPERIMENT</span><span>01 / 03 <span aria-hidden="true">↓</span></span></div>
   </section>
-
-  {% include 'core/_community_artist_leaderboard.html' %}
 
   <nav class="clash-journey" aria-label="Your Current favorite journey">
     <a href="#artist-catalog"><span>01</span><strong>Find your artist</strong><small>Pick the name you stand behind</small></a>

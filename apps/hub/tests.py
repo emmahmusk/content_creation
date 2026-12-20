@@ -1,4 +1,5 @@
 import uuid
+from unittest.mock import patch
 
 from django.contrib.auth.models import Permission, User
 from django.core.exceptions import ValidationError
@@ -6,7 +7,8 @@ from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
 from apps.orders.models import ContentOrder
-from .models import BrandBrief, CreatorProfile, HubSettings, Industry
+from apps.accounts.models import SocialHandle
+from .models import BrandBrief, BrandTalentInterest, CreatorProfile, HubSettings, Industry
 from .services import community_settings, matching_creators
 
 
@@ -42,6 +44,10 @@ class HubTests(TestCase):
         from django.utils import timezone
         return BrandBrief.objects.create(**payload, consented_at=timezone.now())
 
+    def verify_social(self, user):
+        return SocialHandle.objects.create(user=user, platform=SocialHandle.Platform.INSTAGRAM,
+            handle=f"https://instagram.com/{user.username}", hub_verified=True)
+
     def test_primary_project_button_uses_only_the_current_users_projects(self):
         ContentOrder.objects.create(customer=self.other, title="Another account’s project", content_brief="Private")
         self.client.force_login(self.owner)
@@ -59,6 +65,8 @@ class HubTests(TestCase):
         self.assertContains(response, 'data-nav-dropdown')
         self.assertContains(response, reverse("hub:home"))
         self.assertContains(response, reverse("hub:brands"))
+        self.assertContains(response, f'href="{reverse("hub:artist-opportunities")}#talent-search"')
+        self.assertContains(response, "Show interest ↗")
         self.assertContains(response, reverse("hub:support"))
         self.assertContains(response, reverse("creator-partnerships"))
         self.assertContains(response, reverse("referrals:home"))
@@ -68,6 +76,29 @@ class HubTests(TestCase):
         self.assertContains(response, 'class="mode-options"', count=1)
         self.assertContains(response, 'class="nav-cta"', count=1)
         self.assertNotContains(response, "Try for free</span>")
+
+    def test_brand_can_find_an_organization_and_continue_to_interest_form(self):
+        self.client.force_login(self.owner)
+        brand = {"id": "Q102", "name": "Example Co", "description": "clothing company",
+                 "wikidata_url": "https://www.wikidata.org/wiki/Q102", "image": None}
+        with patch("apps.hub.views.search_people", return_value=[brand]) as search:
+            response = self.client.get(reverse("hub:artist-opportunities"), {"q": "Example Co", "category": "brands"})
+        search.assert_called_once_with("Example Co", "brands")
+        self.assertContains(response, "Brands and organizations")
+        self.assertContains(response, "Example Co")
+        self.assertContains(response, 'name=Example%20Co')
+        self.assertContains(response, '#interest-form')
+        interest_url = reverse("hub:brand-talent-interests")
+        response = self.client.get(interest_url, {"key": "wikidata:Q102", "name": "Example Co",
+                                                  "category": "clothing company",
+                                                  "source": "https://www.wikidata.org/wiki/Q102"})
+        self.assertContains(response, "Selected person or brand")
+        response = self.client.post(interest_url, {"brand_name": "Buyer Brand", "contact_email": "buyer@example.com",
+                                                   "talent_key": "wikidata:Q102", "talent_name": "Example Co",
+                                                   "talent_category": "clothing company",
+                                                   "source_url": "https://www.wikidata.org/wiki/Q102", "consent": "on"})
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(BrandTalentInterest.objects.get(submitted_by=self.owner).talent_name, "Example Co")
 
     def test_account_menu_retains_wallet_purchases_socials_and_post_logout(self):
         self.client.force_login(self.owner)
@@ -96,16 +127,19 @@ class HubTests(TestCase):
         self.assertContains(response, "FMCG")
         self.assertContains(response, "Both sides agree the brief")
         self.assertEqual(HubSettings.objects.count(), 0)
+        self.assertEqual(community_settings().brands_onboarded, 70)
+        self.assertEqual(community_settings().creators_onboarded, 150)
         self.assertEqual(community_settings().snapshot_date.isoformat(), "2026-12-06")
 
     def test_supporter_page_uses_the_crowdr_campaign_and_explains_credit_rewards(self):
         response = self.client.get(reverse("hub:support"))
         campaign_url = "https://www.oncrowdr.com/explore/c/help-kraftaa-setup-the-best-technology-for-creators"
         self.assertContains(response, f'href="{campaign_url}"')
-        self.assertContains(response, "Support Kraftaa on Crowdr")
+        self.assertContains(response, "Support Kraftaa on")
+        self.assertContains(response, 'alt="Crowdr"')
         self.assertContains(response, "over 200 users")
         self.assertContains(response, "Crowdr handles your donation")
-        self.assertContains(response, "Verified donors receive Kraftaa credits")
+        self.assertContains(response, "Verified donors qualify for almost unlimited Kraftaa credits")
         self.assertContains(response, "More processing capacity")
         self.assertNotContains(response, "raised so far")
         self.assertNotContains(response, "tax-deductible")
@@ -181,6 +215,7 @@ class HubTests(TestCase):
 
     def test_interest_shortlist_only_includes_approved_available_active_profiles(self):
         profile = self.profile(self.owner, [Industry.AUTOMOBILE, Industry.TECHNOLOGY])
+        self.verify_social(self.owner)
         self.profile(self.other, [Industry.FMCG])
         pending_user = User.objects.create_user("pending")
         self.profile(pending_user, [Industry.AUTOMOBILE], status=CreatorProfile.Status.PENDING)
@@ -188,6 +223,8 @@ class HubTests(TestCase):
         self.profile(paused_user, [Industry.AUTOMOBILE], accepting_briefs=False)
         inactive = User.objects.create_user("inactive", is_active=False)
         self.profile(inactive, [Industry.AUTOMOBILE])
+        unverified = User.objects.create_user("unverified")
+        self.profile(unverified, [Industry.AUTOMOBILE])
         matches = matching_creators(self.brief([Industry.AUTOMOBILE, Industry.TECHNOLOGY]))
         self.assertEqual([match["profile"] for match in matches], [profile])
         self.assertEqual(matches[0]["score"], 2)
@@ -195,6 +232,8 @@ class HubTests(TestCase):
     def test_shortlist_orders_by_shared_interests_and_is_not_public(self):
         first = self.profile(self.owner, [Industry.AUTOMOBILE])
         second = self.profile(self.other, [Industry.AUTOMOBILE, Industry.TECHNOLOGY])
+        self.verify_social(self.owner)
+        self.verify_social(self.other)
         brief = self.brief([Industry.AUTOMOBILE, Industry.TECHNOLOGY])
         self.assertEqual([item["profile"] for item in matching_creators(brief)], [second, first])
         url = reverse("admin:hub_brandbrief_matches", args=[brief.pk])
@@ -202,7 +241,7 @@ class HubTests(TestCase):
         self.client.force_login(self.finance)
         response = self.client.get(url)
         self.assertContains(response, second.display_name)
-        self.assertContains(response, "Interest overlap suggests candidates")
+        self.assertContains(response, "Interest overlap suggests fit")
 
     def test_match_admin_requires_permission_to_view_both_briefs_and_creator_profiles(self):
         staff = User.objects.create_user("limited-staff", is_staff=True)

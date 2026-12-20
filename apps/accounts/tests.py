@@ -39,7 +39,7 @@ class CustomerProfileTests(TestCase):
         payload["social-1-handle"]=""
         response=self.client.post(reverse("register"),payload)
         self.assertEqual(response.status_code,200)
-        self.assertContains(response,"This field is required.")
+        self.assertContains(response,"Add the matching username or profile link.")
         self.assertFalse(User.objects.filter(username="missing-handle").exists())
 
     def test_registration_allows_social_profiles_to_be_skipped(self):
