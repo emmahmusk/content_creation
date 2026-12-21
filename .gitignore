@@ -28,3 +28,13 @@ tmp/referral-preview/
 tmp/collab-clash/
 
 tmp/marketing-flyers/
+
+# Local research, browser captures, and generated review artifacts.
+/tmp/
+/.tmp-*/
+/*.png
+/deliverables/
+*.log
+
+# Original artwork retained locally; production serves the WebP version.
+/static/images/kraftaa-collaboration-portrait-sheet.png

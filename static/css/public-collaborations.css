@@ -20,7 +20,7 @@ body.public-collaborations-page .festive-sky{display:none}
 .public-collaboration-visual::after{transform:translate(-50%,-50%) rotate(13deg)}
 .public-collaboration-visual-label{position:absolute;top:21px;left:24px;color:var(--text-secondary);font-size:10px;font-weight:750;letter-spacing:.16em}
 .public-collaboration-portraits{display:flex;align-items:center;justify-content:center;gap:9px;padding:25px 16px 12px}
-.public-collaboration-avatar{display:grid;place-items:center;flex:none;overflow:hidden;width:94px;aspect-ratio:1;border:3px solid color-mix(in srgb,var(--accent) 46%,var(--rule));border-radius:50%;background:color-mix(in srgb,var(--accent) 20%,var(--canvas)) url('../images/kraftaa-collaboration-portrait-sheet.png') 0 0/200% 200% no-repeat;color:var(--accent);font-size:34px;font-weight:750;box-shadow:0 13px 30px #0003}
+.public-collaboration-avatar{display:grid;place-items:center;flex:none;overflow:hidden;width:94px;aspect-ratio:1;border:3px solid color-mix(in srgb,var(--accent) 46%,var(--rule));border-radius:50%;background:color-mix(in srgb,var(--accent) 20%,var(--canvas)) url('../images/kraftaa-collaboration-portrait-sheet.webp') 0 0/200% 200% no-repeat;color:var(--accent);font-size:34px;font-weight:750;box-shadow:0 13px 30px #0003}
 .public-collaboration-avatar--second{background-position:100% 0}
 .public-collaboration-avatar--show{background:#1b2b30 url('../images/show-placeholder.svg') center/cover no-repeat}
 .public-collaboration-avatar img{display:block;width:100%;height:100%;object-fit:cover}

@@ -1,5 +1,5 @@
 {% extends 'hub/base.html' %}{% load static %}
-{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/collaboration-ideas.css' %}?v=category-notes-1"><script defer src="{% static 'js/collaboration-ideas.js' %}?v=category-notes-1"></script>{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/collaboration-ideas.css' %}?v=portrait-webp-1"><script defer src="{% static 'js/collaboration-ideas.js' %}?v=category-notes-1"></script>{% endblock %}
 {% block title %}Suggest a collaboration or celebrity fight | Kraftaa{% endblock %}
 {% block content %}<div class="hub-shell collaboration-ideas" data-search-url="{% url 'hub:collaboration-search' %}" data-existing-url="{% url 'hub:existing-collaboration-idea' %}" data-podcast-url="{% url 'hub:podcast-search' %}" data-debate-place-url="{% url 'hub:debate-place-search' %}" data-profile-url="{% if user.is_authenticated %}{% url 'hub:creator-profile' %}{% else %}{% url 'register' %}?next={% url 'hub:creator-profile' %}{% endif %}">
   <div class="collaboration-board-link"><span>IDEAS FROM THE COMMUNITY</span><a href="{% url 'hub:public-collaboration-ideas' %}">See community matchups <span aria-hidden="true">↗</span></a></div>
