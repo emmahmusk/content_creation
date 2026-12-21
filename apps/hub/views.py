@@ -1,7 +1,8 @@
 import json
+import re
 import uuid
 from pathlib import PurePath
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlparse
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -347,6 +348,7 @@ def artist_image_upload_signature(request):
 def collaboration_idea(request):
     from .forms import CollaborationIdeaForm
     from .idea_reasons import REASON_GROUPS
+    from .debate_topics import TOPIC_GROUPS
     from .models import CollaborationIdea
     from .public_collaborations import existing_public_pairing_key
     requested_kind = request.GET.get("kind")
@@ -362,6 +364,7 @@ def collaboration_idea(request):
         duplicate_key = existing_public_pairing_key(
             form.cleaned_data["kind"], form.cleaned_data["first_name"],
             form.cleaned_data["second_name"], form.cleaned_data["debate_platform"],
+            form.cleaned_data["debate_topic"],
         )
         if not duplicate_key:
             now = timezone.now()
@@ -369,6 +372,8 @@ def collaboration_idea(request):
                 form.add_error(None, "Your last idea was received. Please wait a minute before sharing another.")
             else:
                 data = {name: form.cleaned_data[name] for name in form._meta.fields}
+                data["first_profession"] = form.cleaned_data["first_profession"]
+                data["second_profession"] = form.cleaned_data["second_profession"]
                 data["reason_keys"] = form.cleaned_data["reasons"]
                 data["idea_detail"] = form.cleaned_data["idea_detail"]
                 idea, _ = CollaborationIdea.objects.get_or_create(request_key=key, defaults={**data,
@@ -380,6 +385,7 @@ def collaboration_idea(request):
     return render(request, "hub/collaboration_idea.html", {
         "form": form,
         "reason_groups": REASON_GROUPS,
+        "debate_topic_groups": TOPIC_GROUPS,
         "selected_reasons": request.POST.getlist("reasons") if request.method == "POST" else [],
         "duplicate_key": duplicate_key,
     }, status=409 if duplicate_key else 400 if request.method == "POST" else 200)
@@ -394,11 +400,12 @@ def existing_collaboration_idea(request):
     first = request.GET.get("first", "").strip()
     second = request.GET.get("second", "").strip()
     stage = request.GET.get("stage", "").strip()
-    if kind not in CollaborationIdea.Kind.values or not (2 <= len(first) <= 160 and 2 <= len(second) <= 160) or len(stage) > 160:
+    topic = request.GET.get("topic", "").strip()
+    if kind not in CollaborationIdea.Kind.values or not (2 <= len(first) <= 160 and 2 <= len(second) <= 160) or len(stage) > 160 or len(topic) > 180:
         return JsonResponse({"exists": False})
     if kind == CollaborationIdea.Kind.DEBATE and not stage:
         return JsonResponse({"exists": False})
-    key = existing_public_pairing_key(kind, first, second, stage)
+    key = existing_public_pairing_key(kind, first, second, stage, topic)
     return JsonResponse({"exists": bool(key), "url": f"{reverse('hub:public-collaboration-ideas')}?focus={key}" if key else ""})
 
 
@@ -446,13 +453,65 @@ def collaboration_idea_received(request):
                 idea.second_portrait = {"url": show_artwork}
                 idea.save(update_fields=["second_portrait"])
     share_url = request.build_absolute_uri(reverse("hub:collaboration-share-visit", args=[idea.request_key])) if idea and idea.share_publicly and (idea.public_preview or idea.public_approved) else ""
+    from .idea_reasons import REASON_DETAILS
+    reason_options = REASON_DETAILS.get(idea.kind, {}) if idea else {}
+    reason_labels = [reason_options[key]["label"] for key in (idea.reason_keys or []) if key in reason_options][:2] if idea else []
     return render(request, "hub/collaboration_idea_received.html", {
         "idea": idea,
         "share_url": share_url,
-        "first_portrait": portraits.get(idea.first_wikidata_id) if idea else None,
-        "second_portrait": portraits.get(idea.second_wikidata_id) if idea else None,
+        "first_portrait": (portraits.get(idea.first_wikidata_id) or idea.first_portrait) if idea else None,
+        "second_portrait": (portraits.get(idea.second_wikidata_id) or idea.second_portrait) if idea else None,
         "show_artwork": show_artwork,
+        "reason_labels": reason_labels,
     })
+
+
+@require_GET
+def collaboration_share_portrait(request, idea_key, side):
+    """Serve a saved public portrait to the receipt's canvas without cross-origin taint."""
+    from io import BytesIO
+    import requests
+    from PIL import Image, UnidentifiedImageError
+    from .models import CollaborationIdea
+
+    if request.session.get("hub_last_idea_key") != str(idea_key):
+        raise Http404
+    if side not in {"first", "second"}:
+        raise Http404
+    idea = get_object_or_404(CollaborationIdea, request_key=idea_key, share_publicly=True)
+    if not (idea.public_preview or idea.public_approved):
+        raise Http404
+    portrait = idea.first_portrait if side == "first" else idea.second_portrait
+    url = portrait.get("url", "") if isinstance(portrait, dict) else ""
+    parsed = urlparse(url)
+    host = (parsed.hostname or "").lower()
+    allowed = host in {"thumb.wikimedia.org", "upload.wikimedia.org", "res.cloudinary.com"} or bool(re.fullmatch(r"is\d+-ssl\.mzstatic\.com", host))
+    if parsed.scheme != "https" or not allowed:
+        raise Http404
+    try:
+        remote = requests.get(url, headers={"User-Agent": "Kraftaa/1.0 (public collaboration portrait)"}, timeout=(4, 12), allow_redirects=False, stream=True)
+        if remote.status_code != 200:
+            raise Http404
+        image_bytes = bytearray()
+        for chunk in remote.iter_content(65536):
+            image_bytes.extend(chunk)
+            if len(image_bytes) > 4_000_000:
+                raise Http404
+        image = Image.open(BytesIO(image_bytes))
+        if image.width * image.height > 16_000_000:
+            raise Http404
+        image.verify()
+        if image.format not in {"JPEG", "PNG", "WEBP"}:
+            raise Http404
+    except (requests.RequestException, OSError, UnidentifiedImageError, ValueError):
+        raise Http404
+    finally:
+        if "remote" in locals():
+            remote.close()
+    response = HttpResponse(bytes(image_bytes), content_type={"JPEG": "image/jpeg", "PNG": "image/png", "WEBP": "image/webp"}[image.format])
+    response["Cache-Control"] = "private, max-age=3600"
+    response["X-Content-Type-Options"] = "nosniff"
+    return response
 
 
 @require_GET
@@ -474,7 +533,7 @@ def collaboration_share_visit(request, idea_key):
         CollaborationShareVisit.objects.get_or_create(
             idea=idea, visitor_hash=visitor_hash, day=timezone.localdate(),
         )
-    key = pairing_key(idea.kind, idea.first_name, idea.second_name, idea.debate_platform)
+    key = pairing_key(idea.kind, idea.first_name, idea.second_name, idea.debate_platform, idea.debate_topic)
     response = redirect(f"{reverse('hub:public-collaboration-ideas')}?focus={key}#pairing-{key}")
     response["Cache-Control"] = "private, no-store"
     return response
@@ -551,6 +610,8 @@ def debate_place_search(request):
 
 @require_GET
 def collaboration_search(request):
+    from django.core import signing
+    from .debate_topics import profession_group
     query = " ".join(request.GET.get("q", "").split())[:80]
     if len(query) < 2:
         return JsonResponse({"results": []})
@@ -558,6 +619,12 @@ def collaboration_search(request):
         results = search_collaboration_entities(query)
     except DiscoveryUnavailable as error:
         return JsonResponse({"results": [], "error": str(error)}, status=503)
+    for result in results:
+        profession = result.get("profession") or ""
+        result["profession_group"] = profession_group(profession)
+        result["profession_token"] = signing.dumps({
+            "id": result["id"], "name": result["name"], "profession": profession,
+        }, salt="hub-collaboration-profession") if profession else ""
     return JsonResponse({"results": results})
 
 

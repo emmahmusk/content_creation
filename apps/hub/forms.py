@@ -2,6 +2,7 @@ import re
 from urllib.parse import urlsplit
 
 from django import forms
+from django.core import signing
 
 from .models import BrandBrief, BrandTalentInterest, CreatorProfile, Industry
 
@@ -151,14 +152,16 @@ from .idea_reasons import REASON_CHOICES, REASON_LABELS
 class CollaborationIdeaForm(forms.ModelForm):
     request_key = forms.UUIDField(widget=forms.HiddenInput)
     website_confirmation = forms.CharField(required=False, widget=forms.HiddenInput)
+    first_profession_token = forms.CharField(required=False, widget=forms.HiddenInput)
+    second_profession_token = forms.CharField(required=False, widget=forms.HiddenInput)
     consent = forms.BooleanField(label="Kraftaa may review my suggestion and contact me at this email about it.")
-    share_publicly = forms.BooleanField(required=False, label="Show this pairing and its support count on the public board now. Show my written idea after review. My name and email stay private.")
+    share_publicly = forms.BooleanField(required=False, label="Show this pairing and its support count on the public board now. Show my custom debate topic and written idea after review. My name and email stay private.")
     reasons = forms.MultipleChoiceField(choices=REASON_CHOICES, required=False)
     idea = forms.CharField(required=False, max_length=3000, widget=forms.Textarea(attrs={"rows": 2, "placeholder": "Add your own angle…"}))
 
     class Meta:
         model = CollaborationIdea
-        fields = ("kind", "first_name", "first_wikidata_id", "second_name", "second_wikidata_id", "show_directory_id", "debate_platform", "debate_platform_directory_id", "debate_platform_wikidata_id", "idea", "contact_name", "email", "share_publicly")
+        fields = ("kind", "first_name", "first_wikidata_id", "second_name", "second_wikidata_id", "show_directory_id", "debate_platform", "debate_platform_directory_id", "debate_platform_wikidata_id", "debate_topic", "idea", "contact_name", "email", "share_publicly")
         labels = {"kind": "What would you love to see?", "first_name": "First artist or brand", "second_name": "Second artist, celebrity or creator", "idea": "Why would they be a great match?", "contact_name": "Your name", "email": "An email where we can reach you"}
         widgets = {
             "first_name": forms.TextInput(attrs={"placeholder": "Search or enter a name"}),
@@ -169,10 +172,24 @@ class CollaborationIdeaForm(forms.ModelForm):
             "debate_platform": forms.TextInput(attrs={"placeholder": "Search a platform, show, event or venue", "autocomplete": "off"}),
             "debate_platform_directory_id": forms.HiddenInput,
             "debate_platform_wikidata_id": forms.HiddenInput,
+            "debate_topic": forms.TextInput(attrs={"placeholder": "Choose a theme or write a topic", "maxlength": "180", "autocomplete": "off"}),
         }
 
     def clean(self):
         data = super().clean()
+        for side in ("first", "second"):
+            profession = ""
+            token = data.get(f"{side}_profession_token") or ""
+            qid = data.get(f"{side}_wikidata_id") or ""
+            name = " ".join((data.get(f"{side}_name") or "").split())
+            if token and qid and name:
+                try:
+                    source = signing.loads(token, salt="hub-collaboration-profession", max_age=86400)
+                    if source.get("id") == qid and source.get("name", "").casefold() == name.casefold():
+                        profession = str(source.get("profession") or "")[:80]
+                except (signing.BadSignature, TypeError, ValueError, AttributeError):
+                    pass
+            data[f"{side}_profession"] = profession
         if data.get("first_name", "").casefold() == data.get("second_name", "").casefold() and data.get("first_name"):
             self.add_error("second_name", "Choose a different person or brand for this pairing.")
         if data.get("kind") != CollaborationIdea.Kind.PODCAST:
@@ -180,6 +197,10 @@ class CollaborationIdeaForm(forms.ModelForm):
         elif data.get("show_directory_id") and not data["show_directory_id"].isdigit():
             self.add_error("show_directory_id", "Choose a listed show or enter its name yourself.")
         if data.get("kind") == CollaborationIdea.Kind.DEBATE:
+            topic = " ".join((data.get("debate_topic") or "").split())
+            if len(topic) < 8:
+                self.add_error("debate_topic", "Choose a theme or write a clear debate topic (at least 8 characters).")
+            data["debate_topic"] = topic
             if not (data.get("debate_platform") or "").strip():
                 self.add_error("debate_platform", "Choose where you would like this debate to happen.")
             if data.get("debate_platform_directory_id") and not data["debate_platform_directory_id"].isdigit():
@@ -192,6 +213,7 @@ class CollaborationIdeaForm(forms.ModelForm):
             data["debate_platform"] = ""
             data["debate_platform_directory_id"] = ""
             data["debate_platform_wikidata_id"] = ""
+            data["debate_topic"] = ""
         reasons = list(dict.fromkeys(data.get("reasons", [])))
         data["reasons"] = reasons
         allowed = REASON_LABELS.get(data.get("kind"), {})

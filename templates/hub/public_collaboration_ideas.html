@@ -7,7 +7,7 @@
 {% block twitter_description %}{% if focus_key and collaborations %}Fans put this idea forward. See the proposal and cast your vote on Kraftaa.{% else %}Explore collaborations, conversations and matchups imagined by fans.{% endif %}{% endblock %}
 {% block og_url %}{{ public_base_url }}{{ request.path }}{% if focus_key and collaborations %}?focus={{ focus_key }}{% endif %}{% endblock %}
 {% block body_class %}{{ block.super }} public-collaborations-page{% endblock %}
-{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/public-collaborations.css' %}?v=portrait-webp-1"><script defer src="{% static 'js/public-collaborations.js' %}?v=portrait-fallback-1"></script>{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/public-collaborations.css' %}?v=debate-profession-3"><script defer src="{% static 'js/public-collaborations.js' %}?v=portrait-fallback-1"></script>{% endblock %}
 {% block content %}
 <main class="hub-shell public-collaborations">
   {% if not focus_key %}<header class="public-collaborations-header">
@@ -25,6 +25,8 @@
     <article class="public-collaboration-card" id="pairing-{{ card.key }}">
       <div class="public-collaboration-visual">
         <span class="public-collaboration-visual-label">{% if card.representative_images %}REPRESENTATIVE VISUALS{% else %}THE PAIRING{% endif %}</span>
+        {% if card.first_profession %}<span class="public-collaboration-profession public-collaboration-profession--first"><span class="public-collaboration-profession-label">{% if card.kind == 'debate' %}FIRST VOICE{% elif card.kind == 'fight' %}FIRST CONTENDER{% elif card.kind == 'podcast' %}GUEST{% elif card.kind == 'brand' %}BRAND{% elif card.kind == 'brands' %}FIRST BRAND{% else %}FIRST ARTIST{% endif %}</span><strong>{{ card.first_profession|capfirst }}</strong></span>{% endif %}
+        {% if card.second_profession %}<span class="public-collaboration-profession public-collaboration-profession--second"><span class="public-collaboration-profession-label">{% if card.kind == 'debate' %}SECOND VOICE{% elif card.kind == 'fight' %}SECOND CONTENDER{% elif card.kind == 'podcast' %}SHOW{% elif card.kind == 'brand' %}TALENT{% elif card.kind == 'brands' %}SECOND BRAND{% else %}SECOND ARTIST{% endif %}</span><strong>{{ card.second_profession|capfirst }}</strong></span>{% endif %}
         <div class="public-collaboration-portraits" aria-hidden="true">
           <span class="public-collaboration-avatar public-collaboration-avatar--first">{% if card.first_image %}<img src="{{ card.first_image.url }}" alt="" loading="lazy" decoding="async">{% endif %}</span>
           <span class="public-collaboration-plus{% if card.kind == 'fight' %} public-collaboration-versus{% endif %}">{% if card.kind == 'fight' %}VS{% else %}×{% endif %}</span>
@@ -35,7 +37,7 @@
         <p class="public-collaboration-kind">{% if card.kind == 'fight' %}CELEBRITY FIGHT{% elif card.kind == 'podcast' %}PODCAST OR SHOW{% elif card.kind == 'debate' %}DEBATE IDEA{% elif card.kind == 'brand' %}BRAND × TALENT{% elif card.kind == 'brands' %}BRAND × BRAND{% else %}CREATOR × CREATOR{% endif %}</p>
         <div class="public-collaboration-story{% if card.reasons %} public-collaboration-story--with-reasons{% endif %}">
           <div class="public-collaboration-story-copy"><h2>{{ card.first_name }} <span>×</span> {{ card.second_name }}</h2>
-            {% if card.kind == 'debate' and card.debate_platform %}<p class="public-collaboration-venue">Proposed venue <strong>{{ card.debate_platform }}</strong></p>{% endif %}
+            {% if card.kind == 'debate' %}<div class="public-collaboration-debate-meta">{% if card.debate_platform %}<p class="public-collaboration-venue">Proposed venue <strong>{{ card.debate_platform }}</strong></p>{% endif %}{% if card.debate_topic %}<p class="public-collaboration-topic">Proposed topic <strong>{{ card.debate_topic }}</strong></p>{% elif card.topic_pending %}<p class="public-collaboration-topic public-collaboration-topic--pending">Proposed topic <span>In review</span></p>{% endif %}</div>{% endif %}
             {% if card.approved and card.idea %}<p class="public-collaboration-idea">“{{ card.idea|truncatechars:170 }}”</p>{% elif not card.reasons or card.has_pending_detail and not card.approved %}<p class="public-collaboration-idea">The written pitch is being reviewed.</p>{% endif %}
           </div>
           {% if card.reasons %}<div class="public-collaboration-reasons" aria-label="Fan-selected reasons">{% for reason in card.reasons %}<span class="public-collaboration-reason"><svg aria-hidden="true"><use href="{% static 'images/idea-types.svg' %}#{{ reason.icon }}"></use></svg>{{ reason.label }}</span>{% endfor %}</div>{% endif %}

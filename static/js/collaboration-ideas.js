@@ -21,10 +21,16 @@
   const pairLink=page.querySelector('.collaboration-pair-link');
   const showId=page.querySelector('#id_show_directory_id');
   const secondHelp=page.querySelector('[data-second-help]');
+  const firstHelp=page.querySelector('[data-first-help]');
+  const professionTokens=['id_first_profession_token','id_second_profession_token'].map(id=>page.querySelector(`#${id}`));
   const debateVenue=page.querySelector('[data-debate-venue]');
   const debatePlatform=page.querySelector('#id_debate_platform');
   const debatePlatformId=page.querySelector('#id_debate_platform_directory_id');
   const debatePlatformWikiId=page.querySelector('#id_debate_platform_wikidata_id');
+  const debateTopicSection=page.querySelector('[data-debate-topic]');
+  const debateTopic=page.querySelector('#id_debate_topic');
+  const topicChoices=[...page.querySelectorAll('[data-topic-choice]')];
+  const topicContext=page.querySelector('[data-topic-context]');
   const vision=page.querySelector('[data-pairing-vision]');
   const visionCaption=vision?.querySelector('[data-vision-caption]');
   const visionSource=vision?.querySelector('[data-vision-source]');
@@ -56,10 +62,11 @@
     const first=inputs[0]?.value.trim()||'';
     const second=inputs[1]?.value.trim()||'';
     const stage=kind?.value==='debate'?debatePlatform?.value.trim()||'':'';
-    if(first.length<2||second.length<2||first.toLocaleLowerCase()===second.toLocaleLowerCase()||(kind?.value==='debate'&&!stage))return null;
-    return {first,second,stage,kind:kind?.value||'artists'};
+    const topic=kind?.value==='debate'?debateTopic?.value.trim()||'':'';
+    if(first.length<2||second.length<2||first.toLocaleLowerCase()===second.toLocaleLowerCase()||(kind?.value==='debate'&&(!stage||topic.length<8)))return null;
+    return {first,second,stage,topic,kind:kind?.value||'artists'};
   };
-  const pairingSignature=pair=>[pair.kind,pair.first.toLocaleLowerCase(),pair.second.toLocaleLowerCase(),pair.stage.toLocaleLowerCase()].join('|');
+  const pairingSignature=pair=>[pair.kind,pair.first.toLocaleLowerCase(),pair.second.toLocaleLowerCase(),pair.stage.toLocaleLowerCase(),pair.topic.toLocaleLowerCase()].join('|');
   const checkExistingPairing=()=>{
     clearTimeout(duplicateTimer);duplicateController?.abort();
     const pair=currentPairing();
@@ -75,7 +82,7 @@
         const response=await fetch(`${page.dataset.existingUrl}?${params}`,{signal:controller.signal,headers:{Accept:'application/json'}});
         if(!response.ok)return;
         const result=await response.json();
-        if(controller.signal.aborted||signature===dismissedPairing||pairingSignature(currentPairing()||{kind:'',first:'',second:'',stage:''})!==signature)return;
+        if(controller.signal.aborted||signature===dismissedPairing||pairingSignature(currentPairing()||{kind:'',first:'',second:'',stage:'',topic:''})!==signature)return;
         if(result.exists&&result.url&&duplicateNotice&&duplicateTitle&&duplicateLink){
           duplicateTitle.textContent=`${pair.first} × ${pair.second}`;
           duplicateLink.href=result.url;
@@ -87,6 +94,8 @@
   };
   duplicateNotice?.querySelector('[data-duplicate-dismiss]')?.addEventListener('click',()=>{const pair=currentPairing();dismissedPairing=pair?pairingSignature(pair):'';duplicateNotice.hidden=true;});
   const selectedPeople=[null,null];
+  let visionInitialized=false;
+  const professionLabel=value=>value?value.charAt(0).toLocaleUpperCase()+value.slice(1):'';
   const showPortrait=(person,index,value)=>{
     const art=person.querySelector('[data-portrait-slot]');
     if(!art)return;
@@ -136,9 +145,23 @@
     if(fightShortcut)fightShortcut.setAttribute('aria-pressed',String(isFight));
     kindNotes.forEach(note=>{note.hidden=note.dataset.kindNote!==kind?.value;});
     if(debateVenue)debateVenue.hidden=kind?.value!=='debate';
+    if(debateTopicSection)debateTopicSection.hidden=kind?.value!=='debate';
     if(submitLabel)submitLabel.textContent=isFight?'Suggest this fight':'Send my idea';
     if(pairLink)pairLink.textContent=isFight?'VS':'+';
     if(secondHelp)secondHelp.textContent=kind?.value==='podcast'?'Search Apple Podcasts, or type any show or interview name.':kind?.value==='debate'?'Search another person. No match? Use the name you typed.':'Search any person or brand. No match? Use the name you typed.';
+    const professions=inputs.map((input,index)=>{
+      const selected=selectedPeople[index];
+      const qid=page.querySelector(`#id_${index?'second':'first'}_wikidata_id`)?.value;
+      return selected?.name===input?.value.trim()&&selected?.id===qid?selected.profession||'':'';
+    });
+    if(firstHelp)firstHelp.textContent=professions[0]?`Public record: ${professionLabel(professions[0])}.`:'Search any name, including yourself. No match? Use the name you typed.';
+    if(secondHelp&&professions[1])secondHelp.textContent=`Public record: ${professionLabel(professions[1])}.`;
+    const firstGroup=professions[0]?selectedPeople[0]?.profession_group:'general';
+    const secondGroup=professions[1]?selectedPeople[1]?.profession_group:'general';
+    const topicGroup=kind?.value==='debate'&&firstGroup===secondGroup&&firstGroup!=='general'?firstGroup:'general';
+    topicChoices.forEach(choice=>{choice.hidden=choice.dataset.topicGroup!==topicGroup;});
+    if(topicContext)topicContext.textContent=topicGroup==='politics'?'Themes for two voices in public life. Bring your own question, too.':topicGroup==='music'?'Themes shaped by two music voices. Bring your own question, too.':topicGroup==='sports'?'Themes shaped by two sports voices. Bring your own question, too.':topicGroup==='business'?'Themes shaped by two business voices. Bring your own question, too.':'Pick a theme or bring a question of your own.';
+    if(visionInitialized&&debateTopic&&topicChoices.some(choice=>choice.dataset.topicChoice===debateTopic.value.trim())&&!topicChoices.some(choice=>!choice.hidden&&choice.dataset.topicChoice===debateTopic.value.trim())){debateTopic.value='';updateTopicChoices();}
     names.forEach((person,index)=>{
       const role=person.querySelector('[data-vision-role]');
       const name=person.querySelector('[data-vision-name]');
@@ -146,19 +169,26 @@
       person.dataset.visionPortrait=selected.portraits[index];
       const value=inputs[index]?.value.trim();
       if(name)name.textContent=value||selected.names[index];
+      const profession=person.querySelector('[data-vision-profession]');
+      if(profession){profession.textContent=professionLabel(professions[index]);profession.hidden=!professions[index];}
       showPortrait(person,index,value);
     });
     checkExistingPairing();
+    visionInitialized=true;
   };
   let previousKind=kind?.value;
-  kind?.addEventListener('change',()=>{if(previousKind==='podcast'||kind.value==='podcast')inputs[1].value='';previousKind=kind.value;showId.value='';page.querySelector('#id_second_wikidata_id').value='';selectedPeople[1]=null;updateVision();});
+  kind?.addEventListener('change',()=>{if(previousKind==='podcast'||kind.value==='podcast')inputs[1].value='';previousKind=kind.value;showId.value='';page.querySelector('#id_second_wikidata_id').value='';if(professionTokens[1])professionTokens[1].value='';selectedPeople[1]=null;updateVision();});
   kindChoices.forEach(choice=>choice.addEventListener('click',()=>{if(!kind||!choice.dataset.kindChoice)return;kind.value=choice.dataset.kindChoice;kind.dispatchEvent(new Event('change',{bubbles:true}));}));
+  const updateTopicChoices=()=>topicChoices.forEach(choice=>choice.setAttribute('aria-pressed',String(choice.dataset.topicChoice===debateTopic?.value.trim())));
+  topicChoices.forEach(choice=>choice.addEventListener('click',()=>{if(!debateTopic)return;debateTopic.value=choice.dataset.topicChoice;updateTopicChoices();checkExistingPairing();}));
+  debateTopic?.addEventListener('input',()=>{updateTopicChoices();checkExistingPairing();});
+  updateTopicChoices();
   reasonGroups.forEach(group=>group.addEventListener('change',event=>{
     if(event.target?.type!=='checkbox')return;
     if(group.querySelectorAll('input:checked').length>2)event.target.checked=false;
   }));
   fightShortcut?.addEventListener('click',()=>{if(kind){kind.value='fight';updateVision();kind.focus();}});
-  inputs.forEach((input,index)=>input?.addEventListener('input',()=>{selectedPeople[index]=null;updateVision();}));
+  inputs.forEach((input,index)=>input?.addEventListener('input',()=>{selectedPeople[index]=null;if(professionTokens[index])professionTokens[index].value='';updateVision();}));
   updateVision();
   page.querySelectorAll('[data-collaboration-search]').forEach((field,index)=>{
     const input=field.querySelector('input[type="text"]');
@@ -173,7 +203,7 @@
       button.type='button';
       button.className='collaboration-use-typed-name';
       button.textContent=index===1&&kind?.value==='podcast'?`Use “${typed}” as the show name`:`Use “${typed}” without a Wikidata match`;
-      button.addEventListener('click',()=>{identity.value='';if(index===1)showId.value='';selectedPeople[index]=null;results.hidden=true;input.focus();updateVision();});
+      button.addEventListener('click',()=>{identity.value='';if(professionTokens[index])professionTokens[index].value='';if(index===1)showId.value='';selectedPeople[index]=null;results.hidden=true;input.focus();updateVision();});
       results.append(button);
     };
     const show=(message)=>{results.replaceChildren();const p=document.createElement('p');p.textContent=message;results.append(p);addManualChoice();results.hidden=false;};
@@ -181,7 +211,7 @@
     input.setAttribute('aria-autocomplete','list');
     input.setAttribute('aria-controls',results.id);
     input.addEventListener('input',()=>{
-      identity.value='';if(index===1)showId.value='';clearTimeout(timer);controller?.abort();
+      identity.value='';if(professionTokens[index])professionTokens[index].value='';if(index===1)showId.value='';clearTimeout(timer);controller?.abort();
       const q=input.value.trim();
       if(q.length<2){results.hidden=true;return;}
       const isPodcast=index===1&&kind?.value==='podcast';
@@ -204,11 +234,11 @@
           data.results.forEach((match)=>{
             const button=document.createElement('button');button.type='button';
             const name=document.createElement('strong');name.textContent=match.name;
-            const description=document.createElement('small');description.textContent=isPodcast?`${match.creator||'Podcast'} · Apple Podcasts`:`${match.description||'Wikidata record'} · ${match.id}`;
+            const description=document.createElement('small');description.textContent=isPodcast?`${match.creator||'Podcast'} · Apple Podcasts`:`${match.profession||match.description||'Wikidata record'} · ${match.id}`;
             const imageUrl=isPodcast?match.artwork:match.image?.url;
             if(imageUrl){const portrait=document.createElement('img');portrait.src=imageUrl;portrait.alt='';portrait.className='collaboration-result-portrait';button.append(portrait);}
             button.append(name,description);
-            button.addEventListener('click',()=>{input.value=match.name;if(isPodcast){showId.value=match.id;identity.value='';selectedPeople[index]={name:match.name,image:{url:match.artwork}};}else{identity.value=match.id;selectedPeople[index]=match;}results.hidden=true;input.focus();updateVision();});
+            button.addEventListener('click',()=>{input.value=match.name;if(isPodcast){showId.value=match.id;identity.value='';if(professionTokens[index])professionTokens[index].value='';selectedPeople[index]={name:match.name,image:{url:match.artwork}};}else{identity.value=match.id;if(professionTokens[index])professionTokens[index].value=match.profession_token||'';selectedPeople[index]=match;}results.hidden=true;input.focus();updateVision();});
             results.append(button);
           });
           addManualChoice();results.hidden=false;

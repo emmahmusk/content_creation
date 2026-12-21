@@ -32,6 +32,13 @@ body.public-collaborations-page .festive-sky{display:none}
 .public-collaboration-card h2 span{color:var(--accent);white-space:nowrap}
 .hub-page .public-collaboration-venue{display:flex;flex-wrap:wrap;gap:5px 9px;margin:11px 0 0;color:var(--text-secondary);font-size:13px;line-height:1.35}
 .public-collaboration-venue strong{color:var(--text-primary);font-weight:650}
+.public-collaboration-debate-meta{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:11px}
+.public-collaboration-debate-meta>p{min-width:0;max-width:100%}
+.public-collaboration-debate-meta strong{overflow-wrap:anywhere}
+.hub-page .public-collaboration-debate-meta .public-collaboration-venue,.hub-page .public-collaboration-debate-meta .public-collaboration-topic{margin:0}
+.hub-page .public-collaboration-topic{display:flex;flex-wrap:wrap;gap:5px 9px;margin:5px 0 0;color:var(--text-secondary);font-size:13px;line-height:1.35}
+.public-collaboration-topic strong{min-width:0;color:var(--text-primary);font-weight:650;overflow-wrap:anywhere}
+.public-collaboration-topic--pending span{color:var(--text-secondary);font-style:italic}
 .hub-page .public-collaboration-idea{margin:13px 0 20px;color:var(--text-secondary);font-size:15px;line-height:1.45;overflow-wrap:anywhere}
 .public-collaboration-footer{display:flex;align-items:center;gap:9px;margin-top:auto;padding-top:15px;width:100%;border-top:1px solid var(--rule)}
 .public-collaboration-footer strong{color:var(--accent);font-size:24px;line-height:1}
@@ -172,3 +179,19 @@ body.public-collaborations-page .festive-sky{display:none}
 .public-collaborations-focus+.public-collaborations-search{margin-top:18px}
 .public-collaborations-focus~.public-collaborations-grid .public-collaboration-card{border-color:color-mix(in srgb,var(--accent) 48%,var(--rule));box-shadow:0 15px 50px color-mix(in srgb,var(--accent) 11%,transparent)}
 @media(max-width:600px){.public-collaborations-focus{align-items:start;flex-direction:column;padding:15px 17px;gap:10px}}
+.public-collaboration-visual{container-type:inline-size}
+.public-collaboration-profession{position:absolute;z-index:1;top:51%;display:grid;gap:3px;align-content:center;width:calc(50% - 133px);max-width:185px;min-width:0;max-height:108px;padding:8px 11px;border:1px solid color-mix(in srgb,var(--accent) 27%,var(--rule));border-radius:12px;background:color-mix(in srgb,var(--layer) 87%,transparent);box-shadow:0 8px 24px #0001;transform:translateY(-50%);backdrop-filter:blur(9px);overflow:auto}
+.public-collaboration-profession--first{left:21px;text-align:left}
+.public-collaboration-profession--second{right:21px;text-align:right}
+.public-collaboration-profession-label{color:var(--accent);font-size:8px;font-weight:800;letter-spacing:.11em;line-height:1.2}
+.public-collaboration-profession strong{color:var(--text-primary);font-size:11px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+@container(max-width:520px){
+  .public-collaboration-profession{top:auto;bottom:8px;display:flex;align-items:baseline;justify-content:center;gap:5px;width:calc(50% - 29px);max-width:none;max-height:43px;padding:5px 8px;border-radius:9px;transform:none}
+  .public-collaboration-profession--first{left:20px;text-align:left}
+  .public-collaboration-profession--second{right:20px;text-align:right}
+  .public-collaboration-profession-label{flex:none;font-size:7px}
+  .public-collaboration-profession strong{font-size:10px}
+}
+@media(max-width:1100px){.public-collaborations-grid:not(.public-collaborations-grid--single) .public-collaboration-visual:has(.public-collaboration-profession){min-height:163px}.public-collaborations-grid:not(.public-collaborations-grid--single) .public-collaboration-visual:has(.public-collaboration-profession) .public-collaboration-portraits{transform:translateY(-11px)}}
+@media(max-width:700px){.public-collaborations-grid--single .public-collaboration-visual:has(.public-collaboration-profession){min-height:163px}.public-collaborations-grid--single .public-collaboration-visual:has(.public-collaboration-profession) .public-collaboration-portraits{transform:translateY(-11px)}}
+@container(max-width:370px){.public-collaboration-profession{gap:3px}.public-collaboration-profession-label{font-size:6px}.public-collaboration-profession strong{font-size:9px}}

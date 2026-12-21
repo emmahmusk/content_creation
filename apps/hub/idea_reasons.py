@@ -31,7 +31,7 @@ REASON_GROUPS = [
         ("podcast_audience", "The right audience", "artists"),
         ("podcast_perspective", "A new perspective", "spark"),
     ]},
-    {"kind": "debate", "prompt": "What should they debate?", "placeholder": "Name the topic or the question you would ask…", "options": [
+    {"kind": "debate", "prompt": "Why would this exchange matter?", "placeholder": "What perspective or question would make it worth hearing?", "options": [
         ("debate_views", "Different viewpoints", "debate"),
         ("debate_topic", "A timely topic", "spark"),
         ("debate_fans", "Fans want answers", "artists"),

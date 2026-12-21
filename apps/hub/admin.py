@@ -176,10 +176,10 @@ from .models import CollaborationIdea
 
 @admin.register(CollaborationIdea)
 class CollaborationIdeaAdmin(admin.ModelAdmin):
-    list_display = ("first_name", "second_name", "kind", "debate_platform", "share_publicly", "public_approved", "share_visits_today", "share_visits_total", "status", "created_at")
+    list_display = ("first_name", "second_name", "kind", "debate_platform", "debate_topic", "share_publicly", "public_approved", "share_visits_today", "share_visits_total", "status", "created_at")
     list_filter = ("kind", "share_publicly", "public_approved", "status", "created_at")
-    search_fields = ("first_name", "second_name", "debate_platform", "contact_name", "email", "idea")
-    readonly_fields = ("request_key", "submitted_by", "contact_name", "email", "kind", "first_name", "first_wikidata_id", "second_name", "second_wikidata_id", "debate_platform", "debate_platform_directory_id", "debate_platform_wikidata_id", "reason_keys", "idea_detail", "idea", "share_publicly", "consented_at", "created_at", "updated_at")
+    search_fields = ("first_name", "second_name", "first_profession", "second_profession", "debate_platform", "debate_topic", "contact_name", "email", "idea")
+    readonly_fields = ("request_key", "submitted_by", "contact_name", "email", "kind", "first_name", "first_wikidata_id", "first_profession", "second_name", "second_wikidata_id", "second_profession", "debate_platform", "debate_platform_directory_id", "debate_platform_wikidata_id", "debate_topic", "reason_keys", "idea_detail", "idea", "share_publicly", "consented_at", "created_at", "updated_at")
     fields = readonly_fields + ("public_approved", "status", "internal_notes")
 
     def get_queryset(self, request):

@@ -250,7 +250,7 @@ class CollabLabViewTests(TestCase):
         response = self.client.get("/fan-room/", REMOTE_ADDR="127.0.0.1")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response["X-Robots-Tag"], "noindex, nofollow")
-        self.assertIn(b"THE 2026 COLLAB FILE", response.content)
+        self.assertIn(b"Got a favorite?", response.content)
         self.assertIn(b'class="nav-clash-pill"', response.content)
 
     def test_remote_address_can_open_public_fan_room(self):

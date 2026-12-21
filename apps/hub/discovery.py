@@ -57,6 +57,15 @@ def _plain(value, max_length=160):
     return unescape(strip_tags(str(value))).strip()[:max_length]
 
 
+def _profession_from_description(description):
+    """Use an explicit Wikidata description term when occupation claims are absent."""
+    value = (description or "").casefold()
+    for term in ("politician", "singer", "rapper", "musician", "songwriter", "actor", "actress", "boxer", "footballer", "athlete", "entrepreneur"):
+        if term in value:
+            return term
+    return ""
+
+
 def _commercial_reuse_license(name, url):
     """Only use image licenses that explicitly permit commercial reuse."""
     label = (name or "").casefold()
@@ -212,7 +221,7 @@ def search_collaboration_entities(query):
     query = " ".join(query.split())[:80]
     if len(query) < 2:
         return []
-    key = f"hub-collaboration-search:v2:{query.casefold()}"
+    key = "hub-collaboration-search:v3:" + sha256(query.casefold().encode("utf-8")).hexdigest()
     cached = cache.get(key)
     if cached is not None:
         return cached
@@ -232,20 +241,83 @@ def search_collaboration_entities(query):
                 "props": "claims", "format": "json",
             }).get("entities", {})
             filenames = {}
+            occupation_ids = {}
             for item in results:
                 claims = (entities.get(item["id"]) or {}).get("claims", {})
+                occupation_ids[item["id"]] = [
+                    claim.get("mainsnak", {}).get("datavalue", {}).get("value", {}).get("id")
+                    for claim in claims.get("P106", [])
+                ][:4]
                 image_claims = claims.get("P18", [])
                 if image_claims:
                     filename = image_claims[0].get("mainsnak", {}).get("datavalue", {}).get("value", "")
                     if isinstance(filename, str) and filename:
                         filenames[item["id"]] = filename
             images = _commons_images(list(filenames.values())) if filenames else {}
+            occupation_qids = list(dict.fromkeys(qid for ids in occupation_ids.values() for qid in ids if qid))
+            try:
+                occupation_entities = _request_json(WIKIDATA_API, {
+                    "action": "wbgetentities", "ids": "|".join(occupation_qids),
+                    "props": "labels", "languages": "en", "format": "json",
+                }).get("entities", {}) if occupation_qids else {}
+            except DiscoveryUnavailable:
+                occupation_entities = {}
             for item in results:
                 item["image"] = images.get(filenames.get(item["id"], ""))
+                labels = [_plain((occupation_entities.get(qid, {}).get("labels", {}).get("en") or {}).get("value"), 80)
+                          for qid in occupation_ids.get(item["id"], []) if qid]
+                item["profession"] = next((label for label in labels if "politician" in label.casefold()), "") or next((label for label in labels if label), "") or _profession_from_description(item["description"])
         except DiscoveryUnavailable:
             pass
+    for item in results:
+        item.setdefault("profession", _profession_from_description(item["description"]))
+        if item["profession"]:
+            cache.set(f"hub-wikidata-profession:v1:{item['id']}", item["profession"], CACHE_SECONDS)
     cache.set(key, results, CACHE_SECONDS)
     return results
+
+
+def wikidata_professions(qids):
+    """Resolve occupations for previously saved collaboration QIDs in batches."""
+    import re
+
+    ids = list(dict.fromkeys(qid for qid in qids if re.fullmatch(r"Q[1-9]\d*", qid or "")))
+    if not ids:
+        return {}
+    result = {}
+    missing = []
+    for qid in ids:
+        cached = cache.get(f"hub-wikidata-profession:v1:{qid}")
+        if cached is None:
+            missing.append(qid)
+        else:
+            result[qid] = cached
+    for start in range(0, len(missing), 30):
+        batch = missing[start:start + 30]
+        entities = _request_json(WIKIDATA_API, {
+            "action": "wbgetentities", "ids": "|".join(batch),
+            "props": "claims|descriptions", "languages": "en", "format": "json",
+        }).get("entities", {})
+        occupations = {}
+        for qid in batch:
+            entity = entities.get(qid) or {}
+            occupations[qid] = [
+                claim.get("mainsnak", {}).get("datavalue", {}).get("value", {}).get("id")
+                for claim in (entity.get("claims") or {}).get("P106", [])
+            ][:4]
+        occupation_qids = list(dict.fromkeys(oid for values in occupations.values() for oid in values if oid))
+        labels = _request_json(WIKIDATA_API, {
+            "action": "wbgetentities", "ids": "|".join(occupation_qids),
+            "props": "labels", "languages": "en", "format": "json",
+        }).get("entities", {}) if occupation_qids else {}
+        for qid in batch:
+            values = [_plain((labels.get(oid, {}).get("labels", {}).get("en") or {}).get("value"), 80)
+                      for oid in occupations[qid] if oid]
+            description = ((entities.get(qid) or {}).get("descriptions", {}).get("en") or {}).get("value", "")
+            profession = next((value for value in values if "politician" in value.casefold()), "") or next((value for value in values if value), "") or _profession_from_description(description)
+            result[qid] = profession
+            cache.set(f"hub-wikidata-profession:v1:{qid}", profession, CACHE_SECONDS)
+    return result
 
 
 DEBATE_PLACE_TERMS = (
