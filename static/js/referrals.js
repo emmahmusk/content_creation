@@ -23,7 +23,7 @@
       try {
         if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
         await navigator.clipboard.writeText(target.value);
-        if (message) message.textContent = 'Fan Scout link copied. Add the talent name before sharing.';
+        if (message) message.textContent = 'Fan Scout link copied. Disclose your reward when sharing.';
       } catch (error) {
         target.focus(); target.select();
         if (message) message.textContent = 'Link selected. Use your device’s Copy command.';

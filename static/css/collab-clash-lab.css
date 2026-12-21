@@ -312,3 +312,6 @@
 .clash-community-cta:focus-visible{outline:2px solid var(--text-primary);outline-offset:4px}
 @media(max-width:640px){.clash-community-intro{gap:12px}.clash-community-cta{min-height:43px;padding-left:15px}}
 @media(prefers-reduced-motion:reduce){.clash-community-cta{transition:none}}
+.clash-community-list,.clash-community-artists-top .clash-community-list{align-items:start}
+.clash-community-column{display:grid;align-content:start;gap:12px;min-width:0}
+@media(max-width:900px){.clash-community-list,.clash-community-artists-top .clash-community-list{display:flex;flex-direction:column}.clash-community-column{display:contents}.clash-community-artist{order:var(--rank)}}

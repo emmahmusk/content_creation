@@ -1,0 +1,54 @@
+{% extends 'hub/base.html' %}{% load static %}
+{% block title %}Community pairings and celebrity fight ideas | Kraftaa{% endblock %}
+{% block meta_description %}See creative collaborations and celebrity fights suggested by Kraftaa members. These are community ideas, not confirmed events or partnerships.{% endblock %}
+{% block body_class %}{{ block.super }} public-collaborations-page{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/public-collaborations.css' %}?v=reason-layout-1"><script defer src="{% static 'js/public-collaborations.js' %}?v=portrait-fallback-1"></script>{% endblock %}
+{% block content %}
+<main class="hub-shell public-collaborations">
+  {% if not focus_key %}<header class="public-collaborations-header">
+    <div class="public-collaborations-intro"><p class="hub-kicker">COMMUNITY IDEAS</p><h1>What if they <em>made it happen?</em></h1><p>Collaborations, conversations and matchups imagined by fans.</p></div>
+    <div class="public-collaborations-actions"><a class="hub-button" href="{% url 'hub:collaboration-idea' %}">Suggest a collaboration <span aria-hidden="true">↗</span></a><a class="public-collaborations-fight-link" href="{% url 'hub:collaboration-idea' %}?kind=fight#idea-form">Pitch a celebrity fight ↗</a></div>
+  </header>{% endif %}
+  {% if focus_key and collaborations %}<div class="public-collaborations-focus"><div><span>THE MATCHUP</span><strong>Here’s the idea already on the board.</strong><p>See how fans are voting, then add your voice.</p></div><a href="{% url 'hub:public-collaboration-ideas' %}">Browse all ideas <span aria-hidden="true">↗</span></a></div>{% endif %}
+  <form class="public-collaborations-search" action="{% url 'hub:public-collaboration-ideas' %}" method="get" role="search">
+    <label for="collaboration-search">Find a collaboration</label>
+    <div class="public-collaborations-search-controls"><input id="collaboration-search" name="q" type="search" value="{{ search_query }}" placeholder="Search people, brands, podcasts or shows" maxlength="80"><button type="submit">Search</button>{% if search_query %}<a href="{% url 'hub:public-collaboration-ideas' %}">Clear</a>{% endif %}</div>
+  </form>
+  {% if collaborations %}
+  <div class="public-collaborations-grid{% if collaborations|length == 1 %} public-collaborations-grid--single{% endif %}">
+    {% for card in collaborations %}
+    <article class="public-collaboration-card" id="pairing-{{ card.key }}">
+      <div class="public-collaboration-visual">
+        <span class="public-collaboration-visual-label">{% if card.representative_images %}REPRESENTATIVE VISUALS{% else %}THE PAIRING{% endif %}</span>
+        <div class="public-collaboration-portraits" aria-hidden="true">
+          <span class="public-collaboration-avatar public-collaboration-avatar--first">{% if card.first_image %}<img src="{{ card.first_image.url }}" alt="" loading="lazy" decoding="async">{% endif %}</span>
+          <span class="public-collaboration-plus{% if card.kind == 'fight' %} public-collaboration-versus{% endif %}">{% if card.kind == 'fight' %}VS{% else %}×{% endif %}</span>
+          <span class="public-collaboration-avatar public-collaboration-avatar--second{% if card.kind == 'podcast' %} public-collaboration-avatar--show{% endif %}">{% if card.second_image %}<img src="{{ card.second_image.url }}" alt="" loading="lazy" decoding="async">{% endif %}</span>
+        </div>
+      </div>
+      <div class="public-collaboration-content">
+        <p class="public-collaboration-kind">{% if card.kind == 'fight' %}CELEBRITY FIGHT{% elif card.kind == 'podcast' %}PODCAST OR SHOW{% elif card.kind == 'debate' %}DEBATE IDEA{% elif card.kind == 'brand' %}BRAND × TALENT{% elif card.kind == 'brands' %}BRAND × BRAND{% else %}CREATOR × CREATOR{% endif %}</p>
+        <div class="public-collaboration-story{% if card.reasons %} public-collaboration-story--with-reasons{% endif %}">
+          <div class="public-collaboration-story-copy"><h2>{{ card.first_name }} <span>×</span> {{ card.second_name }}</h2>
+            {% if card.kind == 'debate' and card.debate_platform %}<p class="public-collaboration-venue">Proposed venue <strong>{{ card.debate_platform }}</strong></p>{% endif %}
+            {% if card.approved and card.idea %}<p class="public-collaboration-idea">“{{ card.idea|truncatechars:170 }}”</p>{% elif not card.reasons or card.has_pending_detail and not card.approved %}<p class="public-collaboration-idea">The written pitch is being reviewed.</p>{% endif %}
+          </div>
+          {% if card.reasons %}<div class="public-collaboration-reasons" aria-label="Fan-selected reasons">{% for reason in card.reasons %}<span class="public-collaboration-reason"><svg aria-hidden="true"><use href="{% static 'images/idea-types.svg' %}#{{ reason.icon }}"></use></svg>{{ reason.label }}</span>{% endfor %}</div>{% endif %}
+        </div>
+        <div class="public-collaboration-footer"><div class="public-collaboration-support"><strong>{{ card.count }}</strong><span>{% if card.count == 1 %}member suggested this{% else %}members suggested this{% endif %}</span></div>
+          {% if request.user.is_authenticated %}<div class="public-collaboration-votes"><form method="post" action="{% url 'hub:public-collaboration-vote' %}">{% csrf_token %}<input type="hidden" name="pairing_key" value="{{ card.key }}"><input type="hidden" name="q" value="{{ search_query }}"><input type="hidden" name="focus" value="{{ focus_key }}"><input type="hidden" name="choice" value="up"><button type="submit" aria-label="Upvote {{ card.first_name }} and {{ card.second_name }}" aria-pressed="{% if card.member_vote == 1 %}true{% else %}false{% endif %}"><span class="public-collaboration-vote-icon" aria-hidden="true">👍</span><span>{{ card.upvotes }}</span></button></form><form method="post" action="{% url 'hub:public-collaboration-vote' %}">{% csrf_token %}<input type="hidden" name="pairing_key" value="{{ card.key }}"><input type="hidden" name="q" value="{{ search_query }}"><input type="hidden" name="focus" value="{{ focus_key }}"><input type="hidden" name="choice" value="down"><button type="submit" aria-label="Downvote {{ card.first_name }} and {{ card.second_name }}" aria-pressed="{% if card.member_vote == -1 %}true{% else %}false{% endif %}"><span class="public-collaboration-vote-icon" aria-hidden="true">👎</span><span>{{ card.downvotes }}</span></button></form></div>{% else %}<div class="public-collaboration-votes public-collaboration-votes--signed-out"><span aria-label="{{ card.upvotes }} upvotes"><span class="public-collaboration-vote-icon" aria-hidden="true">👍</span>{{ card.upvotes }}</span><span aria-label="{{ card.downvotes }} downvotes"><span class="public-collaboration-vote-icon" aria-hidden="true">👎</span>{{ card.downvotes }}</span><a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">Log in to vote</a></div>{% endif %}
+        </div>
+        {% if card.first_image.source_url or card.second_image.source_url %}<p class="public-collaboration-credit">Portrait credits: {% if card.first_image.source_url %}<a href="{{ card.first_image.source_url }}" target="_blank" rel="noopener noreferrer">{{ card.first_image.author }} · {{ card.first_image.license }}</a>{% endif %}{% if card.first_image.source_url and card.second_image.source_url %} / {% endif %}{% if card.second_image.source_url %}<a href="{{ card.second_image.source_url }}" target="_blank" rel="noopener noreferrer">{{ card.second_image.author }} · {{ card.second_image.license }}</a>{% endif %}</p>{% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="public-collaborations-empty">
+    <div class="public-collaborations-empty-copy">{% if search_query %}<p class="public-collaborations-empty-label">NO MATCHES</p><h2>Try another name.</h2><p>There are no public ideas matching “{{ search_query }}”.</p><a href="{% url 'hub:public-collaboration-ideas' %}">See all ideas <span aria-hidden="true">↗</span></a>{% else %}<p class="public-collaborations-empty-label">THE BOARD IS OPEN</p><h2>Make the first move.</h2><p>No ideas have been published yet. Put your dream pairing in the room.</p><a href="{% url 'hub:collaboration-idea' %}">Share an idea <span aria-hidden="true">↗</span></a>{% endif %}</div>
+    <div class="public-collaborations-empty-art" aria-hidden="true"><span class="public-collaborations-empty-disc public-collaborations-empty-disc-first"></span><span class="public-collaborations-empty-mark"><img src="{% static 'images/kraftaa-symbol.png' %}" alt=""></span><span class="public-collaborations-empty-disc public-collaborations-empty-disc-second"></span></div>
+  </div>
+  {% endif %}
+  <p class="public-collaborations-note">Shared pairings appear now; written pitches appear after review. These are proposals, not confirmed partnerships or events. Counts represent distinct members.</p>
+</main>
+{% endblock %}

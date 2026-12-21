@@ -207,6 +207,9 @@ class CollaborationIdea(models.Model):
         ARTISTS = "artists", "Artist + artist"
         BRAND = "brand", "Brand + artist, celebrity or creator"
         BRANDS = "brands", "Brand + brand"
+        FIGHT = "fight", "Celebrity fight in the ring"
+        PODCAST = "podcast", "Podcast, show or interview"
+        DEBATE = "debate", "Intellectual debate"
 
     class Status(models.TextChoices):
         NEW = "new", "New suggestion"
@@ -224,7 +227,18 @@ class CollaborationIdea(models.Model):
     second_name = models.CharField(max_length=160)
     first_wikidata_id = models.CharField(max_length=24, blank=True)
     second_wikidata_id = models.CharField(max_length=24, blank=True)
+    first_portrait = models.JSONField(default=dict, blank=True)
+    second_portrait = models.JSONField(default=dict, blank=True)
+    show_directory_id = models.CharField(max_length=32, blank=True)
+    debate_platform = models.CharField(max_length=160, blank=True)
+    debate_platform_directory_id = models.CharField(max_length=32, blank=True)
+    debate_platform_wikidata_id = models.CharField(max_length=24, blank=True)
     idea = models.TextField(max_length=3000)
+    reason_keys = models.JSONField(default=list, blank=True, help_text="Selected category prompts shown on the public board.")
+    idea_detail = models.TextField(max_length=3000, blank=True, help_text="The submitter's own words, shown only after review.")
+    share_publicly = models.BooleanField(default=False, help_text="The submitter agreed to show this pairing and idea publicly.")
+    public_preview = models.BooleanField(default=False, help_text="The submitter agreed to show the pairing and support count before the written idea is reviewed.")
+    public_approved = models.BooleanField(default=False, help_text="Show this suggestion on the public collaboration board after review.")
     consented_at = models.DateTimeField()
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -236,3 +250,18 @@ class CollaborationIdea(models.Model):
 
     def __str__(self):
         return f"{self.first_name} + {self.second_name}"
+
+
+class CollaborationIdeaVote(models.Model):
+    class Choice(models.IntegerChoices):
+        UP = 1, "Upvote"
+        DOWN = -1, "Downvote"
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    pairing_key = models.CharField(max_length=64, db_index=True)
+    choice = models.SmallIntegerField(choices=Choice.choices)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["user", "pairing_key"], name="unique_collaboration_vote_per_user")]

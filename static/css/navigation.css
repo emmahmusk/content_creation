@@ -60,6 +60,8 @@ body .compact-nav .nav-hub-tabs{display:grid;grid-template-columns:repeat(3,1fr)
 body .compact-nav .nav-hub-tabs button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--text-secondary);font-family:inherit;font-size:12px;font-weight:600;cursor:pointer}
 body .compact-nav .nav-hub-tabs button[aria-selected=true]{border-color:color-mix(in srgb,var(--accent) 40%,var(--rule));background:color-mix(in srgb,var(--accent) 13%,var(--layer));color:var(--text-primary)}
 body .compact-nav .nav-hub-tabs button[aria-selected=true] span{color:var(--accent)}
+body .compact-nav .nav-hub-tabs button svg{display:block;width:20px;height:20px;flex:none;color:var(--text-secondary)}
+body .compact-nav .nav-hub-tabs button[aria-selected=true] svg{color:var(--accent)}
 body .compact-nav .nav-hub-tabs button:focus-visible,body .compact-nav .nav-hub-panel a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 body .compact-nav .nav-hub-path[hidden]{display:none}
 body .compact-nav .nav-hub-path-intro{margin:0 0 12px;padding:0 5px;color:var(--text-secondary);font-size:12px;line-height:1.45}

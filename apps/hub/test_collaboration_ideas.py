@@ -1,11 +1,28 @@
 import uuid
+import re
 from unittest.mock import patch
-from django.test import TestCase
+from django.contrib.auth import get_user_model
+from django.test import Client, TestCase
 from django.urls import reverse
-from .models import CollaborationIdea, BrandBrief
+from django.utils import timezone
+from .models import CollaborationIdea, CollaborationIdeaVote, BrandBrief
 
 
 class CollaborationIdeaFlowTests(TestCase):
+    def test_public_community_pitches_link_is_in_signed_out_explore_menu(self):
+        response = self.client.get(reverse("hub:collaboration-idea"))
+        self.assertContains(response, "Community pitches")
+        self.assertContains(response, reverse("hub:public-collaboration-ideas"))
+        self.assertEqual(self.client.get(reverse("hub:public-collaboration-ideas")).status_code, 200)
+
+    @patch("apps.hub.views.search_people", return_value=[])
+    def test_public_talent_search_invites_missing_creator_to_register(self, search):
+        response = self.client.get(reverse("hub:artist-opportunities"), {"q": "New Performer"})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "New Performer isn’t showing up yet.")
+        self.assertContains(response, "Get started with your profile")
+        self.assertContains(response, reverse("register") + "?next=" + reverse("hub:creator-profile"))
+
     def payload(self, **overrides):
         data = dict(request_key=str(uuid.uuid4()), kind="artists", first_name="Tems", second_name="Rihanna", idea="A joint acoustic performance", contact_name="A fan", email="fan@example.com", consent="on")
         data.update(overrides)
@@ -27,6 +44,55 @@ class CollaborationIdeaFlowTests(TestCase):
         self.assertEqual(self.client.post(url, self.payload()).status_code, 400)
         self.assertEqual(CollaborationIdea.objects.count(), 1)
 
+    @patch("apps.hub.public_collaborations.wikidata_portraits", return_value={})
+    def test_existing_public_pairing_shows_notice_and_opens_exact_vote_card(self, portraits):
+        from .public_collaborations import pairing_key
+
+        CollaborationIdea.objects.create(kind="artists", first_name="Tems", second_name="Rihanna",
+                                         idea="A shared stage", contact_name="A fan", email="first@example.com",
+                                         consented_at=timezone.now(), share_publicly=True, public_preview=True)
+        key = pairing_key("artists", "Tems", "Rihanna")
+        response = self.client.post(reverse("hub:collaboration-idea"),
+                                    self.payload(first_name=" rihanna ", second_name="TEMS"))
+        self.assertEqual(response.status_code, 409)
+        self.assertContains(response, "ALREADY IN THE ROOM", status_code=409)
+        self.assertContains(response, f"?focus={key}", status_code=409)
+        self.assertEqual(CollaborationIdea.objects.count(), 1)
+        preflight = self.client.get(reverse("hub:existing-collaboration-idea"),
+                                    {"kind": "artists", "first": "Rihanna", "second": "Tems"})
+        self.assertTrue(preflight.json()["exists"])
+        self.assertEqual(preflight.json()["url"], f"{reverse('hub:public-collaboration-ideas')}?focus={key}")
+        board = self.client.get(reverse("hub:public-collaboration-ideas"), {"focus": key})
+        self.assertEqual(len(board.context["collaborations"]), 1)
+        self.assertContains(board, f'id="pairing-{key}"')
+        self.assertContains(board, "Browse all ideas")
+        user = get_user_model().objects.create_user(username="focused_voter", password="test-password-123")
+        self.client.force_login(user)
+        voted = self.client.post(reverse("hub:public-collaboration-vote"),
+                                 {"pairing_key": key, "choice": "up", "focus": key})
+        self.assertEqual(voted.url, f"{reverse('hub:public-collaboration-ideas')}?focus={key}")
+
+    def test_private_suggestion_is_not_exposed_by_duplicate_check(self):
+        CollaborationIdea.objects.create(kind="artists", first_name="Tems", second_name="Rihanna",
+                                         idea="Private idea", contact_name="A fan", email="first@example.com",
+                                         consented_at=timezone.now(), share_publicly=False)
+        preflight = self.client.get(reverse("hub:existing-collaboration-idea"),
+                                    {"kind": "artists", "first": "Tems", "second": "Rihanna"})
+        self.assertFalse(preflight.json()["exists"])
+        response = self.client.post(reverse("hub:collaboration-idea"), self.payload(share_publicly="on"))
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(CollaborationIdea.objects.count(), 2)
+
+    def test_debate_stage_is_part_of_duplicate_match(self):
+        CollaborationIdea.objects.create(kind="debate", first_name="Tems", second_name="Rihanna",
+                                         debate_platform="YouTube Live", idea="A debate", contact_name="A fan",
+                                         email="first@example.com", consented_at=timezone.now(),
+                                         share_publicly=True, public_preview=True)
+        response = self.client.post(reverse("hub:collaboration-idea"),
+                                    self.payload(kind="debate", debate_platform="X Spaces"))
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(CollaborationIdea.objects.count(), 2)
+
     def test_consent_and_distinct_names_required(self):
         url = reverse("hub:collaboration-idea")
         for data in [self.payload(consent=""), self.payload(second_name="tems"), self.payload(kind="invalid")]:
@@ -46,3 +112,335 @@ class CollaborationIdeaFlowTests(TestCase):
         self.assertEqual(response.status_code, 302)
         idea = CollaborationIdea.objects.get()
         self.assertEqual((idea.first_wikidata_id, idea.second_wikidata_id), ("Q123", "Q456"))
+
+    @patch("apps.hub.podcast_directory.search_podcasts")
+    def test_podcast_search_and_manual_show_submission(self, search):
+        search.return_value = [{"id": "123", "name": "A real show", "creator": "A host", "artwork": ""}]
+        results = self.client.get(reverse("hub:podcast-search"), {"q": "real show"})
+        self.assertEqual(results.json()["results"][0]["name"], "A real show")
+        self.assertEqual(self.client.get(reverse("hub:podcast-search"), {"q": "r"}).json()["results"], [])
+        self.assertEqual(self.client.post(reverse("hub:collaboration-idea"), self.payload(kind="podcast", first_name="Tems", second_name="A real show", second_wikidata_id="", show_directory_id="123")).status_code, 302)
+        idea = CollaborationIdea.objects.get()
+        self.assertEqual(idea.show_directory_id, "123")
+        self.assertEqual(idea.second_name, "A real show")
+
+    @patch("apps.hub.views.search_debate_places")
+    def test_debate_stage_search_returns_wikidata_places(self, search):
+        search.return_value = [{"id": "Q123", "name": "Oxford Union", "description": "debating society", "url": "https://www.wikidata.org/wiki/Q123"}]
+        response = self.client.get(reverse("hub:debate-place-search"), {"q": "Oxford Union"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["results"][0]["name"], "Oxford Union")
+        self.assertEqual(self.client.get(reverse("hub:debate-place-search"), {"q": "O"}).json()["results"], [])
+
+    @patch("apps.hub.discovery._request_json")
+    def test_debate_stage_search_filters_out_people(self, request_json):
+        from .discovery import search_debate_places
+        request_json.return_value = {"search": [
+            {"id": "Q123", "label": "Oxford Union", "description": "debating society"},
+            {"id": "Q124", "label": "An Artist", "description": "Nigerian singer"},
+            {"id": "Q125", "label": "World Economic Forum", "description": "international organization"},
+        ]}
+        results = search_debate_places("unique venue filter check")
+        self.assertEqual([row["name"] for row in results], ["Oxford Union", "World Economic Forum"])
+
+    def test_debate_uses_person_search_and_not_show_id(self):
+        response = self.client.post(reverse("hub:collaboration-idea"), self.payload(kind="debate", show_directory_id="123", debate_platform="YouTube Live"))
+        self.assertEqual(response.status_code, 302)
+        idea = CollaborationIdea.objects.get()
+        self.assertEqual(idea.kind, CollaborationIdea.Kind.DEBATE)
+        self.assertEqual(idea.show_directory_id, "")
+        self.assertEqual(idea.debate_platform, "YouTube Live")
+
+    def test_debate_requires_a_venue_and_saves_a_selected_show(self):
+        url = reverse("hub:collaboration-idea")
+        self.assertContains(self.client.get(url, {"kind": "debate"}), "Where should the debate happen?")
+        missing = self.client.post(url, self.payload(kind="debate"))
+        self.assertContains(missing, "Choose where you would like this debate to happen.", status_code=400)
+        saved = self.client.post(url, self.payload(kind="debate", debate_platform="The HonestBunch Podcast", debate_platform_directory_id="123"))
+        self.assertEqual(saved.status_code, 302)
+        idea = CollaborationIdea.objects.get()
+        self.assertEqual((idea.debate_platform, idea.debate_platform_directory_id), ("The HonestBunch Podcast", "123"))
+        self.assertContains(self.client.get(reverse("hub:collaboration-idea-received")), "The HonestBunch Podcast")
+
+    def test_debate_saves_selected_wikidata_stage(self):
+        response = self.client.post(reverse("hub:collaboration-idea"), self.payload(
+            kind="debate", debate_platform="Oxford Union", debate_platform_wikidata_id="Q123"))
+        self.assertEqual(response.status_code, 302)
+        idea = CollaborationIdea.objects.get()
+        self.assertEqual((idea.debate_platform, idea.debate_platform_wikidata_id), ("Oxford Union", "Q123"))
+
+    @patch("apps.hub.public_collaborations.wikidata_portraits", return_value={})
+    def test_debate_venues_are_distinct_and_searchable_on_public_board(self, portraits):
+        base = dict(kind="debate", first_name="Tems", second_name="Rihanna", idea="A conversation",
+                    contact_name="A fan", consented_at=timezone.now(), share_publicly=True, public_approved=True)
+        CollaborationIdea.objects.create(**base, email="one@example.com", debate_platform="YouTube Live")
+        CollaborationIdea.objects.create(**base, email="two@example.com", debate_platform="X Spaces")
+        board = self.client.get(reverse("hub:public-collaboration-ideas"))
+        self.assertEqual(len(board.context["collaborations"]), 2)
+        self.assertContains(board, "YouTube Live")
+        self.assertContains(board, "X Spaces")
+        filtered = self.client.get(reverse("hub:public-collaboration-ideas"), {"q": "YouTube"})
+        self.assertEqual(len(filtered.context["collaborations"]), 1)
+        self.assertContains(filtered, "YouTube Live")
+
+    def test_category_reasons_build_a_pitch_without_free_text(self):
+        response = self.client.post(reverse("hub:collaboration-idea"), self.payload(
+            kind="podcast", second_name="A show", idea="", reasons=["podcast_story", "podcast_questions"],
+        ))
+        self.assertEqual(response.status_code, 302)
+        idea = CollaborationIdea.objects.get()
+        self.assertEqual(idea.idea, "A story worth hearing; Questions fans have.")
+        self.assertEqual(idea.reason_keys, ["podcast_story", "podcast_questions"])
+        self.assertEqual(idea.idea_detail, "")
+
+    def test_each_idea_type_has_its_own_visible_description(self):
+        descriptions = {
+            "artists": "song, live set or shared story",
+            "brand": "campaign this brand and talent",
+            "brands": "product, event or campaign",
+            "fight": "both people’s agreement and professional organization",
+            "podcast": "A guest, a host and a conversation",
+            "debate": "platform, event or venue for the exchange",
+        }
+        for kind, phrase in descriptions.items():
+            with self.subTest(kind=kind):
+                html = self.client.get(reverse("hub:collaboration-idea"), {"kind": kind}).content.decode()
+                note = re.search(rf'<p data-kind-note="{kind}"([^>]*)>(.*?)</p>', html, re.S)
+                self.assertIsNotNone(note)
+                self.assertNotIn("hidden", note.group(1))
+                self.assertIn(phrase, note.group(2))
+                for other in descriptions.keys() - {kind}:
+                    inactive = re.search(rf'<p data-kind-note="{other}"([^>]*)>', html)
+                    self.assertIn("hidden", inactive.group(1))
+
+    @patch("apps.hub.public_collaborations.wikidata_portraits", return_value={})
+    def test_public_board_shows_selected_reasons_before_written_angle_is_approved(self, portraits):
+        response = self.client.post(reverse("hub:collaboration-idea"), self.payload(
+            reasons=["artists_sound", "artists_stage"], idea="A rooftop concert", share_publicly="on",
+        ))
+        self.assertEqual(response.status_code, 302)
+        idea = CollaborationIdea.objects.get()
+        self.assertEqual(idea.reason_keys, ["artists_sound", "artists_stage"])
+        self.assertEqual(idea.idea_detail, "A rooftop concert")
+        board_url = reverse("hub:public-collaboration-ideas")
+        pending = self.client.get(board_url)
+        self.assertContains(pending, "A fresh sound")
+        self.assertContains(pending, "A live moment")
+        self.assertContains(pending, "The written pitch is being reviewed.")
+        self.assertNotContains(pending, "A rooftop concert")
+        idea.public_approved = True
+        idea.save(update_fields=["public_approved"])
+        approved = self.client.get(board_url)
+        self.assertContains(approved, "A rooftop concert")
+        self.assertNotContains(approved, "A fresh sound; A live moment. A rooftop concert")
+
+    @patch("apps.hub.public_collaborations.wikidata_portraits", return_value={})
+    def test_reason_badges_follow_all_idea_categories(self, portraits):
+        selections = (
+            ("artists", "artists_sound", "A fresh sound"),
+            ("brand", "brand_fit", "Natural brand fit"),
+            ("brands", "brands_product", "A joint product"),
+            ("fight", "fight_rivalry", "A compelling rivalry"),
+            ("podcast", "podcast_story", "A story worth hearing"),
+            ("debate", "debate_views", "Different viewpoints"),
+        )
+        for index, (kind, key, label) in enumerate(selections):
+            CollaborationIdea.objects.create(kind=kind, first_name=f"First {index}", second_name=f"Second {index}",
+                                             debate_platform="YouTube Live" if kind == "debate" else "",
+                                             idea=label, reason_keys=[key], contact_name="A fan",
+                                             email=f"fan{index}@example.com", consented_at=timezone.now(),
+                                             share_publicly=True, public_preview=True)
+        board = self.client.get(reverse("hub:public-collaboration-ideas"))
+        self.assertEqual(len(board.context["collaborations"]), len(selections))
+        for _, _, label in selections:
+            self.assertContains(board, label)
+
+    def test_reasons_must_match_category_and_stay_concise(self):
+        url = reverse("hub:collaboration-idea")
+        wrong = self.client.post(url, self.payload(kind="debate", idea="", reasons=["podcast_story"]))
+        self.assertEqual(wrong.status_code, 400)
+        self.assertContains(wrong, "Choose reasons for the selected idea type.", status_code=400)
+        many = self.client.post(url, self.payload(kind="debate", idea="", reasons=["debate_views", "debate_topic", "debate_fans"]))
+        self.assertEqual(many.status_code, 400)
+        self.assertContains(many, "Choose up to two reasons.", status_code=400)
+        self.assertFalse(CollaborationIdea.objects.exists())
+
+    @patch("apps.hub.podcast_directory.lookup_podcast_artwork", return_value="https://example.com/show-cover.jpg")
+    @patch("apps.hub.discovery.wikidata_portraits", return_value={})
+    def test_receipt_resolves_selected_show_cover(self, portraits, artwork):
+        data = self.payload(kind="podcast", second_name="The HonestBunch Podcast", second_wikidata_id="", show_directory_id="123")
+        self.client.post(reverse("hub:collaboration-idea"), data)
+        receipt = self.client.get(reverse("hub:collaboration-idea-received"))
+        self.assertContains(receipt, "https://example.com/show-cover.jpg")
+        self.assertContains(receipt, "PROPOSED APPEARANCE")
+        artwork.assert_called_once_with("123")
+
+    @patch("apps.hub.podcast_directory.lookup_podcast_artwork", side_effect=OSError)
+    @patch("apps.hub.discovery.wikidata_portraits", return_value={})
+    def test_receipt_uses_show_placeholder_when_directory_is_unavailable(self, portraits, artwork):
+        self.client.post(reverse("hub:collaboration-idea"), self.payload(kind="podcast", second_name="A show", show_directory_id="123"))
+        receipt = self.client.get(reverse("hub:collaboration-idea-received"))
+        self.assertContains(receipt, "show-placeholder.svg")
+
+    @patch("apps.hub.podcast_directory.search_podcasts", return_value=[{"name": "A show", "artwork": "https://example.com/exact-cover.jpg"}])
+    @patch("apps.hub.discovery.wikidata_portraits", return_value={})
+    def test_receipt_can_resolve_exact_typed_show(self, portraits, search):
+        self.client.post(reverse("hub:collaboration-idea"), self.payload(kind="podcast", second_name="A show"))
+        receipt = self.client.get(reverse("hub:collaboration-idea-received"))
+        self.assertContains(receipt, "https://example.com/exact-cover.jpg")
+
+    def test_public_sharing_choice_previews_pairing_without_publishing_pitch(self):
+        response = self.client.post(reverse("hub:collaboration-idea"), self.payload(share_publicly="on"))
+        self.assertEqual(response.status_code, 302)
+        idea = CollaborationIdea.objects.get()
+        self.assertTrue(idea.share_publicly)
+        self.assertTrue(idea.public_preview)
+        self.assertFalse(idea.public_approved)
+        with patch("apps.hub.public_collaborations.wikidata_portraits", return_value={}):
+            board = self.client.get(reverse("hub:public-collaboration-ideas"))
+        self.assertContains(board, "Tems")
+        self.assertContains(board, "Rihanna")
+        self.assertContains(board, "The written pitch is being reviewed.")
+        self.assertNotContains(board, "A joint acoustic performance")
+        self.assertNotContains(board, "fan@example.com")
+
+    @patch("apps.hub.discovery.wikidata_portraits", return_value={})
+    @patch("apps.hub.public_collaborations.wikidata_portraits", return_value={})
+    def test_fight_uses_the_same_reviewed_idea_flow(self, board_portraits, receipt_portraits):
+        url = reverse("hub:collaboration-idea")
+        choice = self.client.get(url, {"kind": "fight"})
+        self.assertEqual(choice.status_code, 200)
+        self.assertContains(choice, 'value="fight" selected')
+        self.assertContains(choice, "Celebrity fight")
+        self.assertContains(choice, 'data-kind-choice="podcast"')
+        self.assertContains(choice, 'data-kind-choice="debate"')
+        self.assertContains(choice, 'data-idea-canvas')
+        self.assertContains(choice, 'data-canvas-icon')
+        response = self.client.post(url, self.payload(kind="fight", first_name="Celebrity A", second_name="Celebrity B", share_publicly="on"))
+        self.assertRedirects(response, reverse("hub:collaboration-idea-received"))
+        idea = CollaborationIdea.objects.get()
+        self.assertEqual(idea.kind, CollaborationIdea.Kind.FIGHT)
+        self.assertTrue(idea.share_publicly)
+        self.assertTrue(idea.public_preview)
+        self.assertFalse(idea.public_approved)
+        self.assertContains(self.client.get(reverse("hub:collaboration-idea-received")), "PROPOSED RING MATCHUP")
+        board_url = reverse("hub:public-collaboration-ideas")
+        pending = self.client.get(board_url)
+        self.assertContains(pending, "Celebrity A")
+        self.assertContains(pending, "The written pitch is being reviewed.")
+        idea.public_approved = True
+        idea.save(update_fields=["public_approved"])
+        published = self.client.get(board_url)
+        self.assertContains(published, "CELEBRITY FIGHT")
+        self.assertContains(published, "Celebrity A")
+        self.assertContains(published, "Celebrity B")
+
+    @patch("apps.hub.discovery.wikidata_portraits", return_value={})
+    def test_receipt_shows_only_the_current_sessions_pairing(self, portraits):
+        url = reverse("hub:collaboration-idea-received")
+        self.assertNotContains(self.client.get(url), "Tems")
+        self.client.post(reverse("hub:collaboration-idea"), self.payload())
+        response = self.client.get(url)
+        self.assertContains(response, "Tems")
+        self.assertContains(response, "Rihanna")
+        self.assertNotContains(response, "fan@example.com")
+        self.assertNotContains(response, "01 / IDEA RECEIVED")
+        self.assertNotContains(response, "collaboration-received-status-dot")
+        self.assertContains(response, "Possible introduction")
+
+    @patch("apps.hub.public_collaborations.wikidata_portraits", return_value={})
+    def test_public_board_requires_opt_in_and_review_and_counts_distinct_people(self, portraits):
+        base = dict(kind="artists", first_name="Tems", second_name="Rihanna", idea="A joint performance",
+                    contact_name="Private fan", email="fan@example.com", consented_at=timezone.now())
+        CollaborationIdea.objects.create(**base, share_publicly=True, public_approved=True)
+        CollaborationIdea.objects.create(**{**base, "first_name": "Rihanna", "second_name": "Tems", "email": "FAN@example.com"}, share_publicly=True, public_approved=True)
+        CollaborationIdea.objects.create(**{**base, "email": "another@example.com"}, share_publicly=True, public_approved=True)
+        CollaborationIdea.objects.create(**{**base, "email": "private@example.com", "idea": "Private text"}, share_publicly=False, public_approved=True)
+        CollaborationIdea.objects.create(**{**base, "email": "unreviewed@example.com", "idea": "Unreviewed text"}, share_publicly=True)
+        response = self.client.get(reverse("hub:public-collaboration-ideas"))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.context["collaborations"]), 1)
+        self.assertEqual(response.context["collaborations"][0]["count"], 2)
+        self.assertContains(response, "Tems")
+        self.assertNotContains(response, "fan@example.com")
+        self.assertNotContains(response, "Private text")
+        self.assertNotContains(response, "Unreviewed text")
+
+    @patch("apps.hub.public_collaborations.wikidata_portraits", return_value={})
+    def test_public_board_searches_pairings_and_shows_no_match_state(self, portraits):
+        base = dict(kind="podcast", first_name="Anthony Joshua", second_name="A Conversation Show",
+                    idea="A long interview", contact_name="A fan", email="fan@example.com",
+                    consented_at=timezone.now(), share_publicly=True, public_approved=True)
+        CollaborationIdea.objects.create(**base)
+        board_url = reverse("hub:public-collaboration-ideas")
+        for term in ("Anthony", "conversation", "podcast", "interview"):
+            self.assertContains(self.client.get(board_url, {"q": term}), "A Conversation Show")
+        missing = self.client.get(board_url, {"q": "Davido"})
+        self.assertContains(missing, "Try another name.")
+        self.assertNotContains(missing, "A Conversation Show")
+
+    @patch("apps.hub.public_collaborations.wikidata_portraits", side_effect=Exception("Portrait lookup should not run"))
+    def test_public_board_uses_saved_portrait_when_discovery_is_unavailable(self, portraits):
+        image = {"url": "https://upload.wikimedia.org/example.jpg", "source_url": "https://commons.wikimedia.org/wiki/File:Example.jpg", "author": "Example photographer", "license": "CC BY 4.0"}
+        CollaborationIdea.objects.create(kind="artists", first_name="Tems", second_name="Rihanna",
+                                         first_wikidata_id="Q123", first_portrait=image, idea="A joint performance",
+                                         contact_name="A fan", email="fan@example.com", consented_at=timezone.now(),
+                                         share_publicly=True, public_approved=True)
+        response = self.client.get(reverse("hub:public-collaboration-ideas"))
+        self.assertContains(response, image["url"])
+        self.assertContains(response, "REPRESENTATIVE VISUALS")
+        self.assertContains(response, "public-collaboration-avatar--second")
+        portraits.assert_not_called()
+
+    @patch("apps.hub.public_collaborations.wikidata_portraits")
+    def test_public_board_saves_resolved_portraits_for_later_visits(self, portraits):
+        image = {"url": "https://upload.wikimedia.org/example.jpg", "source_url": "https://commons.wikimedia.org/wiki/File:Example.jpg", "author": "Example photographer", "license": "CC BY 4.0"}
+        portraits.return_value = {"Q123": image}
+        idea = CollaborationIdea.objects.create(kind="artists", first_name="Tems", second_name="Rihanna",
+                                                first_wikidata_id="Q123", idea="A joint performance",
+                                                contact_name="A fan", email="fan@example.com", consented_at=timezone.now(),
+                                                share_publicly=True, public_approved=True)
+        board_url = reverse("hub:public-collaboration-ideas")
+        self.assertContains(self.client.get(board_url), image["url"])
+        idea.refresh_from_db()
+        self.assertEqual(idea.first_portrait, image)
+        self.assertContains(self.client.get(board_url), image["url"])
+        portraits.assert_called_once()
+
+    @patch("apps.hub.public_collaborations.wikidata_portraits", return_value={})
+    def test_one_vote_per_member_can_switch_or_remove_and_requires_login(self, portraits):
+        CollaborationIdea.objects.create(kind="artists", first_name="Tems", second_name="Rihanna",
+                                         idea="A joint performance", contact_name="A fan", email="fan@example.com",
+                                         consented_at=timezone.now(), share_publicly=True, public_approved=True)
+        board_url = reverse("hub:public-collaboration-ideas")
+        key = self.client.get(board_url).context["collaborations"][0]["key"]
+        vote_url = reverse("hub:public-collaboration-vote")
+        self.assertEqual(self.client.post(vote_url, {"pairing_key": key, "choice": "up"}).status_code, 302)
+        self.assertEqual(CollaborationIdeaVote.objects.count(), 0)
+        user = get_user_model().objects.create_user(username="idea_voter", email="voter@example.com", password="test-password-123")
+        self.client.force_login(user)
+        self.client.post(vote_url, {"pairing_key": key, "choice": "up"})
+        self.assertContains(self.client.get(board_url), 'aria-pressed="true"><span class="public-collaboration-vote-icon" aria-hidden="true">👍</span><span>1</span>')
+        self.client.post(vote_url, {"pairing_key": key, "choice": "down"})
+        self.assertEqual(CollaborationIdeaVote.objects.get().choice, -1)
+        self.client.post(vote_url, {"pairing_key": key, "choice": "down"})
+        self.assertFalse(CollaborationIdeaVote.objects.exists())
+        self.assertEqual(self.client.post(vote_url, {"pairing_key": "0" * 64, "choice": "up"}).status_code, 404)
+
+    @patch("apps.hub.public_collaborations.wikidata_portraits", return_value={})
+    def test_rendered_vote_forms_submit_both_choices_with_csrf(self, portraits):
+        CollaborationIdea.objects.create(kind="artists", first_name="Tems", second_name="Rihanna",
+                                         idea="A joint performance", contact_name="A fan", email="fan@example.com",
+                                         consented_at=timezone.now(), share_publicly=True, public_approved=True)
+        user = get_user_model().objects.create_user(username="form_voter", email="form@example.com", password="test-password-123")
+        browser = Client(enforce_csrf_checks=True)
+        browser.force_login(user)
+        board = browser.get(reverse("hub:public-collaboration-ideas"))
+        forms = re.findall(r'<form method="post" action="[^"]*/vote/">(.*?)</form>', board.content.decode(), re.S)
+        self.assertEqual(len(forms), 2)
+        for expected_choice, form_html in zip(("up", "down"), forms):
+            payload = dict(re.findall(r'name="([^"]+)" value="([^"]*)"', form_html))
+            self.assertEqual(payload["choice"], expected_choice)
+            self.assertEqual(len(payload["pairing_key"]), 64)
+            self.assertEqual(browser.post(reverse("hub:public-collaboration-vote"), payload).status_code, 302)
+        self.assertEqual(CollaborationIdeaVote.objects.get().choice, -1)

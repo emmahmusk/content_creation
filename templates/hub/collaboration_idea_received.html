@@ -1,1 +1,29 @@
-{% extends 'hub/base.html' %}{% block title %}Collaboration idea received | Kraftaa{% endblock %}{% block content %}<div class="hub-shell"><section class="hub-panel"><p class="hub-kicker">THANK YOU FOR PUTTING IT FORWARD</p><h1>Your idea is<br><em>in the room.</em></h1><p class="hub-lead">Kraftaa will review the pairing and the idea behind it. Where there is a promising fit, we will explore an introduction and may contact you using the email you provided.</p><p>Submitting an idea does not confirm anyone’s availability or participation.</p><div class="hub-actions"><a class="hub-button" href="{% url 'hub:artist-opportunities' %}">Explore more talent ↗</a><a class="hub-button hub-button-secondary" href="{% url 'hub:collaboration-idea' %}">Share another idea</a></div></section></div>{% endblock %}
+{% extends 'hub/base.html' %}{% load static %}
+{% block title %}Idea received | Kraftaa{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/collaboration-received.css' %}?v=debate-venue-1">{% endblock %}
+{% block content %}
+<main class="hub-shell collaboration-received">
+  <section class="collaboration-received-stage" aria-labelledby="received-title">
+    <div class="collaboration-received-copy">
+      <p class="collaboration-received-kicker"><span aria-hidden="true">✦</span> YOUR IDEA IS WITH KRAFTAA</p>
+      <h1 id="received-title">{% if idea.kind == 'fight' %}Your matchup.<br><em>Now we review.{% else %}A possibility<br><em>worth exploring.{% endif %}</em></h1>
+      <p class="collaboration-received-lead">{% if idea.kind == 'fight' %}We’ve received your proposed ring matchup. Any event would require both people’s agreement and professional organization.{% else %}We’ve received your pairing. Our team will review the idea and reach out if there’s a promising path forward.{% endif %}</p>
+      <div class="collaboration-received-actions"><a class="hub-button" href="{% url 'hub:public-collaboration-ideas' %}">Explore community ideas <span aria-hidden="true">↗</span></a><a class="hub-button hub-button-secondary" href="{% url 'hub:collaboration-idea' %}">Suggest another <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="collaboration-received-visual" aria-label="{% if idea %}{% if idea.kind == 'fight' %}Suggested ring matchup{% else %}Suggested collaboration{% endif %}: {{ idea.first_name }} and {{ idea.second_name }}{% else %}Your idea has been received{% endif %}">
+      <div class="collaboration-received-orbit collaboration-received-orbit-one" aria-hidden="true"></div><div class="collaboration-received-orbit collaboration-received-orbit-two" aria-hidden="true"></div>
+      <div class="collaboration-received-visual-label">{% if idea.kind == 'fight' %}THE MATCHUP YOU PUT FORWARD{% elif idea.kind == 'podcast' %}THE GUEST AND SHOW YOU PUT FORWARD{% elif idea %}THE PAIRING YOU PUT FORWARD{% else %}A NEW POSSIBILITY{% endif %}</div>
+      <div class="collaboration-received-pair">
+        <div class="collaboration-received-person"><span class="collaboration-received-avatar">{% if first_portrait %}<img src="{{ first_portrait.url }}" alt="" loading="eager">{% elif idea %}{{ idea.first_name|slice:':1'|upper }}{% else %}?{% endif %}</span><strong>{% if idea %}{{ idea.first_name }}{% else %}Your first name{% endif %}</strong></div>
+        <div class="collaboration-received-nexus" aria-hidden="true"><span class="collaboration-received-nexus-ring"></span><img src="{% static 'images/kraftaa-symbol.png' %}" alt="" width="40" height="48"></div>
+        <div class="collaboration-received-person"><span class="collaboration-received-avatar{% if idea.kind == 'podcast' %} collaboration-received-show{% endif %}">{% if show_artwork %}<img src="{{ show_artwork }}" alt="" loading="eager">{% elif idea.kind == 'podcast' %}<img src="{% static 'images/show-placeholder.svg' %}" alt="" loading="eager">{% elif second_portrait %}<img src="{{ second_portrait.url }}" alt="" loading="eager">{% elif idea %}{{ idea.second_name|slice:':1'|upper }}{% else %}?{% endif %}</span><strong>{% if idea %}{{ idea.second_name }}{% else %}Your second name{% endif %}</strong></div>
+      </div>
+      {% if idea.kind == 'debate' and idea.debate_platform %}<p class="collaboration-received-venue">Proposed venue <strong>{{ idea.debate_platform }}</strong></p>{% endif %}
+      <div class="collaboration-received-visual-foot"><span>{% if idea.kind == 'fight' %}PROPOSED RING MATCHUP{% elif idea.kind == 'podcast' %}PROPOSED APPEARANCE{% else %}PROPOSED CONNECTION{% endif %}</span><span aria-hidden="true">↗</span></div>
+      {% if first_portrait or second_portrait %}<p class="collaboration-received-credits">Portraits: {% if first_portrait %}<a href="{{ first_portrait.source_url }}" target="_blank" rel="noopener noreferrer">{{ first_portrait.author }} · {{ first_portrait.license }}</a>{% endif %}{% if first_portrait and second_portrait %} / {% endif %}{% if second_portrait %}<a href="{{ second_portrait.source_url }}" target="_blank" rel="noopener noreferrer">{{ second_portrait.author }} · {{ second_portrait.license }}</a>{% endif %}</p>{% endif %}
+    </div>
+  </section>
+  <section class="collaboration-received-next" aria-label="What happens next"><div><span>01</span><strong>Received</strong><small>Your suggestion is saved.</small></div><div><span>02</span><strong>Review</strong><small>We consider the idea and fit.</small></div><div><span>03</span><strong>Possible introduction</strong><small>Only if the people involved are interested.</small></div></section>
+  <p class="collaboration-received-note">An idea is a starting point. Submitting it does not confirm anyone’s availability, participation or a deal.</p>
+</main>
+{% endblock %}

@@ -1,11 +1,11 @@
-.hub-page{--hub-ink:var(--text-primary);--hub-muted:var(--text-secondary);--hub-surface:var(--layer);--hub-line:var(--rule);--hub-accent:var(--accent);--hub-warm:var(--accent)}
+.hub-page{--hub-ink:var(--text-primary);--hub-muted:var(--text-secondary);--hub-surface:var(--layer);--hub-line:var(--rule);--hub-accent:var(--accent);--hub-warm:var(--accent);--hub-type-display:clamp(42px,4.4vw,72px);--hub-type-section:clamp(28px,3vw,44px)}
 .hub-page .hub-shell{width:min(100% - 48px,1320px);margin:0 auto;padding:18px 0 88px;color:var(--hub-ink)}
 .hub-page .hub-shell *,.hub-page .hub-shell *::before,.hub-page .hub-shell *::after{box-sizing:border-box}
 .hub-page .hub-kicker{margin:0 0 16px;color:var(--hub-accent);font-size:11px;font-weight:600;letter-spacing:.16em}
 .hub-page .hub-shell h1,.hub-page .hub-shell h2,.hub-page .hub-shell h3{color:var(--hub-ink);letter-spacing:-.055em}
-.hub-page .hub-shell h1{font-size:clamp(50px,6.2vw,88px);line-height:1.02;margin:0 0 26px}
+.hub-page .hub-shell h1{font-size:var(--hub-type-display);line-height:1.04;margin:0 0 24px}
 .hub-page .hub-shell h1 em{font-family:Sora,sans-serif;font-weight:400;color:var(--hub-accent)}
-.hub-page .hub-shell h2{font-size:clamp(32px,3.5vw,50px);line-height:1.1;margin:0 0 18px}
+.hub-page .hub-shell h2{font-size:var(--hub-type-section);line-height:1.12;margin:0 0 18px}
 .hub-page .hub-shell p{line-height:1.7}
 .hub-page .hub-hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(300px,.8fr);gap:clamp(30px,5vw,72px);align-items:start;padding:clamp(18px,2vw,28px) 0 58px}
 .hub-page .hub-lead{max-width:690px;color:var(--hub-muted);font-size:clamp(17px,1.5vw,21px);margin:0 0 28px}
@@ -59,5 +59,5 @@
 .hub-page .hub-product-links strong,.hub-page .hub-product-links span{display:block}
 .hub-page .hub-product-links span{margin-top:8px;color:var(--hub-muted);font-size:12px}
 @media(max-width:850px){.hub-page .hub-hero,.hub-page .hub-section-heading,.hub-page .hub-celebrity,.hub-page .hub-growth{grid-template-columns:1fr}.hub-page .hub-product-links{grid-template-columns:1fr}.hub-page .hub-hero{padding:18px 0 42px}.hub-page .hub-connection{grid-template-columns:1fr;max-width:580px;margin:auto}.hub-page .hub-connector{transform:rotate(90deg)}}
-@media(max-width:600px){.hub-page .hub-shell{width:min(100% - 32px,1320px);padding-top:12px}.hub-page .hub-shell h1{font-size:clamp(42px,11vw,58px)}.hub-page .hub-actions{flex-direction:column}.hub-page .hub-actions .hub-button{width:100%}.hub-page .hub-benefit-grid,.hub-page .hub-example-grid{grid-template-columns:1fr}.hub-page .hub-community-numbers strong{font-size:42px}}
+@media(max-width:600px){.hub-page .hub-shell{width:min(100% - 32px,1320px);padding-top:12px}.hub-page .hub-shell h1{font-size:clamp(38px,9vw,52px)}.hub-page .hub-shell h2{font-size:clamp(27px,7vw,38px)}.hub-page .hub-actions{flex-direction:column}.hub-page .hub-actions .hub-button{width:100%}.hub-page .hub-benefit-grid,.hub-page .hub-example-grid{grid-template-columns:1fr}.hub-page .hub-community-numbers strong{font-size:42px}}
 @media(prefers-reduced-motion:reduce){.hub-page .hub-button{transition:none}}

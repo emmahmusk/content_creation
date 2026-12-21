@@ -63,3 +63,31 @@
 @media(max-width:900px){.hub-brands-page .hub-hero,.hub-brands-page .creator-match-sprint,.hub-brands-page .hub-form-layout{grid-template-columns:1fr}.hub-brands-page .hub-hero{padding:12px 0 55px}.hub-brands-page .hub-form-layout>div:first-child{position:static;padding-top:0}.hub-brands-page .creator-match-sprint{padding:32px}.hub-brands-page .hub-shell h1{font-size:clamp(48px,9vw,76px)}}
 @media(max-width:600px){.hub-brands-page .hub-shell{width:min(100% - 32px,1320px);padding-top:20px}.hub-brands-page .hub-shell h1{font-size:clamp(42px,11vw,62px)}.hub-brands-page .hub-example-grid,.hub-brands-page .hub-form-grid,.hub-brands-page .hub-field fieldset>div{grid-template-columns:1fr}.hub-brands-page .hub-field-wide{grid-column:auto}.hub-brands-page .hub-example-grid{margin-bottom:45px}.hub-brands-page .creator-match-sprint{padding:24px}.hub-brands-page .creator-match-price{align-items:flex-start;flex-direction:column}.hub-brands-page .hub-actions .hub-button{width:100%}}
 @media(prefers-reduced-motion:reduce){.hub-brands-page .hub-button{transition:none}}
+.hub-brands-page .hub-audience-picker{position:relative;border:1px solid var(--rule);border-radius:12px;background:var(--layer)}
+.hub-brands-page .hub-audience-picker summary{padding:15px 18px;color:var(--text-primary);cursor:pointer;list-style:none}
+.hub-brands-page .hub-audience-picker summary:after{content:"⌄";float:right;color:var(--accent)}
+.hub-brands-page .hub-audience-picker[open] summary:after{content:"⌃"}
+.hub-brands-page .hub-audience-picker>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:5px 14px 15px}
+.hub-brands-page .hub-audience-picker>div>div{display:contents}
+.hub-brands-page .hub-audience-picker label{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--rule);border-radius:9px;font-size:12px;cursor:pointer}
+.hub-brands-page .hub-audience-picker input{width:auto;accent-color:var(--accent)}
+.hub-brands-page .hub-budget-inputs{display:grid;grid-template-columns:minmax(130px,.35fr) minmax(0,1fr);gap:10px}
+.hub-brands-page .hub-budget-inputs select,.hub-brands-page .hub-budget-inputs input{width:100%;min-width:0}
+.hub-brands-page .hub-talent-search{position:relative}
+.hub-brands-page .hub-talent-results{position:absolute;z-index:20;top:calc(100% + 5px);left:0;right:0;max-height:280px;overflow:auto;padding:6px;border:1px solid var(--rule);border-radius:13px;background:var(--layer);box-shadow:0 18px 45px #0005}
+.hub-brands-page .hub-talent-result{display:flex;align-items:center;gap:11px;width:100%;padding:8px;border:0;border-radius:9px;background:transparent;color:var(--text-primary);text-align:left;cursor:pointer}
+.hub-brands-page .hub-talent-result:hover,.hub-brands-page .hub-talent-result:focus-visible{background:color-mix(in srgb,var(--accent) 12%,var(--layer))}
+.hub-brands-page .hub-talent-result>span:last-child{display:grid;gap:3px;min-width:0}
+.hub-brands-page .hub-talent-result strong,.hub-brands-page .hub-talent-result small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hub-brands-page .hub-talent-result small{color:var(--text-secondary);font-size:11px}
+.hub-brands-page .hub-talent-portrait{display:grid;flex:none;place-items:center;width:42px;height:42px;overflow:hidden;border-radius:50%;background:color-mix(in srgb,var(--accent) 20%,var(--layer));color:var(--accent)}
+.hub-brands-page .hub-talent-portrait img{width:100%;height:100%;object-fit:cover}
+@media(max-width:700px){.hub-brands-page .hub-audience-picker>div{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:460px){.hub-brands-page .hub-audience-picker>div{grid-template-columns:1fr}.hub-brands-page .hub-budget-inputs{grid-template-columns:1fr}}
+.hub-brands-page .hub-brief-details{max-width:590px;margin:20px 0;color:var(--text-secondary)}
+.hub-brands-page .hub-brief-details summary{width:max-content;max-width:100%;color:var(--accent);font-size:12px;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.hub-brands-page .hub-brief-details .hub-note{margin:12px 0 0;font-size:12px;line-height:1.65}
+/* Keep the brand brief in the same display and section hierarchy as the hub. */
+.hub-brands-page .hub-shell h1{font-size:clamp(42px,4.4vw,72px);line-height:1.04}
+.hub-brands-page .hub-shell h2{font-size:clamp(28px,3vw,44px);line-height:1.12}
+@media(max-width:600px){.hub-brands-page .hub-shell h1{font-size:clamp(38px,9vw,52px)}.hub-brands-page .hub-shell h2{font-size:clamp(27px,7vw,38px)}}

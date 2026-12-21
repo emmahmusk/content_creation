@@ -3,8 +3,8 @@
   <div class="movement-hero-inner">
     <div class="movement-copy">
       <p class="movement-eyebrow"><span class="movement-signal" aria-hidden="true"></span> THE KRAFTAA COMMUNITY</p>
-      <h1 id="movement-title" data-movement-heading aria-label="Earn brand work. Trust through delivery."><span data-movement-primary>Earn brand work.</span> <em data-movement-secondary>Trust through delivery.</em></h1>
-      <p class="movement-lead" data-movement-lead>Clear goals. Agreed terms. Strong delivery gives every collaboration proof worth sharing.</p>
+      <h1 id="movement-title" data-movement-heading aria-label="Find your people. Make something happen."><span data-movement-primary>Find your people.</span> <em data-movement-secondary>Make something happen.</em></h1>
+      <p class="movement-lead" data-movement-lead>Search for talent, suggest a collaboration, and see which ideas fans are backing.</p>
       <div class="movement-actions"><a class="movement-button movement-button-primary" href="{% url 'hub:home' %}">Find your place <span aria-hidden="true">↗</span></a><a class="movement-button movement-button-quiet" href="{% url 'about-kraftaa' %}">Why we built this <span aria-hidden="true">→</span></a></div>
       <button class="movement-rotation-toggle" type="button" data-movement-toggle hidden>Pause headlines</button>
       <div class="movement-people" aria-label="Kraftaa community snapshot"><div><strong>{{ community.creators_onboarded|intcomma }}</strong><span>Creators</span></div><div><strong>{{ community.brands_onboarded|intcomma }}</strong><span>Brands</span></div><small>Community snapshot · {{ community.snapshot_date|date:'F Y' }}</small></div>
@@ -21,7 +21,31 @@
   </div>
   <div class="movement-hero-foot"><span>FROM BELIEF TO ACTION</span><a href="#your-place">Explore the paths <span aria-hidden="true">↓</span></a></div>
 </section>
-<script defer src="{% static 'js/movement-hero.js' %}?v=5"></script>
+<script defer src="{% static 'js/movement-hero.js' %}?v=6"></script>
+
+<section class="home-showcase" aria-labelledby="home-showcase-title" data-home-showcase>
+  <div class="home-showcase-heading"><div><p class="home-showcase-kicker">THE KRAFTAA STAGE <span>·</span> 01 / 04</p><h2 id="home-showcase-title">A story worth stopping for.</h2></div><p>Ideas, people and moments worth putting in front of the room.</p></div>
+  <div class="home-showcase-frame" aria-roledescription="carousel" aria-label="Kraftaa showcase">
+    <article class="home-showcase-slide home-showcase-slide--fans" aria-roledescription="slide" aria-label="1 of 4: Community ideas" data-showcase-slide>
+      <div class="home-showcase-copy"><span class="home-showcase-tag">KRAFTAA ORIGINAL <i>·</i> FOR FANS</span><h3>What if your idea<br><em>became the conversation?</em></h3><p>Pair the names. Pitch the moment. See which collaborations the community wants to see.</p><a href="{% url 'hub:collaboration-idea' %}">Suggest a collaboration <span aria-hidden="true">↗</span></a></div>
+      <div class="home-showcase-art home-showcase-art--fans" aria-hidden="true"><div class="home-showcase-orbit"></div><span class="home-showcase-disc home-showcase-disc--one">YOU</span><span class="home-showcase-cross">×</span><span class="home-showcase-disc home-showcase-disc--two">THEM</span><span class="home-showcase-art-caption">THE NEXT BIG IDEA STARTS SOMEWHERE.</span></div>
+    </article>
+    <article class="home-showcase-slide home-showcase-slide--clips" aria-roledescription="slide" aria-label="2 of 4: Video clipping" data-showcase-slide hidden>
+      <div class="home-showcase-copy"><span class="home-showcase-tag">KRAFTAA ORIGINAL <i>·</i> FOR CREATORS</span><h3>One long story.<br><em>More moments to share.</em></h3><p>Find the standout cuts in your videos, choose what makes the edit, and keep your work moving.</p><a href="{% url 'register' %}">Start creating <span aria-hidden="true">↗</span></a></div>
+      <div class="home-showcase-art home-showcase-art--clips" aria-hidden="true"><span class="home-showcase-film home-showcase-film--back"></span><span class="home-showcase-film home-showcase-film--front"><b>01:24</b><i>▶</i><small>THE MOMENT</small></span><span class="home-showcase-art-caption">MAKE EVERY SECOND COUNT.</span></div>
+    </article>
+    <article class="home-showcase-slide home-showcase-slide--brands" aria-roledescription="slide" aria-label="3 of 4: Brand and talent discovery" data-showcase-slide hidden>
+      <div class="home-showcase-copy"><span class="home-showcase-tag">KRAFTAA ORIGINAL <i>·</i> FOR BRANDS</span><h3>Find the voice.<br><em>Give the idea a stage.</em></h3><p>Explore talent, share your goal, and start a collaboration with the right people around the table.</p><a href="{% url 'hub:artist-opportunities' %}">Explore talent <span aria-hidden="true">↗</span></a></div>
+      <div class="home-showcase-art home-showcase-art--brands" aria-hidden="true"><span class="home-showcase-brand-mark">YOUR<br>BRAND</span><span class="home-showcase-brand-line"></span><span class="home-showcase-brand-mark home-showcase-brand-mark--talent">THE<br>TALENT</span><span class="home-showcase-art-caption">THE RIGHT CONNECTION CHANGES EVERYTHING.</span></div>
+    </article>
+    <article class="home-showcase-slide home-showcase-slide--advertise" aria-roledescription="slide" aria-label="4 of 4: Advertise on Kraftaa" data-showcase-slide hidden>
+      <div class="home-showcase-copy"><span class="home-showcase-tag">YOUR BRAND COULD BE HERE</span><h3>Advertise here.<br><em>Put your brand on a big stage.</em></h3><p>Bring your story into a space built for fans, creators and brands. Let’s talk about a placement that feels at home here.</p><a href="mailto:support@kraftaa.com?subject=Advertising%20on%20Kraftaa">Ask about a slot <span aria-hidden="true">↗</span></a><small>Sponsored by Kraftaa</small></div>
+      <div class="home-showcase-art home-showcase-art--advertise" aria-hidden="true"><span class="home-showcase-spotlight home-showcase-spotlight--left"></span><span class="home-showcase-spotlight home-showcase-spotlight--right"></span><span class="home-showcase-stage">YOUR<br>STORY<br>HERE</span><span class="home-showcase-art-caption">THE STAGE IS OPEN.</span></div>
+    </article>
+  </div>
+  <div class="home-showcase-controls"><div class="home-showcase-pagination" role="group" aria-label="Choose a showcase slide"><button type="button" class="is-active" aria-label="Show slide 1: Community ideas" aria-current="true" data-showcase-dot="0"><span></span></button><button type="button" aria-label="Show slide 2: Video clipping" data-showcase-dot="1"><span></span></button><button type="button" aria-label="Show slide 3: Brand and talent discovery" data-showcase-dot="2"><span></span></button><button type="button" aria-label="Show slide 4: Advertise on Kraftaa" data-showcase-dot="3"><span></span></button></div><div class="home-showcase-transport"><button type="button" data-showcase-toggle aria-label="Pause slides">Pause</button><button type="button" data-showcase-prev aria-label="Previous slide">←</button><button type="button" data-showcase-next aria-label="Next slide">→</button></div></div>
+</section>
+<script defer src="{% static 'js/home-showcase.js' %}?v=1"></script>
 
 <section class="movement-paths" id="your-place" aria-labelledby="movement-paths-title">
   <header class="movement-section-heading"><p class="movement-eyebrow">PICK UP THE THREAD</p><h2 id="movement-paths-title">There is a place for you in this story.</h2><p>Start with what brought you here. Every path leads to a real next step.</p></header>

@@ -4,8 +4,14 @@ from . import views
 
 app_name = "hub"
 urlpatterns = [
+    path("brands/brief-talent-search/", views.brief_talent_search, name="brief-talent-search"),
     path("collaboration-ideas/search/", views.collaboration_search, name="collaboration-search"),
+    path("collaboration-ideas/existing/", views.existing_collaboration_idea, name="existing-collaboration-idea"),
+    path("collaboration-ideas/podcasts/", views.podcast_search, name="podcast-search"),
+    path("collaboration-ideas/debate-places/", views.debate_place_search, name="debate-place-search"),
     path("collaboration-ideas/", views.collaboration_idea, name="collaboration-idea"),
+    path("collaboration-ideas/community/", views.public_collaboration_ideas, name="public-collaboration-ideas"),
+    path("collaboration-ideas/community/vote/", views.public_collaboration_vote, name="public-collaboration-vote"),
     path("collaboration-ideas/received/", views.collaboration_idea_received, name="collaboration-idea-received"),
     path("", views.home, name="home"),
     path("creators/", views.creators, name="creators"),

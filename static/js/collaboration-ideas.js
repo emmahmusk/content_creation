@@ -1,25 +1,144 @@
 (()=>{
   const page=document.querySelector('.collaboration-ideas');
   if(!page)return;
+  const duplicateNotice=page.querySelector('[data-duplicate-notice]');
+  const duplicateTitle=duplicateNotice?.querySelector('[data-duplicate-title]');
+  const duplicateLink=duplicateNotice?.querySelector('[data-duplicate-link]');
   const endpoint=page.dataset.searchUrl;
+  const podcastEndpoint=page.dataset.podcastUrl;
+  const debatePlaceEndpoint=page.dataset.debatePlaceUrl;
   const kind=page.querySelector('#id_kind');
+  const kindChoices=[...page.querySelectorAll('[data-kind-choice]')];
+  if(kind&&kindChoices.length)page.classList.add('has-kind-choices');
   const firstLabel=page.querySelector('label[for="id_first_name"]');
   const secondLabel=page.querySelector('label[for="id_second_name"]');
+  const ideaLabel=page.querySelector('[data-idea-label]');
+  const ideaInput=page.querySelector('#id_idea');
+  const reasonGroups=[...page.querySelectorAll('[data-reason-group]')];
+  const fightShortcut=page.querySelector('[data-fight-shortcut]');
+  const kindNotes=[...page.querySelectorAll('[data-kind-note]')];
+  const submitLabel=page.querySelector('[data-submit-label]');
+  const pairLink=page.querySelector('.collaboration-pair-link');
+  const showId=page.querySelector('#id_show_directory_id');
+  const secondHelp=page.querySelector('[data-second-help]');
+  const debateVenue=page.querySelector('[data-debate-venue]');
+  const debatePlatform=page.querySelector('#id_debate_platform');
+  const debatePlatformId=page.querySelector('#id_debate_platform_directory_id');
+  const debatePlatformWikiId=page.querySelector('#id_debate_platform_wikidata_id');
   const vision=page.querySelector('[data-pairing-vision]');
   const visionCaption=vision?.querySelector('[data-vision-caption]');
+  const visionSource=vision?.querySelector('[data-vision-source]');
+  const canvas=page.querySelector('[data-idea-canvas]');
+  const canvasIcon=canvas?.querySelector('[data-canvas-icon]');
+  const canvasIconBase=canvasIcon?.getAttribute('href')?.split('#')[0];
+  const canvasTitle=canvas?.querySelector('[data-canvas-title]');
+  const canvasLine=canvas?.querySelector('[data-canvas-line]');
+  const canvasCopy={
+    artists:['Artist × artist','Start with two names. Imagine the moment.'],
+    brand:['Brand × talent','A bold brief meets the right voice.'],
+    brands:['Brand × brand','Two worlds can build one story.'],
+    fight:['Celebrity fight','Picture the matchup in the ring.'],
+    podcast:['Podcast or show','A guest. A mic. A conversation.'],
+    debate:['Debate','Two viewpoints. One electric exchange.']
+  };
   const names=[...page.querySelectorAll('[data-vision-person]')];
   const pairCopy={
     artists:{roles:['ARTIST','ARTIST'],portraits:['creator-one','creator-two'],names:['First artist','Second artist'],caption:'Two creative voices. One shared stage.',labels:['First artist or creator','Second artist, celebrity or creator']},
     brand:{roles:['BRAND','ARTIST / TALENT'],portraits:['brand-one','creator-one'],names:['Brand partner','Creator or artist'],caption:'A brand goal meets creative talent.',labels:['Brand or organization','Artist, celebrity or creator']},
-    brands:{roles:['BRAND','BRAND'],portraits:['brand-one','brand-two'],names:['First brand','Second brand'],caption:'Two brands. One shared opportunity.',labels:['First brand or organization','Second brand or organization']}
+    brands:{roles:['BRAND','BRAND'],portraits:['brand-one','brand-two'],names:['First brand','Second brand'],caption:'Two brands. One shared opportunity.',labels:['First brand or organization','Second brand or organization']},
+    fight:{roles:['PROPOSED CONTENDER','PROPOSED CONTENDER'],portraits:['creator-one','creator-two'],names:['First celebrity','Second celebrity'],caption:'Two names. One ring. Your call.',labels:['First celebrity or creator','Second celebrity or creator']},
+    podcast:{roles:['FEATURED GUEST','THE SHOW'],portraits:['creator-one','creator-two'],names:['Your favourite','Podcast or show'],caption:'A conversation worth hearing.',labels:['Your favorite celebrity or creator','Podcast, show or interview']},
+    debate:{roles:['FIRST VOICE','SECOND VOICE'],portraits:['creator-one','creator-two'],names:['Your favourite','Another voice'],caption:'Two perspectives. One conversation.',labels:['Your favorite celebrity or creator','Debate partner']}
   };
   const inputs=['id_first_name','id_second_name'].map(id=>page.querySelector(`#${id}`));
+  let duplicateTimer,duplicateController,dismissedPairing='';
+  const currentPairing=()=>{
+    const first=inputs[0]?.value.trim()||'';
+    const second=inputs[1]?.value.trim()||'';
+    const stage=kind?.value==='debate'?debatePlatform?.value.trim()||'':'';
+    if(first.length<2||second.length<2||first.toLocaleLowerCase()===second.toLocaleLowerCase()||(kind?.value==='debate'&&!stage))return null;
+    return {first,second,stage,kind:kind?.value||'artists'};
+  };
+  const pairingSignature=pair=>[pair.kind,pair.first.toLocaleLowerCase(),pair.second.toLocaleLowerCase(),pair.stage.toLocaleLowerCase()].join('|');
+  const checkExistingPairing=()=>{
+    clearTimeout(duplicateTimer);duplicateController?.abort();
+    const pair=currentPairing();
+    if(!pair){if(duplicateNotice)duplicateNotice.hidden=true;return;}
+    const signature=pairingSignature(pair);
+    if(duplicateNotice&&!duplicateNotice.hidden&&!duplicateNotice.dataset.pairingSignature)duplicateNotice.dataset.pairingSignature=signature;
+    if(duplicateNotice?.dataset.pairingSignature!==signature&&duplicateNotice)duplicateNotice.hidden=true;
+    if(signature===dismissedPairing||!page.dataset.existingUrl)return;
+    duplicateTimer=setTimeout(async()=>{
+      const controller=new AbortController();duplicateController=controller;
+      try{
+        const params=new URLSearchParams(pair);
+        const response=await fetch(`${page.dataset.existingUrl}?${params}`,{signal:controller.signal,headers:{Accept:'application/json'}});
+        if(!response.ok)return;
+        const result=await response.json();
+        if(controller.signal.aborted||signature===dismissedPairing||pairingSignature(currentPairing()||{kind:'',first:'',second:'',stage:''})!==signature)return;
+        if(result.exists&&result.url&&duplicateNotice&&duplicateTitle&&duplicateLink){
+          duplicateTitle.textContent=`${pair.first} × ${pair.second}`;
+          duplicateLink.href=result.url;
+          duplicateNotice.dataset.pairingSignature=signature;
+          duplicateNotice.hidden=false;
+        }else if(duplicateNotice){duplicateNotice.hidden=true;}
+      }catch(error){if(error.name!=='AbortError')return;}
+    },450);
+  };
+  duplicateNotice?.querySelector('[data-duplicate-dismiss]')?.addEventListener('click',()=>{const pair=currentPairing();dismissedPairing=pair?pairingSignature(pair):'';duplicateNotice.hidden=true;});
+  const selectedPeople=[null,null];
+  const showPortrait=(person,index,value)=>{
+    const art=person.querySelector('[data-portrait-slot]');
+    if(!art)return;
+    const match=selectedPeople[index];
+    art.replaceChildren();
+    if(!value){person.dataset.visionPhoto='default';return;}
+    let image=null;
+    const fallback=()=>{
+      if(image && !art.contains(image))return;
+      person.dataset.visionPhoto='initials';
+      art.replaceChildren();
+      const initial=document.createElement('span');
+      initial.className='collaboration-portrait-initial';
+      initial.textContent=value.slice(0,1).toUpperCase();
+      art.append(initial);
+    };
+    const imageUrl=match?.name===value?match?.image?.url:null;
+    if(!imageUrl){if(index===1&&kind?.value==='podcast'){person.dataset.visionPhoto='default';return;}fallback();return;}
+    person.dataset.visionPhoto='image';
+    image=document.createElement('img');
+    image.alt='';
+    image.loading='eager';
+    image.decoding='async';
+    image.addEventListener('error',fallback,{once:true});
+    art.append(image);
+    image.src=imageUrl;
+  };
   const updateVision=()=>{
     const selected=pairCopy[kind?.value]||pairCopy.artists;
+    const isFight=kind?.value==='fight';
     if(vision){vision.dataset.pairType=kind?.value||'artists';}
     if(visionCaption)visionCaption.textContent=selected.caption;
+    if(visionSource)visionSource.textContent=kind?.value==='podcast'?'GUEST × SHOW PREVIEW':'REPRESENTATIVE PORTRAITS';
+    if(canvas){const choice=kind?.value||'artists';canvas.dataset.kind=choice;if(canvasIcon)canvasIcon.setAttribute('href',`${canvasIconBase}#${choice}`);if(canvasTitle)canvasTitle.textContent=canvasCopy[choice]?.[0]||canvasCopy.artists[0];if(canvasLine)canvasLine.textContent=canvasCopy[choice]?.[1]||canvasCopy.artists[1];}
+    kindChoices.forEach(choice=>choice.setAttribute('aria-pressed',String(choice.dataset.kindChoice===kind?.value)));
     if(firstLabel)firstLabel.textContent=selected.labels[0];
     if(secondLabel)secondLabel.textContent=selected.labels[1];
+    reasonGroups.forEach(group=>{
+      const active=group.dataset.reasonGroup===kind?.value;
+      group.hidden=!active;
+      group.querySelectorAll('input').forEach(input=>input.disabled=!active);
+      if(active){
+        if(ideaLabel)ideaLabel.textContent=group.dataset.reasonPrompt;
+        if(ideaInput)ideaInput.placeholder=group.dataset.reasonPlaceholder;
+      }
+    });
+    if(fightShortcut)fightShortcut.setAttribute('aria-pressed',String(isFight));
+    kindNotes.forEach(note=>{note.hidden=note.dataset.kindNote!==kind?.value;});
+    if(debateVenue)debateVenue.hidden=kind?.value!=='debate';
+    if(submitLabel)submitLabel.textContent=isFight?'Suggest this fight':'Send my idea';
+    if(pairLink)pairLink.textContent=isFight?'VS':'+';
+    if(secondHelp)secondHelp.textContent=kind?.value==='podcast'?'Search Apple Podcasts, or type any show or interview name.':kind?.value==='debate'?'Search another person. No match? Use the name you typed.':'Search any person or brand. No match? Use the name you typed.';
     names.forEach((person,index)=>{
       const role=person.querySelector('[data-vision-role]');
       const name=person.querySelector('[data-vision-name]');
@@ -27,12 +146,21 @@
       person.dataset.visionPortrait=selected.portraits[index];
       const value=inputs[index]?.value.trim();
       if(name)name.textContent=value||selected.names[index];
+      showPortrait(person,index,value);
     });
+    checkExistingPairing();
   };
-  kind?.addEventListener('change',updateVision);
-  inputs.forEach(input=>input?.addEventListener('input',updateVision));
+  let previousKind=kind?.value;
+  kind?.addEventListener('change',()=>{if(previousKind==='podcast'||kind.value==='podcast')inputs[1].value='';previousKind=kind.value;showId.value='';page.querySelector('#id_second_wikidata_id').value='';selectedPeople[1]=null;updateVision();});
+  kindChoices.forEach(choice=>choice.addEventListener('click',()=>{if(!kind||!choice.dataset.kindChoice)return;kind.value=choice.dataset.kindChoice;kind.dispatchEvent(new Event('change',{bubbles:true}));}));
+  reasonGroups.forEach(group=>group.addEventListener('change',event=>{
+    if(event.target?.type!=='checkbox')return;
+    if(group.querySelectorAll('input:checked').length>2)event.target.checked=false;
+  }));
+  fightShortcut?.addEventListener('click',()=>{if(kind){kind.value='fight';updateVision();kind.focus();}});
+  inputs.forEach((input,index)=>input?.addEventListener('input',()=>{selectedPeople[index]=null;updateVision();}));
   updateVision();
-  page.querySelectorAll('[data-collaboration-search]').forEach((field)=>{
+  page.querySelectorAll('[data-collaboration-search]').forEach((field,index)=>{
     const input=field.querySelector('input[type="text"]');
     const identity=field.querySelector('input[type="hidden"]');
     const results=field.querySelector('.collaboration-results');
@@ -44,8 +172,8 @@
       const button=document.createElement('button');
       button.type='button';
       button.className='collaboration-use-typed-name';
-      button.textContent=`Use “${typed}” without a Wikidata match`;
-      button.addEventListener('click',()=>{identity.value='';results.hidden=true;input.focus();updateVision();});
+      button.textContent=index===1&&kind?.value==='podcast'?`Use “${typed}” as the show name`:`Use “${typed}” without a Wikidata match`;
+      button.addEventListener('click',()=>{identity.value='';if(index===1)showId.value='';selectedPeople[index]=null;results.hidden=true;input.focus();updateVision();});
       results.append(button);
     };
     const show=(message)=>{results.replaceChildren();const p=document.createElement('p');p.textContent=message;results.append(p);addManualChoice();results.hidden=false;};
@@ -53,25 +181,34 @@
     input.setAttribute('aria-autocomplete','list');
     input.setAttribute('aria-controls',results.id);
     input.addEventListener('input',()=>{
-      identity.value='';clearTimeout(timer);controller?.abort();
+      identity.value='';if(index===1)showId.value='';clearTimeout(timer);controller?.abort();
       const q=input.value.trim();
       if(q.length<2){results.hidden=true;return;}
-      show('Searching public records…');
+      const isPodcast=index===1&&kind?.value==='podcast';
+      show(isPodcast?'Searching shows…':'Searching public records…');
       timer=setTimeout(async()=>{
         controller=new AbortController();
         try{
-          const response=await fetch(`${endpoint}?q=${encodeURIComponent(q)}`,{signal:controller.signal,headers:{Accept:'application/json'}});
+          const response=await fetch(`${isPodcast?podcastEndpoint:endpoint}?q=${encodeURIComponent(q)}`,{signal:controller.signal,headers:{Accept:'application/json'}});
           const data=await response.json();
           if(input.value.trim()!==q)return;
           if(!response.ok){show(data.error||'Search is unavailable. You can still type the name.');return;}
           results.replaceChildren();
-          if(!data.results?.length){show('No match found. You can still use the name you typed.');return;}
+          if(!data.results?.length){
+            show(isPodcast?'No listed show found. You can use the name you typed.':'No public-record match here yet. You can still use the name you typed.');
+            if(!isPodcast){const link=document.createElement('a');link.className='collaboration-profile-invite';link.href=page.dataset.profileUrl;link.textContent='Is this you? Create your Kraftaa profile ↗';results.append(link);}
+            return;
+          }
+          const exact=data.results.find(match=>match.name.toLocaleLowerCase()===q.toLocaleLowerCase());
+          if(exact&&!isPodcast){selectedPeople[index]=exact;updateVision();}
           data.results.forEach((match)=>{
             const button=document.createElement('button');button.type='button';
             const name=document.createElement('strong');name.textContent=match.name;
-            const description=document.createElement('small');description.textContent=`${match.description||'Wikidata record'} · ${match.id}`;
+            const description=document.createElement('small');description.textContent=isPodcast?`${match.creator||'Podcast'} · Apple Podcasts`:`${match.description||'Wikidata record'} · ${match.id}`;
+            const imageUrl=isPodcast?match.artwork:match.image?.url;
+            if(imageUrl){const portrait=document.createElement('img');portrait.src=imageUrl;portrait.alt='';portrait.className='collaboration-result-portrait';button.append(portrait);}
             button.append(name,description);
-            button.addEventListener('click',()=>{input.value=match.name;identity.value=match.id;results.hidden=true;input.focus();updateVision();});
+            button.addEventListener('click',()=>{input.value=match.name;if(isPodcast){showId.value=match.id;identity.value='';selectedPeople[index]={name:match.name,image:{url:match.artwork}};}else{identity.value=match.id;selectedPeople[index]=match;}results.hidden=true;input.focus();updateVision();});
             results.append(button);
           });
           addManualChoice();results.hidden=false;
@@ -81,4 +218,49 @@
     input.addEventListener('keydown',(event)=>{if(event.key==='Escape')results.hidden=true;});
     document.addEventListener('click',(event)=>{if(!field.contains(event.target))results.hidden=true;});
   });
+  if(debateVenue&&debatePlatform&&debatePlatformId&&debatePlatformWikiId){
+    const results=debateVenue.querySelector('.collaboration-results');
+    const platforms=['YouTube Live','X Spaces','Instagram Live','TikTok Live','Twitch','Facebook Live'];
+    let timer,controller;
+    const addChoice=(name,description,{appleId='',wikidataId='',artwork=''}={})=>{
+      const button=document.createElement('button');button.type='button';
+      const title=document.createElement('strong');title.textContent=name;
+      const detail=document.createElement('small');detail.textContent=description;
+      if(artwork){const image=document.createElement('img');image.src=artwork;image.alt='';image.className='collaboration-result-portrait';button.append(image);}
+      button.append(title,detail);
+      button.addEventListener('click',()=>{debatePlatform.value=name;debatePlatformId.value=appleId;debatePlatformWikiId.value=wikidataId;results.hidden=true;debatePlatform.focus();checkExistingPairing();});
+      results.append(button);
+    };
+    const addHeading=(label)=>{const heading=document.createElement('p');heading.className='collaboration-debate-results-heading';heading.textContent=label;results.append(heading);};
+    const showChoices=(query,places=[],shows=[],loading=false)=>{
+      results.replaceChildren();
+      const platformMatches=platforms.filter(name=>!query||name.toLowerCase().includes(query.toLowerCase()));
+      if(platformMatches.length){addHeading('Live platforms');platformMatches.forEach(name=>addChoice(name,'Stream the debate live'));}
+      if(places.length){addHeading('Events and venues · Wikidata');places.forEach(place=>addChoice(place.name,place.description||'Wikidata record',{wikidataId:place.id}));}
+      if(shows.length){addHeading('Podcasts and shows · Apple');shows.forEach(show=>addChoice(show.name,show.creator||'Podcast',{appleId:show.id,artwork:show.artwork}));}
+      if(loading){const status=document.createElement('p');status.textContent='Searching events, venues and shows…';results.append(status);}
+      if(query.length>=2){addChoice(query,'Use the name you typed');}
+      results.hidden=false;
+    };
+    debatePlatform.setAttribute('aria-autocomplete','list');
+    debatePlatform.setAttribute('aria-controls',results.id);
+    debatePlatform.addEventListener('focus',()=>showChoices(debatePlatform.value.trim()));
+    debatePlatform.addEventListener('input',()=>{
+      checkExistingPairing();
+      debatePlatformId.value='';debatePlatformWikiId.value='';clearTimeout(timer);controller?.abort();
+      const query=debatePlatform.value.trim();showChoices(query,[],[],query.length>=2);
+      if(query.length<2)return;
+      timer=setTimeout(async()=>{
+        const activeController=new AbortController();controller=activeController;
+        const lookup=async url=>{
+          try{const response=await fetch(`${url}?q=${encodeURIComponent(query)}`,{signal:activeController.signal,headers:{Accept:'application/json'}});const data=await response.json();return response.ok?data.results||[]:[];}
+          catch(error){return [];}
+        };
+        const [places,shows]=await Promise.all([lookup(debatePlaceEndpoint),lookup(podcastEndpoint)]);
+        if(debatePlatform.value.trim()===query&&!activeController.signal.aborted)showChoices(query,places,shows);
+      },300);
+    });
+    debatePlatform.addEventListener('keydown',event=>{if(event.key==='Escape')results.hidden=true;});
+    document.addEventListener('click',event=>{if(!debateVenue.contains(event.target))results.hidden=true;});
+  }
 })();

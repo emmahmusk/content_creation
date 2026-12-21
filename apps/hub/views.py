@@ -1,10 +1,12 @@
 import json
 import uuid
 from pathlib import PurePath
+from urllib.parse import urlencode
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
+from django.db.models import Count, OuterRef, Subquery
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -13,21 +15,43 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
 
 from .forms import BrandBriefForm, BrandTalentInterestForm, CreatorProfileForm
-from .discovery import CATEGORIES, DiscoveryUnavailable, search_people, search_collaboration_entities, wikidata_portrait
+from .discovery import CATEGORIES, DiscoveryUnavailable, search_people, search_collaboration_entities, search_debate_places, wikidata_portrait
 from .models import ArtistOpportunity, BrandBrief, BrandTalentInterest, CreatorProfile, Industry
 from .services import community_settings
 from .talent_images import TalentImageStorageError, store_wikimedia_portrait
+from apps.core.models import CollabMemberVote
 
 
 @require_GET
 def home(request):
-    # Only show explicitly published, admin-curated profiles here. Individual
-    # brand/fan search interests are private and must not become public activity.
-    spotlights = ArtistOpportunity.objects.filter(is_published=True).order_by("display_order", "name")[:3]
+    # Saved Fan Room picks are public community signals. Collaboration ideas
+    # appear publicly only when the submitter opts in and staff approves them.
+    latest_vote = CollabMemberVote.objects.filter(artist_id=OuterRef("artist_id")).order_by("-updated_at")
+    fan_picks = (CollabMemberVote.objects.values("artist_id")
+        .annotate(member_picks=Count("user_id", distinct=True),
+                  name=Subquery(latest_vote.values("artist_name")[:1]),
+                  image_url=Subquery(latest_vote.values("artist_image_url")[:1]),
+                  sample=Subquery(latest_vote.values("sample_name")[:1]))
+        .order_by("-member_picks", "artist_id")[:4])
+    spotlights = [{"name": row["name"], "image_url": row["image_url"],
+                   "label": f'{row["member_picks"]} member pick' + ("s" if row["member_picks"] != 1 else ""),
+                   "href": reverse("collab-clash-lab") + f'?sample={row["sample"]}#matchups',
+                   "source": "fan"} for row in fan_picks]
+    seen_names = {person["name"].casefold() for person in spotlights}
+    for artist in ArtistOpportunity.objects.filter(is_published=True).order_by("display_order", "name"):
+        if len(spotlights) >= 4:
+            break
+        if artist.name.casefold() in seen_names:
+            continue
+        spotlights.append({"name": artist.name, "image_url": artist.image_url,
+                           "label": artist.category or "Featured talent",
+                           "href": reverse("hub:artist-opportunities") + "#curated-talent",
+                           "source": "curated"})
+        seen_names.add(artist.name.casefold())
     return render(request, "hub/home.html", {
         "community": community_settings(),
         "industries": Industry.choices,
-        "spotlight_artists": spotlights,
+        "spotlight_people": spotlights,
     })
 
 
@@ -123,7 +147,6 @@ def partners(request):
     return render(request, "hub/partners.html")
 
 
-@login_required
 @never_cache
 @require_GET
 def artist_opportunities(request):
@@ -323,30 +346,180 @@ def artist_image_upload_signature(request):
 @require_http_methods(["GET", "POST"])
 def collaboration_idea(request):
     from .forms import CollaborationIdeaForm
+    from .idea_reasons import REASON_GROUPS
     from .models import CollaborationIdea
-    initial = {"request_key": uuid.uuid4(), "kind": CollaborationIdea.Kind.ARTISTS}
+    from .public_collaborations import existing_public_pairing_key
+    requested_kind = request.GET.get("kind")
+    initial = {"request_key": uuid.uuid4(), "kind": requested_kind if requested_kind in CollaborationIdea.Kind.values else CollaborationIdea.Kind.ARTISTS}
     if request.user.is_authenticated:
         initial.update(email=request.user.email, contact_name=request.user.get_full_name() or request.user.get_username())
     form = CollaborationIdeaForm(request.POST if request.method == "POST" else None, initial=initial)
+    duplicate_key = ""
     if request.method == "POST" and form.is_valid():
         key = form.cleaned_data["request_key"]
         if form.cleaned_data["website_confirmation"] or CollaborationIdea.objects.filter(request_key=key).exists():
             return redirect("hub:collaboration-idea-received")
-        now = timezone.now()
-        if request.session.get("hub_last_idea", 0) > now.timestamp() - 60:
-            form.add_error(None, "Your last idea was received. Please wait a minute before sharing another.")
-        else:
-            data = {name: form.cleaned_data[name] for name in form._meta.fields}
-            CollaborationIdea.objects.get_or_create(request_key=key, defaults={**data,
-                "submitted_by": request.user if request.user.is_authenticated else None, "consented_at": now})
-            request.session["hub_last_idea"] = now.timestamp()
-            return redirect("hub:collaboration-idea-received")
-    return render(request, "hub/collaboration_idea.html", {"form": form}, status=400 if request.method == "POST" else 200)
+        duplicate_key = existing_public_pairing_key(
+            form.cleaned_data["kind"], form.cleaned_data["first_name"],
+            form.cleaned_data["second_name"], form.cleaned_data["debate_platform"],
+        )
+        if not duplicate_key:
+            now = timezone.now()
+            if request.session.get("hub_last_idea", 0) > now.timestamp() - 60:
+                form.add_error(None, "Your last idea was received. Please wait a minute before sharing another.")
+            else:
+                data = {name: form.cleaned_data[name] for name in form._meta.fields}
+                data["reason_keys"] = form.cleaned_data["reasons"]
+                data["idea_detail"] = form.cleaned_data["idea_detail"]
+                idea, _ = CollaborationIdea.objects.get_or_create(request_key=key, defaults={**data,
+                    "public_preview": data["share_publicly"],
+                    "submitted_by": request.user if request.user.is_authenticated else None, "consented_at": now})
+                request.session["hub_last_idea"] = now.timestamp()
+                request.session["hub_last_idea_key"] = str(idea.request_key)
+                return redirect("hub:collaboration-idea-received")
+    return render(request, "hub/collaboration_idea.html", {
+        "form": form,
+        "reason_groups": REASON_GROUPS,
+        "selected_reasons": request.POST.getlist("reasons") if request.method == "POST" else [],
+        "duplicate_key": duplicate_key,
+    }, status=409 if duplicate_key else 400 if request.method == "POST" else 200)
 
 
 @require_GET
+def existing_collaboration_idea(request):
+    from .models import CollaborationIdea
+    from .public_collaborations import existing_public_pairing_key
+
+    kind = request.GET.get("kind", "")
+    first = request.GET.get("first", "").strip()
+    second = request.GET.get("second", "").strip()
+    stage = request.GET.get("stage", "").strip()
+    if kind not in CollaborationIdea.Kind.values or not (2 <= len(first) <= 160 and 2 <= len(second) <= 160) or len(stage) > 160:
+        return JsonResponse({"exists": False})
+    if kind == CollaborationIdea.Kind.DEBATE and not stage:
+        return JsonResponse({"exists": False})
+    key = existing_public_pairing_key(kind, first, second, stage)
+    return JsonResponse({"exists": bool(key), "url": f"{reverse('hub:public-collaboration-ideas')}?focus={key}" if key else ""})
+
+
+@never_cache
+@require_GET
 def collaboration_idea_received(request):
-    return render(request, "hub/collaboration_idea_received.html")
+    from .models import CollaborationIdea
+    from .discovery import wikidata_portraits
+    from .podcast_directory import lookup_podcast_artwork, search_podcasts
+    try:
+        idea_key = uuid.UUID(request.session["hub_last_idea_key"])
+    except (KeyError, TypeError, ValueError):
+        idea_key = None
+    idea = CollaborationIdea.objects.filter(request_key=idea_key).first() if idea_key else None
+    portraits = {}
+    show_artwork = ""
+    if idea:
+        if idea.first_portrait and idea.first_wikidata_id:
+            portraits[idea.first_wikidata_id] = idea.first_portrait
+        if idea.second_portrait and idea.second_wikidata_id:
+            portraits[idea.second_wikidata_id] = idea.second_portrait
+        try:
+            missing = [qid for qid in (idea.first_wikidata_id, idea.second_wikidata_id) if qid and qid not in portraits]
+            if missing:
+                portraits.update(wikidata_portraits(missing))
+        except DiscoveryUnavailable:
+            pass
+        if idea.first_wikidata_id in portraits and not idea.first_portrait:
+            idea.first_portrait = portraits[idea.first_wikidata_id]
+            idea.save(update_fields=["first_portrait"])
+        if idea.second_wikidata_id in portraits and not idea.second_portrait:
+            idea.second_portrait = portraits[idea.second_wikidata_id]
+            idea.save(update_fields=["second_portrait"])
+        if idea.kind == CollaborationIdea.Kind.PODCAST:
+            show_artwork = idea.second_portrait.get("url", "") if idea.second_portrait else ""
+            try:
+                if not show_artwork and idea.show_directory_id:
+                    show_artwork = lookup_podcast_artwork(idea.show_directory_id)
+                elif not show_artwork:
+                    exact = next((row for row in search_podcasts(idea.second_name) if row["name"].casefold() == idea.second_name.casefold()), None)
+                    show_artwork = exact["artwork"] if exact else ""
+            except (OSError, ValueError, TimeoutError):
+                pass
+            if show_artwork and not idea.second_portrait:
+                idea.second_portrait = {"url": show_artwork}
+                idea.save(update_fields=["second_portrait"])
+    return render(request, "hub/collaboration_idea_received.html", {
+        "idea": idea,
+        "first_portrait": portraits.get(idea.first_wikidata_id) if idea else None,
+        "second_portrait": portraits.get(idea.second_wikidata_id) if idea else None,
+        "show_artwork": show_artwork,
+    })
+
+
+@never_cache
+@require_GET
+def public_collaboration_ideas(request):
+    from .public_collaborations import collaboration_board
+    query = " ".join(request.GET.get("q", "").split())[:80]
+    focus_key = request.GET.get("focus", "")
+    if len(focus_key) != 64 or any(c not in "0123456789abcdef" for c in focus_key):
+        focus_key = ""
+    return render(request, "hub/public_collaboration_ideas.html", {
+        "collaborations": collaboration_board(query=query, user=request.user, focus_key=focus_key),
+        "search_query": query,
+        "focus_key": focus_key,
+    })
+
+
+@login_required
+@require_POST
+def public_collaboration_vote(request):
+    from .models import CollaborationIdeaVote
+    from .public_collaborations import collaboration_board
+
+    key = request.POST.get("pairing_key", "")
+    choice = request.POST.get("choice", "")
+    if choice not in ("up", "down") or len(key) != 64 or any(c not in "0123456789abcdef" for c in key):
+        return HttpResponse(status=400)
+    visible_keys = {card["key"] for card in collaboration_board(limit=None, include_portraits=False)}
+    if key not in visible_keys:
+        return HttpResponse(status=404)
+    value = CollaborationIdeaVote.Choice.UP if choice == "up" else CollaborationIdeaVote.Choice.DOWN
+    with transaction.atomic():
+        vote = CollaborationIdeaVote.objects.select_for_update().filter(user=request.user, pairing_key=key).first()
+        if vote and vote.choice == value:
+            vote.delete()
+        elif vote:
+            vote.choice = value
+            vote.save(update_fields=["choice", "updated_at"])
+        else:
+            CollaborationIdeaVote.objects.create(user=request.user, pairing_key=key, choice=value)
+    query = " ".join(request.POST.get("q", "").split())[:80]
+    focus_key = request.POST.get("focus", "")
+    target = reverse("hub:public-collaboration-ideas")
+    if focus_key == key:
+        return redirect(f"{target}?{urlencode({'focus': key})}")
+    return redirect(f"{target}?{urlencode({'q': query})}#pairing-{key}" if query else f"{target}#pairing-{key}")
+
+
+@require_GET
+def podcast_search(request):
+    from .podcast_directory import search_podcasts
+    query = " ".join(request.GET.get("q", "").split())[:80]
+    if len(query) < 2:
+        return JsonResponse({"results": []})
+    try:
+        return JsonResponse({"results": search_podcasts(query)})
+    except (OSError, ValueError, TimeoutError):
+        return JsonResponse({"results": [], "error": "Show search is unavailable. Enter the name yourself."}, status=503)
+
+
+@require_GET
+def debate_place_search(request):
+    query = " ".join(request.GET.get("q", "").split())[:80]
+    if len(query) < 2:
+        return JsonResponse({"results": []})
+    try:
+        return JsonResponse({"results": search_debate_places(query)})
+    except DiscoveryUnavailable as error:
+        return JsonResponse({"results": [], "error": str(error)}, status=503)
 
 
 @require_GET
@@ -359,3 +532,18 @@ def collaboration_search(request):
     except DiscoveryUnavailable as error:
         return JsonResponse({"results": [], "error": str(error)}, status=503)
     return JsonResponse({"results": results})
+
+
+@require_GET
+def brief_talent_search(request):
+    query = " ".join(request.GET.get("q", "").split())[:80]
+    if len(query) < 2:
+        return JsonResponse({"results": []})
+    try:
+        people = search_people(query, "all")
+    except DiscoveryUnavailable as error:
+        return JsonResponse({"results": [], "error": str(error)}, status=503)
+    return JsonResponse({"results": [{"id": person["id"], "name": person["name"],
+                                      "description": person["description"],
+                                      "image_url": (person.get("image") or {}).get("url", "")}
+                                     for person in people]})

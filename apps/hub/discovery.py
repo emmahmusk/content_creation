@@ -1,5 +1,6 @@
 """Low-volume Wikidata and Wikimedia Commons discovery for people and brands."""
 from html import unescape
+from hashlib import sha256
 
 import requests
 from django.core.cache import cache
@@ -211,7 +212,7 @@ def search_collaboration_entities(query):
     query = " ".join(query.split())[:80]
     if len(query) < 2:
         return []
-    key = f"hub-collaboration-search:v1:{query.casefold()}"
+    key = f"hub-collaboration-search:v2:{query.casefold()}"
     cached = cache.get(key)
     if cached is not None:
         return cached
@@ -224,5 +225,95 @@ def search_collaboration_entities(query):
                 "url": f"https://www.wikidata.org/wiki/{hit['id']}"}
                for hit in payload.get("search", [])
                if hit.get("id", "").startswith("Q") and hit.get("id", "")[1:].isdigit() and hit.get("label")]
+    if results:
+        try:
+            entities = _request_json(WIKIDATA_API, {
+                "action": "wbgetentities", "ids": "|".join(item["id"] for item in results),
+                "props": "claims", "format": "json",
+            }).get("entities", {})
+            filenames = {}
+            for item in results:
+                claims = (entities.get(item["id"]) or {}).get("claims", {})
+                image_claims = claims.get("P18", [])
+                if image_claims:
+                    filename = image_claims[0].get("mainsnak", {}).get("datavalue", {}).get("value", "")
+                    if isinstance(filename, str) and filename:
+                        filenames[item["id"]] = filename
+            images = _commons_images(list(filenames.values())) if filenames else {}
+            for item in results:
+                item["image"] = images.get(filenames.get(item["id"], ""))
+        except DiscoveryUnavailable:
+            pass
     cache.set(key, results, CACHE_SECONDS)
     return results
+
+
+DEBATE_PLACE_TERMS = (
+    "debate", "forum", "conference", "summit", "festival", "convention", "event",
+    "venue", "auditorium", "arena", "stadium", "theatre", "theater", "hall",
+    "university", "union", "society", "club", "organization", "organisation",
+    "podcast", "talk show", "television program", "television programme", "broadcast",
+    "performance space", "cultural center", "cultural centre",
+)
+
+
+def search_debate_places(query):
+    """Find named Wikidata events, institutions and venues suitable as proposed stages."""
+    query = " ".join(query.split())[:80]
+    if len(query) < 2:
+        return []
+    key = "hub-debate-places:v1:" + sha256(query.casefold().encode("utf-8")).hexdigest()
+    cached = cache.get(key)
+    if cached is not None:
+        return cached
+    payload = _request_json(WIKIDATA_API, {
+        "action": "wbsearchentities", "search": query, "language": "en", "uselang": "en",
+        "type": "item", "limit": 20, "format": "json",
+    })
+    results = []
+    for hit in payload.get("search", []):
+        qid = hit.get("id", "")
+        name = _plain(hit.get("label"), 160)
+        description = _plain(hit.get("description"), 180)
+        if not (qid.startswith("Q") and qid[1:].isdigit() and name and description):
+            continue
+        if not any(term in f"{name} {description}".casefold() for term in DEBATE_PLACE_TERMS):
+            continue
+        results.append({"id": qid, "name": name, "description": description,
+                        "url": f"https://www.wikidata.org/wiki/{qid}"})
+        if len(results) == 8:
+            break
+    cache.set(key, results, CACHE_SECONDS)
+    return results
+
+
+def wikidata_portraits(qids):
+    """Fetch licensed Commons portraits for a small public pairing batch."""
+    ids = list(dict.fromkeys(qid for qid in qids if qid.startswith("Q") and qid[1:].isdigit()))
+    if not ids:
+        return {}
+    key = "hub-collaboration-portraits:v1:" + "|".join(sorted(ids))
+    cached = cache.get(key)
+    if cached is not None:
+        return cached
+    entities = {}
+    for start in range(0, len(ids), MAX_RESULTS):
+        entities.update(_request_json(WIKIDATA_API, {
+            "action": "wbgetentities", "ids": "|".join(ids[start:start + MAX_RESULTS]),
+            "props": "claims", "format": "json",
+        }).get("entities", {}))
+    filenames = {}
+    for qid in ids:
+        claims = (entities.get(qid) or {}).get("claims", {})
+        image_claims = claims.get("P18", [])
+        if image_claims:
+            filename = image_claims[0].get("mainsnak", {}).get("datavalue", {}).get("value", "")
+            if isinstance(filename, str) and filename:
+                filenames[qid] = filename
+    images = {}
+    values = list(filenames.values())
+    for start in range(0, len(values), MAX_RESULTS):
+        images.update(_commons_images(values[start:start + MAX_RESULTS]))
+    portraits = {qid: images[filename] for qid, filename in filenames.items() if filename in images}
+    cache.set(key, portraits, CACHE_SECONDS)
+    return portraits

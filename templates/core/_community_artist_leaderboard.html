@@ -8,12 +8,8 @@
   </div>
   {% if community_artists %}
   <div class="clash-community-list">
-    {% for artist in community_artists %}
-    <details class="clash-community-artist">
-      <summary><span class="clash-community-rank">{{ forloop.counter|stringformat:'02d' }}</span>{% include 'core/_artist_portrait.html' with artist=artist %}<span class="clash-community-name"><strong>{{ artist.artist_name }}</strong><small>{{ artist.total_picks }} member pick{{ artist.total_picks|pluralize }}</small></span><span class="clash-community-open" aria-hidden="true">EXPLORE PICKS</span><span class="clash-community-toggle" aria-hidden="true">+</span></summary>
-      <div class="clash-community-tracks"><span class="clash-community-tracks-label">THE THREE MOST-BACKED TRACKS</span>{% for track in artist.top_tracks %}<div class="clash-community-track"><b>{{ forloop.counter|stringformat:'02d' }}</b><span><strong>{{ track.recording_title }}</strong>{% if track.collaborators %}<small>with {{ track.collaborators|join:', ' }}</small>{% endif %}</span><em>{{ track.pick_count }} pick{{ track.pick_count|pluralize }}</em></div>{% empty %}<p>Track details are not available yet.</p>{% endfor %}<a href="{% url 'collab-clash-lab' %}?sample={{ artist.sample }}#matchups">Open {{ artist.artist_name }}’s artist file ↗</a></div>
-    </details>
-    {% endfor %}
+    <div class="clash-community-column">{% for artist in community_artists %}{% if not forloop.counter|divisibleby:2 %}{% include 'core/_community_artist_card.html' with artist=artist rank=forloop.counter %}{% endif %}{% endfor %}</div>
+    <div class="clash-community-column">{% for artist in community_artists %}{% if forloop.counter|divisibleby:2 %}{% include 'core/_community_artist_card.html' with artist=artist rank=forloop.counter %}{% endif %}{% endfor %}</div>
   </div>
   <p class="clash-poll-footnote">Rankings count distinct Kraftaa members for each artist and track. They show what this community is backing, not streams, sales or everyone’s opinion.</p>
   {% else %}{% include 'core/_fan_room_starters.html' %}{% endif %}

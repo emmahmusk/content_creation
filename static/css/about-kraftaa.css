@@ -156,3 +156,31 @@
 }
 
 .founder-portrait.is-unavailable figcaption,.founder-portrait.is-unavailable figcaption span{color:var(--text-primary)}
+
+/* The founder story now points into the fan idea loop without competing with the portrait. */
+.founder-opening>p{max-width:52ch;margin-bottom:16px}
+.founder-idea-signal{display:flex;align-items:center;gap:12px;width:min(100%,500px);min-height:68px;margin:0 0 17px;padding:11px 13px;border:1px solid color-mix(in srgb,var(--founder-accent) 35%,var(--rule));border-radius:14px;background:linear-gradient(100deg,color-mix(in srgb,var(--founder-accent) 12%,var(--layer)),var(--layer));color:var(--text-primary);text-decoration:none;transition:transform .2s ease,border-color .2s ease}
+.founder-idea-signal:hover{transform:translateY(-2px);border-color:var(--founder-accent)}
+.founder-idea-symbol{display:grid;place-items:center;flex:none;width:40px;height:40px;border:1px solid color-mix(in srgb,var(--founder-accent) 40%,var(--rule));border-radius:11px;background:var(--canvas);color:var(--founder-accent)}
+.founder-idea-symbol svg{width:22px;height:22px}
+.founder-idea-copy{display:grid;gap:3px;min-width:0}
+.founder-idea-copy small{color:var(--founder-accent);font-size:9px;font-weight:750;line-height:1.1;letter-spacing:.14em}
+.founder-idea-copy strong{font-size:13px;font-weight:650;line-height:1.3}
+.founder-idea-arrow{margin-left:auto;color:var(--founder-accent);font-size:19px;line-height:1}
+.founder-opening-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.founder-suggest{display:inline-flex;align-items:center;gap:13px;min-height:44px;padding:0 15px;border:1px solid var(--rule);border-radius:12px;color:var(--text-primary);font-size:13px;font-weight:650;text-decoration:none}
+.founder-suggest:hover{border-color:var(--founder-accent);color:var(--founder-accent)}
+@media(min-width:761px){.founder-opening>p{margin-bottom:14px}.founder-idea-signal{margin-bottom:15px}}
+@media(max-width:760px){.founder-idea-signal{width:100%;max-width:540px}.founder-opening-actions{gap:10px}.founder-suggest{padding:0 12px}}
+@media(max-width:420px){.founder-opening-actions>a{justify-content:center;flex:1;min-width:0}.founder-suggest{font-size:12px}.founder-idea-copy strong{font-size:12px}}
+
+/* Keep the chapter navigation in the first view at common laptop heights. */
+@media(min-width:761px) and (min-height:541px) and (max-height:900px){
+ .founder-page{padding-top:12px}
+ .founder-page h1{font-size:clamp(34px,min(5.1vw,7.8svh),62px);margin:12px 0 18px}
+ .founder-opening>p{line-height:1.52;margin-bottom:15px}
+ .founder-idea-signal{min-height:60px;margin-bottom:16px}
+ .founder-portrait{height:clamp(300px,calc(100svh - var(--founder-header-height,73px) - 155px),510px)}
+ .founder-chapters{margin-top:32px}
+ .founder-chapters a{min-height:50px}
+}

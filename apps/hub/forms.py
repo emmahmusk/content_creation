@@ -23,6 +23,22 @@ class CreatorProfileForm(forms.ModelForm):
 
 
 class BrandBriefForm(forms.ModelForm):
+    budget = forms.CharField(required=False, widget=forms.HiddenInput)
+    AUDIENCES = [(value, label) for value, label in (
+        ("gen-z", "Gen Z"), ("millennials", "Millennials"), ("parents", "Parents & families"),
+        ("students", "Students"), ("professionals", "Working professionals"),
+        ("entrepreneurs", "Entrepreneurs"), ("music", "Music fans"),
+        ("sports", "Sports fans"), ("fashion", "Fashion & beauty"),
+        ("food", "Food & lifestyle"), ("tech", "Tech enthusiasts"),
+        ("local", "Local communities"))]
+    audience = forms.MultipleChoiceField(choices=AUDIENCES, widget=forms.CheckboxSelectMultiple,
+                                         label="Who do you want to reach?")
+    budget_currency = forms.ChoiceField(choices=[("NGN", "NGN · ₦"), ("USD", "USD · $"),
+                                                 ("GBP", "GBP · £"), ("EUR", "EUR · €")], required=False,
+                                        initial="NGN", label="Currency")
+    budget_amount = forms.CharField(required=False, max_length=20, label="Budget amount",
+                                    widget=forms.TextInput(attrs={"inputmode": "numeric", "placeholder": "500,000"}))
+    requested_talent_id = forms.CharField(required=False, widget=forms.HiddenInput)
     request_key = forms.UUIDField(widget=forms.HiddenInput)
     fan_scout_talent = forms.CharField(required=False, max_length=160, widget=forms.HiddenInput)
     interests = InterestField(label="Brand interests / categories")
@@ -32,12 +48,32 @@ class BrandBriefForm(forms.ModelForm):
     class Meta:
         model = BrandBrief
         fields = ("brand_name", "contact_name", "email", "interests", "objective", "audience", "budget", "talent", "requested_talent", "sprint_requested", "fan_scout_talent")
-        labels = {"objective": "What should the campaign achieve?", "audience": "Who would you like to reach? Describe your audience type or persona.",
-                  "budget": "Indicative budget (include currency)", "talent": "Creator preference", "requested_talent": "Any particular creator or celebrity? (optional)",
-                  "sprint_requested": "I’m interested in the Creator Match Sprint (₦50,000 pilot fee). Kraftaa will confirm scope and payment by email before work begins."}
+        labels = {"objective": "What should this campaign achieve?",
+                  "talent": "Creator preference", "requested_talent": "Creator or celebrity in mind? (optional)",
+                  "sprint_requested": "I’m interested in the ₦50,000 Match Sprint. Confirm scope and payment with me by email."}
         widgets = {"objective": forms.Textarea(attrs={"rows": 4}),
-                   "audience": forms.TextInput(attrs={"placeholder": "e.g. young parents, Lagos foodies, or first-time car buyers"}),
-                   "budget": forms.TextInput(attrs={"placeholder": "For example: NGN 500,000, or discuss with our team"})}
+                   "requested_talent": forms.TextInput(attrs={"autocomplete": "off", "placeholder": "Search a name on Wikidata"})}
+
+    def clean_audience(self):
+        return ", ".join(dict(self.AUDIENCES)[value] for value in self.cleaned_data["audience"])
+
+    def clean(self):
+        cleaned = super().clean()
+        amount = (cleaned.get("budget_amount") or "").replace(",", "").strip()
+        if amount:
+            if not re.fullmatch(r"[0-9]{1,12}", amount):
+                self.add_error("budget_amount", "Enter digits only.")
+            else:
+                cleaned["budget"] = f'{cleaned.get("budget_currency") or "NGN"} {int(amount):,}'
+        else:
+            cleaned["budget"] = ""
+        qid = (cleaned.get("requested_talent_id") or "").strip()
+        name = (cleaned.get("requested_talent") or "").strip()
+        if name and not re.fullmatch(r"Q[1-9][0-9]*", qid):
+            self.add_error("requested_talent", "Choose a name from the search results.")
+        elif name:
+            cleaned["requested_talent"] = f"{name} (Wikidata {qid})"[:200]
+        return cleaned
 
 
 class BrandTalentInterestForm(forms.ModelForm):
@@ -109,27 +145,67 @@ class BrandTalentInterestForm(forms.ModelForm):
 
 
 from .models import CollaborationIdea
+from .idea_reasons import REASON_CHOICES, REASON_LABELS
 
 
 class CollaborationIdeaForm(forms.ModelForm):
     request_key = forms.UUIDField(widget=forms.HiddenInput)
     website_confirmation = forms.CharField(required=False, widget=forms.HiddenInput)
     consent = forms.BooleanField(label="Kraftaa may review my suggestion and contact me at this email about it.")
+    share_publicly = forms.BooleanField(required=False, label="Show this pairing and its support count on the public board now. Show my written idea after review. My name and email stay private.")
+    reasons = forms.MultipleChoiceField(choices=REASON_CHOICES, required=False)
+    idea = forms.CharField(required=False, max_length=3000, widget=forms.Textarea(attrs={"rows": 2, "placeholder": "Add your own angle…"}))
 
     class Meta:
         model = CollaborationIdea
-        fields = ("kind", "first_name", "first_wikidata_id", "second_name", "second_wikidata_id", "idea", "contact_name", "email")
-        labels = {"kind": "What collaboration would you love to see?", "first_name": "First artist or brand", "second_name": "Second artist, celebrity or creator", "idea": "Why would they be a great match?", "contact_name": "Your name", "email": "An email where we can reach you"}
+        fields = ("kind", "first_name", "first_wikidata_id", "second_name", "second_wikidata_id", "show_directory_id", "debate_platform", "debate_platform_directory_id", "debate_platform_wikidata_id", "idea", "contact_name", "email", "share_publicly")
+        labels = {"kind": "What would you love to see?", "first_name": "First artist or brand", "second_name": "Second artist, celebrity or creator", "idea": "Why would they be a great match?", "contact_name": "Your name", "email": "An email where we can reach you"}
         widgets = {
             "first_name": forms.TextInput(attrs={"placeholder": "Search or enter a name"}),
             "second_name": forms.TextInput(attrs={"placeholder": "Search or enter a name"}),
             "first_wikidata_id": forms.HiddenInput,
             "second_wikidata_id": forms.HiddenInput,
-            "idea": forms.Textarea(attrs={"rows": 4, "placeholder": "What would you love them to bring to life together?"}),
+            "show_directory_id": forms.HiddenInput,
+            "debate_platform": forms.TextInput(attrs={"placeholder": "Search a platform, show, event or venue", "autocomplete": "off"}),
+            "debate_platform_directory_id": forms.HiddenInput,
+            "debate_platform_wikidata_id": forms.HiddenInput,
         }
 
     def clean(self):
         data = super().clean()
         if data.get("first_name", "").casefold() == data.get("second_name", "").casefold() and data.get("first_name"):
-            self.add_error("second_name", "Choose a different person or brand for the collaboration.")
+            self.add_error("second_name", "Choose a different person or brand for this pairing.")
+        if data.get("kind") != CollaborationIdea.Kind.PODCAST:
+            data["show_directory_id"] = ""
+        elif data.get("show_directory_id") and not data["show_directory_id"].isdigit():
+            self.add_error("show_directory_id", "Choose a listed show or enter its name yourself.")
+        if data.get("kind") == CollaborationIdea.Kind.DEBATE:
+            if not (data.get("debate_platform") or "").strip():
+                self.add_error("debate_platform", "Choose where you would like this debate to happen.")
+            if data.get("debate_platform_directory_id") and not data["debate_platform_directory_id"].isdigit():
+                self.add_error("debate_platform_directory_id", "Choose a listed show or enter its name yourself.")
+            if data.get("debate_platform_wikidata_id") and not re.fullmatch(r"Q[1-9]\d*", data["debate_platform_wikidata_id"]):
+                self.add_error("debate_platform_wikidata_id", "Choose a listed event or enter its name yourself.")
+            if data.get("debate_platform_directory_id") and data.get("debate_platform_wikidata_id"):
+                self.add_error("debate_platform", "Choose one stage for this debate.")
+        else:
+            data["debate_platform"] = ""
+            data["debate_platform_directory_id"] = ""
+            data["debate_platform_wikidata_id"] = ""
+        reasons = list(dict.fromkeys(data.get("reasons", [])))
+        data["reasons"] = reasons
+        allowed = REASON_LABELS.get(data.get("kind"), {})
+        if len(reasons) > 2:
+            self.add_error("reasons", "Choose up to two reasons.")
+        if any(reason not in allowed for reason in reasons):
+            self.add_error("reasons", "Choose reasons for the selected idea type.")
+        detail = (data.get("idea") or "").strip()
+        data["idea_detail"] = detail
+        if not reasons and not detail:
+            self.add_error("idea", "Choose a reason or add your own angle.")
+        if reasons and all(reason in allowed for reason in reasons):
+            summary = "; ".join(allowed[reason] for reason in reasons)
+            data["idea"] = f"{summary}. {detail}" if detail else f"{summary}."
+            if len(data["idea"]) > 3000:
+                self.add_error("idea", "Keep your idea under 3,000 characters.")
         return data

@@ -2,29 +2,28 @@
 {% block title %}Earn with Kraftaa | Referral partners{% endblock %}
 {% block meta_description %}Recommend Kraftaa and earn 25% on eligible credit purchases by creators you directly refer, for their first 12 months. Free to join.{% endblock %}
 {% block body_class %}app-page referrals-page{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{% static 'css/referrals.css' %}?v=withdraw-navigation-1"><script defer src="{% static 'js/referrals.js' %}"></script>{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/referrals.css' %}?v=hero-fold-3"><script defer src="{% static 'js/referrals.js' %}?v=fan-scout-2"></script>{% endblock %}
 {% block content %}
 <div class="ref-shell">
   <nav class="ref-programme-nav" aria-label="Referral programmes"><a href="#ref-title">Creator referrals</a><a href="#fan-scout">Fan Scout: bring a brand</a><a href="#withdraw">Bank details &amp; withdrawals</a><a href="#programme-rules">How rewards work</a></nav>
   <section class="ref-hero" aria-labelledby="ref-title">
-    <div><p class="ref-eyebrow">KRAFTAA CREATOR PARTNERS · DIRECT REFERRALS</p><h1 id="ref-title">Good recommendations.<br><em>Recurring rewards.</em></h1><p class="ref-intro">Invite a new creator to Kraftaa. When they verify their account and make an eligible credit purchase, you earn <strong>25% of that purchase</strong> for their first 12 months.</p><div class="ref-tags"><span>Free to join</span><span>Verified referrals</span><span>Cash commissions</span></div>
+    <div><p class="ref-eyebrow">KRAFTAA CREATOR PARTNERS · DIRECT REFERRALS</p><h1 id="ref-title">Good referrals.<br><em>Recurring rewards.</em></h1><p class="ref-intro">Invite a creator. Earn <strong>25% on eligible credit purchases</strong> after they verify, for their first 12 months.</p>
       {% if not partner %}<a class="btn" href="#join">Become a referral partner <span aria-hidden="true">↗</span></a>{% else %}<a class="btn" href="#your-link">Share your invitation <span aria-hidden="true">↗</span></a>{% endif %}
     </div>
-    <aside class="ref-rate"><span>YOUR SHARE</span><strong>25<small>%</small></strong><p>On eligible, verified purchases.<br>For 12 months from each creator’s signup.</p><div><span>One introduction.</span><b>More than one reward.</b></div></aside>
+    <aside class="ref-rate"><span>YOUR SHARE</span><strong>25<small>%</small></strong><p>On eligible credit purchases for 12 months from each referred creator’s signup.</p></aside>
   </section>
 
   <section class="ref-panel ref-fan-scout" id="fan-scout" aria-labelledby="fan-scout-title">
     <div class="ref-fan-scout-copy">
-      <p class="ref-eyebrow">FAN SCOUT · FESTIVE-SEASON TALENT INTRODUCTIONS</p>
+      <p class="ref-eyebrow">FAN SCOUT · TALENT INTRODUCTIONS</p>
       <h2 id="fan-scout-title">You know the talent.<br><em>Bring the brand.</em></h2>
-      <p>Know a brand, event planner or marketing team looking for an artist or creator? Put your favourite on their radar. Kraftaa reviews the brief, checks the route to the talent and handles the introduction work.</p>
+      <p>Know a brand looking for talent? Bring them to Kraftaa. We review the brief and handle the introduction.</p>
     </div>
     <div class="ref-fan-scout-offer">
-      <strong>20% referral reward</strong>
-      <p>Earn 20% of Kraftaa’s connection fee after we complete the confirmed introduction. Artist appearance, travel and production fees are separate.</p>
-      <p class="ref-fan-scout-refund"><b>Our connection promise:</b> if we can’t secure an introduction with the requested talent or their authorized representative within the search window agreed with the brand, we refund the Kraftaa connection fee. A connection does not guarantee a performance, endorsement or booking.</p>
-      <div class="ref-fan-scout-actions"><a class="btn" href="{% url 'hub:artist-opportunities' %}">Explore talent to champion ↗</a><a class="ref-rules-link" href="{% url 'hub:brands' %}#brand-brief">See the brand enquiry path</a></div>
-      {% if partner and partner.is_active %}<label class="ref-fan-scout-link-label" for="fan-scout-link">Your personal Fan Scout link</label><div class="ref-copy"><input id="fan-scout-link" type="url" value="{{ fan_scout_link }}" readonly><button type="button" class="btn" data-ref-copy-target="fan-scout-link">Copy link</button></div><small>Add <code>?talent=Artist%20Name</code> to prefill the talent you’re championing. Share it with a brand or event organizer, and disclose that you may earn a referral reward.</small>{% elif not partner %}<p class="ref-fan-scout-join"><a href="#join">Join free to get your Fan Scout link ↗</a></p>{% endif %}
+      <div class="ref-fan-scout-reward"><span>YOUR FAN SCOUT REWARD</span><strong>20%</strong><p>Of Kraftaa’s connection fee, earned after a confirmed introduction.</p></div>
+      <div class="ref-fan-scout-actions"><a class="btn" href="{% url 'hub:artist-opportunities' %}">Explore talent ↗</a><a class="ref-rules-link" href="{% url 'hub:brands' %}#brand-brief">How brands enquire ↗</a></div>
+      {% if partner and partner.is_active %}<div class="ref-fan-scout-share"><label class="ref-fan-scout-link-label" for="fan-scout-link">Your Fan Scout link</label><p>Share this link with a brand or event organizer.</p><div class="ref-copy"><input id="fan-scout-link" type="url" value="{{ fan_scout_link }}" readonly><button type="button" class="btn" data-ref-copy-target="fan-scout-link">Copy link</button></div><p class="ref-fan-scout-copy-status" role="status" aria-live="polite"></p><small>Disclose that you may earn a referral reward.</small></div>{% elif not partner %}<p class="ref-fan-scout-join"><a href="#join">Join free to get your Fan Scout link ↗</a></p>{% endif %}
+      <details class="ref-fan-scout-terms"><summary>Connection promise &amp; fee details <span aria-hidden="true">⌄</span></summary><p>If Kraftaa cannot secure an introduction with the requested talent or their authorized representative within the search window agreed with the brand, we refund the Kraftaa connection fee. Appearance, travel and production fees are separate. An introduction does not guarantee a booking, endorsement or performance.</p></details>
     </div>
   </section>
 

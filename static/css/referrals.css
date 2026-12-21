@@ -10,4 +10,46 @@
 
 .ref-programme-nav{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 24px}.ref-programme-nav a{display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;border:1px solid var(--rule);border-radius:12px;background:var(--layer);color:var(--text-primary);font-size:13px;font-weight:600;text-decoration:none}.ref-programme-nav a[href="#fan-scout"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.ref-programme-nav a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.ref-shell :is(#fan-scout,#ref-title,#programme-rules){scroll-margin-top:140px}
 
+/* Keep the primary invitation action in the first desktop viewport. */
+.ref-shell{padding-top:30px}
+.ref-programme-nav{margin-bottom:16px}
+.ref-hero{gap:clamp(28px,4vw,54px);padding:10px 0 38px}
+.ref-hero h1{font-size:clamp(38px,4vw,56px);line-height:1.06;margin:14px 0 18px}
+.ref-intro{font-size:15px;line-height:1.55!important;margin:0 0 23px;max-width:570px}
+.ref-rate{padding:24px}
+.ref-rate>strong{font-size:clamp(68px,7vw,100px);line-height:1.12}
+.ref-rate p{line-height:1.55;margin:10px 0 0}
+@media(max-width:800px){.ref-shell{padding-top:23px}.ref-hero{gap:22px;padding-bottom:30px}.ref-rate>strong{font-size:78px}}
+
 .ref-shell :is(#withdraw,#payout-history){scroll-margin-top:140px}.ref-work-grid>*{min-width:0}
+
+/* Fan Scout: reward, action, link and terms in a clear reading order. */
+.ref-fan-scout{align-items:center;gap:clamp(28px,4vw,64px)}
+.ref-fan-scout-copy>p:not(.ref-eyebrow){max-width:530px;font-size:15px;line-height:1.55}
+.ref-fan-scout-offer{overflow:hidden;padding:0;background:var(--canvas)}
+.ref-fan-scout-reward{padding:24px 26px 20px}
+.ref-fan-scout-reward>span{display:block;margin-bottom:8px;color:var(--accent);font-size:10px;font-weight:700;letter-spacing:.15em}
+.ref-fan-scout-reward>strong{display:block;color:var(--text-primary);font:600 clamp(44px,4vw,62px)/1 Sora,sans-serif;letter-spacing:-.065em}
+.ref-fan-scout-offer .ref-fan-scout-reward p{max-width:400px;margin:10px 0 0;color:var(--text-secondary);font-size:13px;line-height:1.5}
+.ref-fan-scout-actions{display:flex;gap:14px;align-items:center;margin:0;padding:0 26px 22px}
+.ref-fan-scout-actions .btn{flex:none}
+.ref-fan-scout-actions .ref-rules-link{font-size:12px;line-height:1.4}
+.ref-fan-scout-share{padding:19px 26px 21px;border-top:1px solid var(--rule);background:color-mix(in srgb,var(--accent) 5%,var(--canvas))}
+.ref-fan-scout-link-label{display:block;color:var(--text-primary);font-size:14px;font-weight:700}
+.ref-fan-scout-offer .ref-fan-scout-share>p:not(.ref-fan-scout-copy-status){margin:4px 0 14px;color:var(--text-secondary);font-size:12px;line-height:1.4}
+.ref-fan-scout-share .ref-copy{display:flex;gap:8px}
+.ref-fan-scout-share .ref-copy input{min-width:0;flex:1;background:var(--layer);font-size:12px}
+.ref-fan-scout-share .ref-copy .btn{min-height:46px;flex:none;padding-inline:17px}
+.ref-fan-scout-share small{display:block;margin-top:10px;color:var(--text-secondary);font-size:11px;line-height:1.4}
+.ref-fan-scout-offer .ref-fan-scout-copy-status{margin:0;color:var(--accent);font-size:11px;line-height:1.4}
+.ref-fan-scout-copy-status:not(:empty){margin-top:9px!important}
+.ref-fan-scout-terms{padding:0 26px;border-top:1px solid var(--rule)}
+.ref-fan-scout-terms summary{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:47px;color:var(--text-secondary);font-size:11px;font-weight:600;cursor:pointer;list-style:none}
+.ref-fan-scout-terms summary::-webkit-details-marker{display:none}
+.ref-fan-scout-terms summary span{color:var(--accent);font-size:16px;transition:transform .2s ease}
+.ref-fan-scout-terms[open] summary span{transform:rotate(180deg)}
+.ref-fan-scout-terms summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.ref-fan-scout-offer .ref-fan-scout-terms p{margin:0 0 17px;color:var(--text-secondary);font-size:11px;line-height:1.55}
+.ref-fan-scout-join{padding:0 26px 20px}
+@media(max-width:800px){.ref-fan-scout-actions{display:flex;flex-wrap:wrap}.ref-fan-scout-actions .btn{width:auto}.ref-fan-scout-share .ref-copy{flex-direction:row}}
+@media(max-width:520px){.ref-fan-scout-reward{padding:21px 19px 16px}.ref-fan-scout-actions{padding:0 19px 20px}.ref-fan-scout-actions .btn{width:100%}.ref-fan-scout-share{padding:18px 19px}.ref-fan-scout-terms{padding-inline:19px}.ref-fan-scout-share .ref-copy{flex-direction:column}.ref-fan-scout-share .ref-copy .btn{width:100%}}
