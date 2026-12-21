@@ -2,10 +2,10 @@
 <section class="movement-hero" aria-labelledby="movement-title">
   <div class="movement-hero-inner">
     <div class="movement-copy">
-      <p class="movement-eyebrow"><span class="movement-signal" aria-hidden="true"></span> THE KRAFTAA COMMUNITY</p>
+      <p class="movement-eyebrow">THE KRAFTAA COMMUNITY</p>
       <h1 id="movement-title" data-movement-heading aria-label="Find your people. Make something happen."><span data-movement-primary>Find your people.</span> <em data-movement-secondary>Make something happen.</em></h1>
       <p class="movement-lead" data-movement-lead>Search for talent, suggest a collaboration, and see which ideas fans are backing.</p>
-      <div class="movement-actions"><a class="movement-button movement-button-primary" href="{% url 'hub:home' %}">Find your place <span aria-hidden="true">↗</span></a><a class="movement-button movement-button-quiet" href="{% url 'about-kraftaa' %}">Why we built this <span aria-hidden="true">→</span></a></div>
+      <div class="movement-actions"><a class="movement-button movement-button-primary" href="{% url 'hub:artist-opportunities' %}">Explore talent <span aria-hidden="true">↗</span></a><a class="movement-button movement-button-quiet" href="{% url 'hub:collaboration-idea' %}">Share a collaboration idea <span aria-hidden="true">↗</span></a></div>
       <button class="movement-rotation-toggle" type="button" data-movement-toggle hidden>Pause headlines</button>
       <div class="movement-people" aria-label="Kraftaa community snapshot"><div><strong>{{ community.creators_onboarded|intcomma }}</strong><span>Creators</span></div><div><strong>{{ community.brands_onboarded|intcomma }}</strong><span>Brands</span></div><small>Community snapshot · {{ community.snapshot_date|date:'F Y' }}</small></div>
     </div>
