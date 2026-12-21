@@ -1,4 +1,6 @@
 .env
+node_modules/
+.asset_build/
 .venv/
 venv/
 __pycache__/

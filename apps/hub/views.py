@@ -7,7 +7,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.db.models import Count, OuterRef, Subquery
-from django.http import HttpResponse, JsonResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -445,12 +445,39 @@ def collaboration_idea_received(request):
             if show_artwork and not idea.second_portrait:
                 idea.second_portrait = {"url": show_artwork}
                 idea.save(update_fields=["second_portrait"])
+    share_url = request.build_absolute_uri(reverse("hub:collaboration-share-visit", args=[idea.request_key])) if idea and idea.share_publicly and (idea.public_preview or idea.public_approved) else ""
     return render(request, "hub/collaboration_idea_received.html", {
         "idea": idea,
+        "share_url": share_url,
         "first_portrait": portraits.get(idea.first_wikidata_id) if idea else None,
         "second_portrait": portraits.get(idea.second_wikidata_id) if idea else None,
         "show_artwork": show_artwork,
     })
+
+
+@require_GET
+def collaboration_share_visit(request, idea_key):
+    """Attribute a public share visit; the board remains anonymous."""
+    from django.shortcuts import get_object_or_404
+    from django.utils.crypto import salted_hmac
+    from .models import CollaborationIdea, CollaborationShareVisit
+    from .public_collaborations import pairing_key
+
+    idea = get_object_or_404(CollaborationIdea, request_key=idea_key, share_publicly=True)
+    if not (idea.public_preview or idea.public_approved):
+        raise Http404
+    preview_agents = ("facebookexternalhit", "twitterbot", "whatsapp", "linkedinbot", "slackbot", "discordbot", "telegrambot", "googlebot", "bingbot")
+    if not any(agent in request.META.get("HTTP_USER_AGENT", "").lower() for agent in preview_agents):
+        if not request.session.session_key:
+            request.session.save()
+        visitor_hash = salted_hmac("hub.collaboration.share", request.session.session_key).hexdigest()
+        CollaborationShareVisit.objects.get_or_create(
+            idea=idea, visitor_hash=visitor_hash, day=timezone.localdate(),
+        )
+    key = pairing_key(idea.kind, idea.first_name, idea.second_name, idea.debate_platform)
+    response = redirect(f"{reverse('hub:public-collaboration-ideas')}?focus={key}#pairing-{key}")
+    response["Cache-Control"] = "private, no-store"
+    return response
 
 
 @never_cache

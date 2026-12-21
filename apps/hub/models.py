@@ -265,3 +265,16 @@ class CollaborationIdeaVote(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["user", "pairing_key"], name="unique_collaboration_vote_per_user")]
+
+
+class CollaborationShareVisit(models.Model):
+    """One visit per browser and day from a public idea share link."""
+
+    idea = models.ForeignKey(CollaborationIdea, on_delete=models.CASCADE, related_name="share_visits")
+    visitor_hash = models.CharField(max_length=64)
+    day = models.DateField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["idea", "visitor_hash", "day"], name="unique_idea_share_visit_daily")]
+        indexes = [models.Index(fields=["idea", "day"], name="hub_share_visit_day_idx")]

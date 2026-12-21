@@ -2,6 +2,30 @@
 const routeStatus=document.querySelector('.route-status');
 const busyButtonStates=new Map();
 let routeStatusTimer,routeFallbackTimer,routeSubmitter=null;
+const cleanActionText=element=>(element?.textContent||element?.value||'').replace(/[↗↘→↓+]/g,'').replace(/\s+/g,' ').trim();
+const actionLoadingLabel=(element,form=null)=>{
+  if(element?.dataset.loadingText)return element.dataset.loadingText;
+  if(form?.dataset.loadingText)return form.dataset.loadingText;
+  if(form?.querySelector('input[name="choice"]')&&/vote/i.test(form.action))return 'Recording your vote…';
+  const label=cleanActionText(element);
+  if(form?.method?.toLowerCase()==='get'){
+    if(/search|find|explore/i.test(label))return 'Searching for matches…';
+    return 'Loading results…';
+  }
+  if(/vote|thumb|support/i.test(label))return 'Recording your vote…';
+  if(/search|find/i.test(label))return 'Searching for matches…';
+  if(/upload/i.test(label))return 'Uploading your file…';
+  if(/save|update/i.test(label))return 'Saving your changes…';
+  if(/send|submit|request|enquir|suggest|share/i.test(label))return 'Sending your request…';
+  if(/create|start|generate/i.test(label))return 'Creating your next step…';
+  if(/delete|remove/i.test(label))return 'Updating this item…';
+  return 'Processing your request…';
+};
+const linkLoadingLabel=link=>{
+  if(link.dataset.loadingText)return link.dataset.loadingText;
+  const label=cleanActionText(link);
+  return label&&label.length<=28?`Opening ${label}…`:'Opening page…';
+};
 
 const setButtonBusy=(button,busy,label='Working…')=>{
   if(!button)return;
@@ -36,7 +60,7 @@ const endRouteTransition=()=>{
   hideRouteIndicator();
   if(routeSubmitter){setButtonBusy(routeSubmitter,false);routeSubmitter=null;}
 };
-const beginRouteTransition=(label='Opening next view…',submitter=null)=>{
+const beginRouteTransition=(label='Opening page…',submitter=null)=>{
   endRouteTransition();
   routeSubmitter=submitter;
   if(submitter)setButtonBusy(submitter,true,label);
@@ -45,7 +69,9 @@ const beginRouteTransition=(label='Opening next view…',submitter=null)=>{
     routeStatus.querySelector('b').textContent=label;
     routeStatus.setAttribute('aria-hidden','true');
     routeStatusTimer=setTimeout(()=>{
-      if(document.body.classList.contains('is-navigating'))routeStatus.setAttribute('aria-hidden','false');
+      const rect=submitter?.getBoundingClientRect();
+      const buttonVisible=rect&&rect.width>0&&rect.height>0&&rect.bottom>0&&rect.top<innerHeight;
+      if(document.body.classList.contains('is-navigating')&&!buttonVisible)routeStatus.setAttribute('aria-hidden','false');
     },180);
   }
   // A browser-cancelled navigation/attachment can leave the same document open.
@@ -94,7 +120,7 @@ document.addEventListener('click',event=>{
     let target;try{target=new URL(link.href,location.href);}catch(error){return;}
     if(!['http:','https:'].includes(target.protocol)||target.origin!==location.origin)return;
     if(target.pathname===location.pathname&&target.search===location.search){endRouteTransition();return;}
-    beginRouteTransition(link.dataset.loadingText||'Opening next view…');
+    beginRouteTransition(linkLoadingLabel(link));
   });
 });
 
@@ -111,6 +137,6 @@ document.addEventListener('submit',event=>{
     let destination;try{destination=new URL(action,location.href);}catch(error){return;}
     if(destination.origin!==location.origin)return;
     const button=submitter||form.querySelector('button[type="submit"],button:not([type]),input[type="submit"]');
-    beginRouteTransition(button?.dataset.loadingText||'Saving and opening the next step…',button);
+    beginRouteTransition(actionLoadingLabel(button,form),button);
   });
 });

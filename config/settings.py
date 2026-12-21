@@ -8,8 +8,11 @@ from dotenv import load_dotenv
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 
-SECRET_KEY = os.getenv("SECRET_KEY", "unsafe-development-key")
 DEBUG = os.getenv("DEBUG", "False").lower() in {"1", "true", "yes"}
+SECRET_KEY = os.getenv("SECRET_KEY", "unsafe-development-key")
+if not DEBUG and SECRET_KEY in {"unsafe-development-key", "change-me-in-production", ""}:
+    from django.core.exceptions import ImproperlyConfigured
+    raise ImproperlyConfigured("Set a unique SECRET_KEY in the production environment.")
 ALLOWED_HOSTS = [x.strip() for x in os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if x.strip()]
 CSRF_TRUSTED_ORIGINS = [x.strip() for x in os.getenv("CSRF_TRUSTED_ORIGINS", "").split(",") if x.strip()]
 KRAFTAA_PUBLIC_BASE_URL = os.getenv("KRAFTAA_PUBLIC_BASE_URL", "https://kraftaa.com").rstrip("/")
@@ -86,7 +89,7 @@ USE_I18N = True
 USE_TZ = True
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
-STATICFILES_DIRS = [BASE_DIR / "static"]
+STATICFILES_DIRS = ([BASE_DIR / ".asset_build"] if not DEBUG and (BASE_DIR / ".asset_build").is_dir() else []) + [BASE_DIR / "static"]
 STATICFILES_BACKEND = (
     "django.contrib.staticfiles.storage.StaticFilesStorage"
     if "test" in sys.argv

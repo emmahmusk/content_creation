@@ -5,10 +5,49 @@ from django.contrib.auth import get_user_model
 from django.test import Client, TestCase
 from django.urls import reverse
 from django.utils import timezone
-from .models import CollaborationIdea, CollaborationIdeaVote, BrandBrief
+from .models import CollaborationIdea, CollaborationIdeaVote, CollaborationShareVisit, BrandBrief
 
 
 class CollaborationIdeaFlowTests(TestCase):
+    @patch("apps.hub.public_collaborations.wikidata_portraits", return_value={})
+    def test_public_idea_share_link_opens_focused_vote_card_and_counts_daily_visitors(self, portraits):
+        from .public_collaborations import pairing_key
+
+        response = self.client.post(reverse("hub:collaboration-idea"), self.payload(share_publicly="on"))
+        self.assertEqual(response.status_code, 302)
+        idea = CollaborationIdea.objects.get()
+        receipt = self.client.get(reverse("hub:collaboration-idea-received"))
+        share_url = reverse("hub:collaboration-share-visit", args=[idea.request_key])
+        self.assertContains(receipt, share_url)
+        self.assertContains(receipt, "Download card")
+        self.assertNotContains(receipt, idea.email)
+
+        key = pairing_key(idea.kind, idea.first_name, idea.second_name, idea.debate_platform)
+        expected = f"{reverse('hub:public-collaboration-ideas')}?focus={key}#pairing-{key}"
+        self.assertEqual(self.client.get(share_url).url, expected)
+        self.assertEqual(self.client.get(share_url).url, expected)
+        self.assertEqual(CollaborationShareVisit.objects.filter(idea=idea).count(), 1)
+
+        other_browser = Client()
+        self.assertEqual(other_browser.get(share_url).url, expected)
+        self.assertEqual(CollaborationShareVisit.objects.filter(idea=idea).count(), 2)
+        self.assertEqual(Client(HTTP_USER_AGENT="facebookexternalhit/1.1").get(share_url).url, expected)
+        self.assertEqual(CollaborationShareVisit.objects.filter(idea=idea).count(), 2)
+        board = other_browser.get(expected)
+        self.assertContains(board, f'id="pairing-{key}"')
+        self.assertContains(board, "Log in to vote")
+        self.assertContains(board, "| Vote on Kraftaa")
+        self.assertEqual(CollaborationIdeaVote.objects.count(), 0)
+
+    def test_private_idea_does_not_expose_a_share_link(self):
+        response = self.client.post(reverse("hub:collaboration-idea"), self.payload())
+        self.assertEqual(response.status_code, 302)
+        idea = CollaborationIdea.objects.get()
+        share_url = reverse("hub:collaboration-share-visit", args=[idea.request_key])
+        self.assertNotContains(self.client.get(reverse("hub:collaboration-idea-received")), share_url)
+        self.assertEqual(self.client.get(share_url).status_code, 404)
+        self.assertFalse(CollaborationShareVisit.objects.exists())
+
     def test_public_community_pitches_link_is_in_signed_out_explore_menu(self):
         response = self.client.get(reverse("hub:collaboration-idea"))
         self.assertContains(response, "Community pitches")

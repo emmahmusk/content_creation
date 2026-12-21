@@ -1,5 +1,7 @@
 .git
 .env
+node_modules
+.asset_build
 .env.*
 !.env.example
 .venv

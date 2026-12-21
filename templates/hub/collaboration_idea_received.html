@@ -1,6 +1,6 @@
 {% extends 'hub/base.html' %}{% load static %}
 {% block title %}Idea received | Kraftaa{% endblock %}
-{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/collaboration-received.css' %}?v=debate-venue-1">{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/collaboration-received.css' %}?v=share-card-1"><script defer src="{% static 'js/collaboration-share.js' %}?v=1"></script>{% endblock %}
 {% block content %}
 <main class="hub-shell collaboration-received">
   <section class="collaboration-received-stage" aria-labelledby="received-title">
@@ -23,6 +23,10 @@
       {% if first_portrait or second_portrait %}<p class="collaboration-received-credits">Portraits: {% if first_portrait %}<a href="{{ first_portrait.source_url }}" target="_blank" rel="noopener noreferrer">{{ first_portrait.author }} · {{ first_portrait.license }}</a>{% endif %}{% if first_portrait and second_portrait %} / {% endif %}{% if second_portrait %}<a href="{{ second_portrait.source_url }}" target="_blank" rel="noopener noreferrer">{{ second_portrait.author }} · {{ second_portrait.license }}</a>{% endif %}</p>{% endif %}
     </div>
   </section>
+  {% if share_url %}<section class="collaboration-share" aria-labelledby="collaboration-share-title" data-collaboration-share data-share-url="{{ share_url }}" data-first="{{ idea.first_name }}" data-second="{{ idea.second_name }}" data-kind="{{ idea.get_kind_display }}">
+    <div class="collaboration-share-copy"><p class="collaboration-share-kicker">BRING THE ROOM IN</p><h2 id="collaboration-share-title">Give your idea a voice.</h2><p>Your pairing is on the public board. Share it so others can see the proposal and cast their own vote.</p><div class="collaboration-share-actions"><button type="button" class="hub-button" data-share-native>Share this idea ↗</button><button type="button" class="hub-button hub-button-secondary" data-share-download>Download card ↓</button></div><div class="collaboration-share-platforms"><a data-share-whatsapp target="_blank" rel="noopener noreferrer">WhatsApp ↗</a><a data-share-x target="_blank" rel="noopener noreferrer">X ↗</a><a data-share-facebook target="_blank" rel="noopener noreferrer">Facebook ↗</a></div><div class="collaboration-share-link"><input type="text" readonly value="{{ share_url }}" aria-label="Your share link" data-share-link><button type="button" data-share-copy>Copy link</button></div><p class="collaboration-share-status" role="status" aria-live="polite" data-share-status></p><small>Visits from your link are counted once per browser each day. Votes are counted separately; visits do not create a payment entitlement.</small></div>
+    <div class="collaboration-share-preview" aria-hidden="true"><span>KRAFTAA / COMMUNITY IDEA</span><strong>{{ idea.first_name }} <i>×</i> {{ idea.second_name }}</strong><p>What if they made it happen?</p><b>SEE THE IDEA · BACK THE MOMENT ↗</b></div>
+  </section>{% endif %}
   <section class="collaboration-received-next" aria-label="What happens next"><div><span>01</span><strong>Received</strong><small>Your suggestion is saved.</small></div><div><span>02</span><strong>Review</strong><small>We consider the idea and fit.</small></div><div><span>03</span><strong>Possible introduction</strong><small>Only if the people involved are interested.</small></div></section>
   <p class="collaboration-received-note">An idea is a starting point. Submitting it does not confirm anyone’s availability, participation or a deal.</p>
 </main>

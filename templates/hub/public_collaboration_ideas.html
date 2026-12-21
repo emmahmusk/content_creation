@@ -1,6 +1,11 @@
 {% extends 'hub/base.html' %}{% load static %}
 {% block title %}Community pairings and celebrity fight ideas | Kraftaa{% endblock %}
 {% block meta_description %}See creative collaborations and celebrity fights suggested by Kraftaa members. These are community ideas, not confirmed events or partnerships.{% endblock %}
+{% block og_title %}{% if focus_key and collaborations %}{{ collaborations.0.first_name }} × {{ collaborations.0.second_name }} | Vote on Kraftaa{% else %}Community ideas | Kraftaa{% endif %}{% endblock %}
+{% block twitter_title %}{% if focus_key and collaborations %}{{ collaborations.0.first_name }} × {{ collaborations.0.second_name }} | Vote on Kraftaa{% else %}Community ideas | Kraftaa{% endif %}{% endblock %}
+{% block og_description %}{% if focus_key and collaborations %}Fans put this idea forward. See the proposal and cast your vote on Kraftaa.{% else %}Explore collaborations, conversations and matchups imagined by fans.{% endif %}{% endblock %}
+{% block twitter_description %}{% if focus_key and collaborations %}Fans put this idea forward. See the proposal and cast your vote on Kraftaa.{% else %}Explore collaborations, conversations and matchups imagined by fans.{% endif %}{% endblock %}
+{% block og_url %}{{ public_base_url }}{{ request.path }}{% if focus_key and collaborations %}?focus={{ focus_key }}{% endif %}{% endblock %}
 {% block body_class %}{{ block.super }} public-collaborations-page{% endblock %}
 {% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/public-collaborations.css' %}?v=portrait-webp-1"><script defer src="{% static 'js/public-collaborations.js' %}?v=portrait-fallback-1"></script>{% endblock %}
 {% block content %}
@@ -12,7 +17,7 @@
   {% if focus_key and collaborations %}<div class="public-collaborations-focus"><div><span>THE MATCHUP</span><strong>Here’s the idea already on the board.</strong><p>See how fans are voting, then add your voice.</p></div><a href="{% url 'hub:public-collaboration-ideas' %}">Browse all ideas <span aria-hidden="true">↗</span></a></div>{% endif %}
   <form class="public-collaborations-search" action="{% url 'hub:public-collaboration-ideas' %}" method="get" role="search">
     <label for="collaboration-search">Find a collaboration</label>
-    <div class="public-collaborations-search-controls"><input id="collaboration-search" name="q" type="search" value="{{ search_query }}" placeholder="Search people, brands, podcasts or shows" maxlength="80"><button type="submit">Search</button>{% if search_query %}<a href="{% url 'hub:public-collaboration-ideas' %}">Clear</a>{% endif %}</div>
+    <div class="public-collaborations-search-controls"><input id="collaboration-search" name="q" type="search" value="{{ search_query }}" placeholder="Search people, brands, podcasts or shows" maxlength="80"><button type="submit" data-loading-text="Searching collaborations…">Search</button>{% if search_query %}<a href="{% url 'hub:public-collaboration-ideas' %}">Clear</a>{% endif %}</div>
   </form>
   {% if collaborations %}
   <div class="public-collaborations-grid{% if collaborations|length == 1 %} public-collaborations-grid--single{% endif %}">

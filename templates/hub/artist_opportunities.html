@@ -7,7 +7,7 @@
     <form class="talent-search-form" method="get" action="{% url 'hub:artist-opportunities' %}#talent-search">
       <div class="talent-search-field"><label for="talent-search-name">Name</label><input id="talent-search-name" type="search" name="q" value="{{ search_query }}" minlength="2" maxlength="100" placeholder="Try an artist, celebrity, creator or brand" required></div>
       <div class="talent-search-type"><label for="talent-search-category">Explore by type</label><select id="talent-search-category" name="category">{% for key,label in search_categories %}<option value="{{ key }}"{% if search_category == key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
-      <button class="hub-button" type="submit">Search names <span aria-hidden="true">↗</span></button>
+      <button class="hub-button" type="submit" data-loading-text="Searching public profiles…">Search names <span aria-hidden="true">↗</span></button>
     </form>
     <p class="talent-search-attribution">Public records may be incomplete. Try “All people and brands” if a category misses someone. Image credits appear with results.</p>
     {% if search_error %}<div class="hub-empty talent-search-message" role="status"><p>{{ search_error }}</p></div>

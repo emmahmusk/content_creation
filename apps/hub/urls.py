@@ -13,6 +13,7 @@ urlpatterns = [
     path("collaboration-ideas/community/", views.public_collaboration_ideas, name="public-collaboration-ideas"),
     path("collaboration-ideas/community/vote/", views.public_collaboration_vote, name="public-collaboration-vote"),
     path("collaboration-ideas/received/", views.collaboration_idea_received, name="collaboration-idea-received"),
+    path("collaboration-ideas/share/<uuid:idea_key>/", views.collaboration_share_visit, name="collaboration-share-visit"),
     path("", views.home, name="home"),
     path("creators/", views.creators, name="creators"),
     path("creators/profile/", views.creator_profile, name="creator-profile"),
