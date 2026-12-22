@@ -236,6 +236,8 @@ class CollaborationIdea(models.Model):
     show_directory_id = models.CharField(max_length=32, blank=True)
     is_twitch_stream = models.BooleanField(default=False)
     twitch_channel_id = models.CharField(max_length=32, blank=True)
+    is_youtube_show = models.BooleanField(default=False)
+    youtube_channel_id = models.CharField(max_length=32, blank=True)
     debate_platform = models.CharField(max_length=160, blank=True)
     debate_topic = models.CharField(max_length=180, blank=True, help_text="Fan-proposed debate topic; custom wording is shown after review.")
     debate_platform_directory_id = models.CharField(max_length=32, blank=True)

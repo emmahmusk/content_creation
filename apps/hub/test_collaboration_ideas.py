@@ -355,10 +355,48 @@ class CollaborationIdeaFlowTests(TestCase):
         self.assertEqual(response.status_code, 503)
         self.assertEqual(response.json()["results"], [])
 
+    @patch("apps.hub.youtube_directory._get")
+    def test_youtube_show_search_and_submission(self, get):
+        from .youtube_directory import search_youtube_shows
+
+        channel_id = "UC" + "a" * 22
+        get.return_value = [{"id": {"channelId": channel_id}, "snippet": {"title": "A YouTube Show", "thumbnails": {"medium": {"url": "https://example.com/show.jpg"}}}}]
+        self.assertEqual(search_youtube_shows("A YouTube Show")[0]["id"], channel_id)
+        self.assertEqual(search_youtube_shows("A YouTube Show")[0]["artwork"], "https://example.com/show.jpg")
+        get.assert_called_once()
+        with patch("apps.hub.youtube_directory.search_youtube_shows", return_value=search_youtube_shows("A YouTube Show")):
+            response = self.client.get(reverse("hub:youtube-search"), {"q": "A YouTube Show"})
+        self.assertEqual(response.json()["results"][0]["source"], "YouTube")
+        self.assertContains(self.client.get(reverse("hub:collaboration-idea"), {"kind": "podcast"}), "YouTube")
+        response = self.client.post(reverse("hub:collaboration-idea"), self.payload(
+            kind="podcast", first_name="Tems", second_name="A YouTube Show", second_wikidata_id="",
+            show_source="youtube", youtube_channel_id=channel_id, show_directory_id="123",
+        ))
+        self.assertEqual(response.status_code, 302)
+        idea = CollaborationIdea.objects.get()
+        self.assertTrue(idea.is_youtube_show)
+        self.assertEqual(idea.youtube_channel_id, channel_id)
+        self.assertEqual(idea.show_directory_id, "")
+
+    def test_youtube_unavailable_and_manual_show_entry(self):
+        from .youtube_directory import YouTubeUnavailable
+
+        with patch("apps.hub.youtube_directory._get", side_effect=YouTubeUnavailable("YouTube search is not configured yet. Enter the show name yourself.")):
+            response = self.client.get(reverse("hub:youtube-search"), {"q": "An unlisted show"})
+        self.assertEqual(response.status_code, 503)
+        self.assertIn("Enter the show name yourself", response.json()["error"])
+        response = self.client.post(reverse("hub:collaboration-idea"), self.payload(
+            kind="podcast", first_name="A guest", second_name="An unlisted show", second_wikidata_id="",
+            show_source="youtube",
+        ))
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(CollaborationIdea.objects.get().is_youtube_show)
+        self.assertEqual(CollaborationIdea.objects.get().youtube_channel_id, "")
+
     @patch("apps.hub.twitch_directory.search_twitch_channels", side_effect=Exception("should not search on submit"))
     def test_twitch_stream_selection_and_manual_fallback(self, search):
         url = reverse("hub:collaboration-idea")
-        self.assertContains(self.client.get(url, {"kind": "podcast"}), "Guest on a Twitch stream")
+        self.assertContains(self.client.get(url, {"kind": "podcast"}), "Twitch")
         response = self.client.post(url, self.payload(kind="podcast", first_name="Tems", second_name="ExampleStreamer", second_wikidata_id="", is_twitch_stream="on", twitch_channel_id="141981764", show_directory_id="123"))
         self.assertEqual(response.status_code, 302)
         idea = CollaborationIdea.objects.get()

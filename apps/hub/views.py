@@ -1,4 +1,5 @@
 import json
+import os
 from hashlib import sha256
 import re
 import uuid
@@ -463,6 +464,7 @@ def collaboration_idea(request):
                 return redirect("hub:collaboration-idea-received")
     return render(request, "hub/collaboration_idea.html", {
         "form": form,
+        "youtube_search_enabled": bool(os.getenv("YOUTUBE_DATA_API_KEY", "").strip()),
         "reason_groups": REASON_GROUPS,
         "debate_topic_groups": TOPIC_GROUPS,
         "selected_reasons": request.POST.getlist("reasons") if request.method == "POST" else [],
@@ -495,6 +497,7 @@ def collaboration_idea_received(request):
     from .discovery import wikidata_portraits
     from .podcast_directory import lookup_podcast_artwork, search_podcasts
     from .twitch_directory import TwitchUnavailable, lookup_twitch_channel_artwork
+    from .youtube_directory import YouTubeUnavailable, lookup_youtube_channel_artwork
     try:
         idea_key = uuid.UUID(request.session["hub_last_idea_key"])
     except (KeyError, TypeError, ValueError):
@@ -526,12 +529,16 @@ def collaboration_idea_received(request):
                     show_artwork = lookup_twitch_channel_artwork(idea.twitch_channel_id)
                 elif not show_artwork and idea.is_twitch_stream:
                     pass
+                elif not show_artwork and idea.is_youtube_show and idea.youtube_channel_id:
+                    show_artwork = lookup_youtube_channel_artwork(idea.youtube_channel_id)
+                elif not show_artwork and idea.is_youtube_show:
+                    pass
                 elif not show_artwork and idea.show_directory_id:
                     show_artwork = lookup_podcast_artwork(idea.show_directory_id)
                 elif not show_artwork:
                     exact = next((row for row in search_podcasts(idea.second_name) if row["name"].casefold() == idea.second_name.casefold()), None)
                     show_artwork = exact["artwork"] if exact else ""
-            except (OSError, ValueError, TimeoutError, TwitchUnavailable):
+            except (OSError, ValueError, TimeoutError, TwitchUnavailable, YouTubeUnavailable):
                 pass
             if show_artwork and not idea.second_portrait:
                 idea.second_portrait = {"url": show_artwork}
@@ -700,6 +707,19 @@ def twitch_search(request):
     try:
         return JsonResponse({"results": search_twitch_channels(query)})
     except TwitchUnavailable as error:
+        return JsonResponse({"results": [], "error": str(error)}, status=503)
+
+
+@require_GET
+def youtube_search(request):
+    from .youtube_directory import YouTubeUnavailable, search_youtube_shows
+
+    query = " ".join(request.GET.get("q", "").split())[:80]
+    if len(query) < 2:
+        return JsonResponse({"results": []})
+    try:
+        return JsonResponse({"results": search_youtube_shows(query)})
+    except YouTubeUnavailable as error:
         return JsonResponse({"results": [], "error": str(error)}, status=503)
 
 
