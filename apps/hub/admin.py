@@ -70,15 +70,15 @@ class BrandBriefAdmin(admin.ModelAdmin):
             currency = data.get("fan_scout_fee_currency")
             partner = data.get("fan_scout_partner")
             if completed and not (fee_received and fee and fee > 0 and currency in {"NGN", "USD"} and partner):
-                raise ValidationError("To record a completed Fan Scout introduction, record its partner, paid connection fee, currency and fee-received date first.")
+                raise ValidationError("To record a completed Referral Partner introduction, record its partner, paid connection fee, currency and fee-received date first.")
             if completed and fee_received and completed < fee_received:
                 raise ValidationError("The introduction completion date cannot precede fee receipt.")
             if refunded and not fee_received:
                 raise ValidationError("Only record a refund after the connection fee has been received.")
             if refunded and fee_received and refunded < fee_received:
                 raise ValidationError("The refund date cannot precede fee receipt.")
-            if completed and fee and (fee * Decimal("20.00") / 100).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP) <= 0:
-                raise ValidationError("This connection fee is too small to generate a Fan Scout reward.")
+            if completed and fee and (fee * Decimal("25.00") / 100).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP) <= 0:
+                raise ValidationError("This connection fee is too small to generate a Referral Partner reward.")
             if completed and partner and not partner.is_active and not refunded and not hasattr(self.instance, "fan_scout_commission"):
                 raise ValidationError("The referring partner is inactive. Review or reactivate the attribution before completing this introduction.")
             return data
@@ -90,7 +90,7 @@ class BrandBriefAdmin(admin.ModelAdmin):
     readonly_fields = ("submitted_by", "brand_name", "contact_name", "email", "interests", "objective", "audience", "budget", "talent", "requested_talent", "sprint_requested", "fan_scout_partner", "fan_scout_talent", "request_key", "consented_at", "created_at", "shortlist_link")
     fieldsets = (
         ("Brand brief", {"fields": ("brand_name", "contact_name", "email", "interests", "objective", "audience", "budget", "talent", "requested_talent", "sprint_requested", "fan_scout_partner", "fan_scout_talent")}),
-        ("Fan Scout fee and outcome · finance review", {"fields": ("fan_scout_fee_currency", "fan_scout_connection_fee", "fan_scout_fee_received_at", "fan_scout_introduction_completed_at", "fan_scout_fee_refunded_at")}),
+        ("Referral Partner fee and outcome · finance review", {"fields": ("fan_scout_fee_currency", "fan_scout_connection_fee", "fan_scout_fee_received_at", "fan_scout_introduction_completed_at", "fan_scout_fee_refunded_at")}),
         ("Kraftaa review", {"fields": ("status", "internal_notes", "shortlist_link")}),
         ("Submission record", {"fields": ("submitted_by", "request_key", "consented_at", "created_at")}),
     )

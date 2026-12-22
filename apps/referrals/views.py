@@ -38,7 +38,7 @@ def invitation(request, code):
 def fan_scout_invitation(request, code):
     partner = active_partner(code)
     if not partner:
-        raise Http404("This Fan Scout invitation is no longer available.")
+        raise Http404("This Referral Partner invitation is no longer available.")
     talent = request.GET.get("talent", "").strip()[:160]
     request.session["fan_scout_partner_id"] = partner.pk
     request.session["fan_scout_talent"] = talent

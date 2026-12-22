@@ -15,7 +15,8 @@ function setup({clipboard = true, denied = false} = {}) {
   const status = {textContent: ''};
   vm.runInNewContext(script, {Intl, Number,
     document: {getElementById(id) { return {'ref-count': count, 'ref-spend': spend, 'ref-estimate': output, 'referral-link': link}[id]; },
-      querySelector(selector) { return selector === '[data-ref-copy]' ? copy : status; }},
+      querySelector(selector) { return selector === '[data-ref-copy]' ? copy : status; },
+      querySelectorAll() { return []; }},
     navigator: {clipboard: clipboard ? {async writeText(value) { if (denied) throw new Error('Denied'); state.copied = value; }} : undefined}});
   return {state, count, spend, output, link, copy, status};
 }

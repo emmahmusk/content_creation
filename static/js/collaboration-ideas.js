@@ -6,6 +6,7 @@
   const duplicateLink=duplicateNotice?.querySelector('[data-duplicate-link]');
   const endpoint=page.dataset.searchUrl;
   const podcastEndpoint=page.dataset.podcastUrl;
+  const twitchEndpoint=page.dataset.twitchUrl;
   const debatePlaceEndpoint=page.dataset.debatePlaceUrl;
   const kind=page.querySelector('#id_kind');
   const kindChoices=[...page.querySelectorAll('[data-kind-choice]')];
@@ -20,6 +21,9 @@
   const submitLabel=page.querySelector('[data-submit-label]');
   const pairLink=page.querySelector('.collaboration-pair-link');
   const showId=page.querySelector('#id_show_directory_id');
+  const twitchChannelId=page.querySelector('#id_twitch_channel_id');
+  const twitchToggle=page.querySelector('#id_is_twitch_stream');
+  const twitchOption=page.querySelector('[data-twitch-option]');
   const secondHelp=page.querySelector('[data-second-help]');
   const firstHelp=page.querySelector('[data-first-help]');
   const professionTokens=['id_first_profession_token','id_second_profession_token'].map(id=>page.querySelector(`#${id}`));
@@ -44,7 +48,7 @@
     brand:['Brand × talent','A bold brief meets the right voice.'],
     brands:['Brand × brand','Two worlds can build one story.'],
     fight:['Celebrity fight','Picture the matchup in the ring.'],
-    podcast:['Podcast or show','A guest. A mic. A conversation.'],
+    podcast:['Podcast, show or stream','A guest. A conversation worth sharing.'],
     debate:['Debate','Two viewpoints. One electric exchange.']
   };
   const names=[...page.querySelectorAll('[data-vision-person]')];
@@ -53,7 +57,7 @@
     brand:{roles:['BRAND','ARTIST / TALENT'],portraits:['brand-one','creator-one'],names:['Brand partner','Creator or artist'],caption:'A brand goal meets creative talent.',labels:['Brand or organization','Artist, celebrity or creator']},
     brands:{roles:['BRAND','BRAND'],portraits:['brand-one','brand-two'],names:['First brand','Second brand'],caption:'Two brands. One shared opportunity.',labels:['First brand or organization','Second brand or organization']},
     fight:{roles:['PROPOSED CONTENDER','PROPOSED CONTENDER'],portraits:['creator-one','creator-two'],names:['First celebrity','Second celebrity'],caption:'Two names. One ring. Your call.',labels:['First celebrity or creator','Second celebrity or creator']},
-    podcast:{roles:['FEATURED GUEST','THE SHOW'],portraits:['creator-one','creator-two'],names:['Your favourite','Podcast or show'],caption:'A conversation worth hearing.',labels:['Your favorite celebrity or creator','Podcast, show or interview']},
+    podcast:{roles:['FEATURED GUEST','THE SHOW'],portraits:['creator-one','creator-two'],names:['Your favourite','Show or stream'],caption:'A conversation worth hearing.',labels:['Your favorite celebrity or creator','Podcast, show or stream']},
     debate:{roles:['FIRST VOICE','SECOND VOICE'],portraits:['creator-one','creator-two'],names:['Your favourite','Another voice'],caption:'Two perspectives. One conversation.',labels:['Your favorite celebrity or creator','Debate partner']}
   };
   const inputs=['id_first_name','id_second_name'].map(id=>page.querySelector(`#${id}`));
@@ -124,12 +128,14 @@
     image.src=imageUrl;
   };
   const updateVision=()=>{
-    const selected=pairCopy[kind?.value]||pairCopy.artists;
+    const isTwitch=kind?.value==='podcast'&&Boolean(twitchToggle?.checked);
+    const selected=isTwitch?{...pairCopy.podcast,roles:['FEATURED GUEST','THE STREAM'],names:['Your favourite','Twitch stream'],caption:'A conversation worth watching.',labels:['Your favorite celebrity or creator','Twitch channel or streamer']}:pairCopy[kind?.value]||pairCopy.artists;
     const isFight=kind?.value==='fight';
     if(vision){vision.dataset.pairType=kind?.value||'artists';}
     if(visionCaption)visionCaption.textContent=selected.caption;
-    if(visionSource)visionSource.textContent=kind?.value==='podcast'?'GUEST × SHOW PREVIEW':'REPRESENTATIVE PORTRAITS';
-    if(canvas){const choice=kind?.value||'artists';canvas.dataset.kind=choice;if(canvasIcon)canvasIcon.setAttribute('href',`${canvasIconBase}#${choice}`);if(canvasTitle)canvasTitle.textContent=canvasCopy[choice]?.[0]||canvasCopy.artists[0];if(canvasLine)canvasLine.textContent=canvasCopy[choice]?.[1]||canvasCopy.artists[1];}
+    if(visionSource)visionSource.textContent=kind?.value==='podcast'?(isTwitch?'GUEST × TWITCH STREAM PREVIEW':'GUEST × SHOW PREVIEW'):'REPRESENTATIVE PORTRAITS';
+    if(canvas){const choice=kind?.value||'artists';canvas.dataset.kind=choice;if(canvasIcon)canvasIcon.setAttribute('href',`${canvasIconBase}#${choice}`);if(canvasTitle)canvasTitle.textContent=isTwitch?'Twitch stream':canvasCopy[choice]?.[0]||canvasCopy.artists[0];if(canvasLine)canvasLine.textContent=isTwitch?'Pitch a guest on their stream.':canvasCopy[choice]?.[1]||canvasCopy.artists[1];}
+    if(twitchOption)twitchOption.hidden=kind?.value!=='podcast';
     kindChoices.forEach(choice=>choice.setAttribute('aria-pressed',String(choice.dataset.kindChoice===kind?.value)));
     if(firstLabel)firstLabel.textContent=selected.labels[0];
     if(secondLabel)secondLabel.textContent=selected.labels[1];
@@ -142,13 +148,14 @@
         if(ideaInput)ideaInput.placeholder=group.dataset.reasonPlaceholder;
       }
     });
+    if(isTwitch&&ideaLabel)ideaLabel.textContent='Why should this guest be on this stream?';
     if(fightShortcut)fightShortcut.setAttribute('aria-pressed',String(isFight));
     kindNotes.forEach(note=>{note.hidden=note.dataset.kindNote!==kind?.value;});
     if(debateVenue)debateVenue.hidden=kind?.value!=='debate';
     if(debateTopicSection)debateTopicSection.hidden=kind?.value!=='debate';
     if(submitLabel)submitLabel.textContent=isFight?'Suggest this fight':'Send my idea';
     if(pairLink)pairLink.textContent=isFight?'VS':'+';
-    if(secondHelp)secondHelp.textContent=kind?.value==='podcast'?'Search Apple Podcasts, or type any show or interview name.':kind?.value==='debate'?'Search another person. No match? Use the name you typed.':'Search any person or brand. No match? Use the name you typed.';
+    if(secondHelp)secondHelp.textContent=isTwitch?'Search Twitch channels, or type any streamer name.':kind?.value==='podcast'?'Search Apple Podcasts, or type any show or stream name.':kind?.value==='debate'?'Search another person. No match? Use the name you typed.':'Search any person or brand. No match? Use the name you typed.';
     const professions=inputs.map((input,index)=>{
       const selected=selectedPeople[index];
       const qid=page.querySelector(`#id_${index?'second':'first'}_wikidata_id`)?.value;
@@ -177,7 +184,8 @@
     visionInitialized=true;
   };
   let previousKind=kind?.value;
-  kind?.addEventListener('change',()=>{if(previousKind==='podcast'||kind.value==='podcast')inputs[1].value='';previousKind=kind.value;showId.value='';page.querySelector('#id_second_wikidata_id').value='';if(professionTokens[1])professionTokens[1].value='';selectedPeople[1]=null;updateVision();});
+  kind?.addEventListener('change',()=>{if(previousKind==='podcast'||kind.value==='podcast')inputs[1].value='';previousKind=kind.value;showId.value='';if(twitchChannelId)twitchChannelId.value='';page.querySelector('#id_second_wikidata_id').value='';if(professionTokens[1])professionTokens[1].value='';selectedPeople[1]=null;updateVision();});
+  twitchToggle?.addEventListener('change',()=>{showId.value='';if(twitchChannelId)twitchChannelId.value='';page.querySelector('#id_second_wikidata_id').value='';if(professionTokens[1])professionTokens[1].value='';selectedPeople[1]=null;page.querySelector('#second-results').hidden=true;updateVision();if(inputs[1]?.value.trim().length>=2)inputs[1].dispatchEvent(new Event('input',{bubbles:true}));});
   kindChoices.forEach(choice=>choice.addEventListener('click',()=>{if(!kind||!choice.dataset.kindChoice)return;kind.value=choice.dataset.kindChoice;kind.dispatchEvent(new Event('change',{bubbles:true}));}));
   const updateTopicChoices=()=>topicChoices.forEach(choice=>choice.setAttribute('aria-pressed',String(choice.dataset.topicChoice===debateTopic?.value.trim())));
   topicChoices.forEach(choice=>choice.addEventListener('click',()=>{if(!debateTopic)return;debateTopic.value=choice.dataset.topicChoice;updateTopicChoices();checkExistingPairing();}));
@@ -202,8 +210,8 @@
       const button=document.createElement('button');
       button.type='button';
       button.className='collaboration-use-typed-name';
-      button.textContent=index===1&&kind?.value==='podcast'?`Use “${typed}” as the show name`:`Use “${typed}” without a Wikidata match`;
-      button.addEventListener('click',()=>{identity.value='';if(professionTokens[index])professionTokens[index].value='';if(index===1)showId.value='';selectedPeople[index]=null;results.hidden=true;input.focus();updateVision();});
+      button.textContent=index===1&&kind?.value==='podcast'?`Use “${typed}” as the ${twitchToggle?.checked?'stream':'show'} name`:`Use “${typed}” without a Wikidata match`;
+      button.addEventListener('click',()=>{identity.value='';if(professionTokens[index])professionTokens[index].value='';if(index===1){showId.value='';if(twitchChannelId)twitchChannelId.value='';}selectedPeople[index]=null;results.hidden=true;input.focus();updateVision();});
       results.append(button);
     };
     const show=(message)=>{results.replaceChildren();const p=document.createElement('p');p.textContent=message;results.append(p);addManualChoice();results.hidden=false;};
@@ -211,21 +219,22 @@
     input.setAttribute('aria-autocomplete','list');
     input.setAttribute('aria-controls',results.id);
     input.addEventListener('input',()=>{
-      identity.value='';if(professionTokens[index])professionTokens[index].value='';if(index===1)showId.value='';clearTimeout(timer);controller?.abort();
+      identity.value='';if(professionTokens[index])professionTokens[index].value='';if(index===1){showId.value='';if(twitchChannelId)twitchChannelId.value='';}clearTimeout(timer);controller?.abort();
       const q=input.value.trim();
       if(q.length<2){results.hidden=true;return;}
       const isPodcast=index===1&&kind?.value==='podcast';
-      show(isPodcast?'Searching shows…':'Searching public records…');
+      const isTwitch=isPodcast&&Boolean(twitchToggle?.checked);
+      show(isTwitch?'Searching Twitch channels…':isPodcast?'Searching shows…':'Searching public records…');
       timer=setTimeout(async()=>{
         controller=new AbortController();
         try{
-          const response=await fetch(`${isPodcast?podcastEndpoint:endpoint}?q=${encodeURIComponent(q)}`,{signal:controller.signal,headers:{Accept:'application/json'}});
+          const response=await fetch(`${isTwitch?twitchEndpoint:isPodcast?podcastEndpoint:endpoint}?q=${encodeURIComponent(q)}`,{signal:controller.signal,headers:{Accept:'application/json'}});
           const data=await response.json();
           if(input.value.trim()!==q)return;
           if(!response.ok){show(data.error||'Search is unavailable. You can still type the name.');return;}
           results.replaceChildren();
           if(!data.results?.length){
-            show(isPodcast?'No listed show found. You can use the name you typed.':'No public-record match here yet. You can still use the name you typed.');
+            show(isTwitch?'No Twitch channel found. You can use the name you typed.':isPodcast?'No listed show found. You can use the name you typed.':'No public-record match here yet. You can still use the name you typed.');
             if(!isPodcast){const link=document.createElement('a');link.className='collaboration-profile-invite';link.href=page.dataset.profileUrl;link.textContent='Is this you? Create your Kraftaa profile ↗';results.append(link);}
             return;
           }
@@ -234,11 +243,11 @@
           data.results.forEach((match)=>{
             const button=document.createElement('button');button.type='button';
             const name=document.createElement('strong');name.textContent=match.name;
-            const description=document.createElement('small');description.textContent=isPodcast?`${match.creator||'Podcast'} · Apple Podcasts`:`${match.profession||match.description||'Wikidata record'} · ${match.id}`;
+            const description=document.createElement('small');description.textContent=isTwitch?`${match.creator||'Twitch channel'} · Twitch`:isPodcast?`${match.creator||'Podcast'} · Apple Podcasts`:`${match.profession||match.description||'Wikidata record'} · ${match.id}`;
             const imageUrl=isPodcast?match.artwork:match.image?.url;
             if(imageUrl){const portrait=document.createElement('img');portrait.src=imageUrl;portrait.alt='';portrait.className='collaboration-result-portrait';button.append(portrait);}
             button.append(name,description);
-            button.addEventListener('click',()=>{input.value=match.name;if(isPodcast){showId.value=match.id;identity.value='';if(professionTokens[index])professionTokens[index].value='';selectedPeople[index]={name:match.name,image:{url:match.artwork}};}else{identity.value=match.id;if(professionTokens[index])professionTokens[index].value=match.profession_token||'';selectedPeople[index]=match;}results.hidden=true;input.focus();updateVision();});
+            button.addEventListener('click',()=>{input.value=match.name;if(isPodcast){if(isTwitch){if(twitchChannelId)twitchChannelId.value=match.id;showId.value='';}else{showId.value=match.id;if(twitchChannelId)twitchChannelId.value='';}identity.value='';if(professionTokens[index])professionTokens[index].value='';selectedPeople[index]={name:match.name,image:{url:match.artwork}};}else{identity.value=match.id;if(professionTokens[index])professionTokens[index].value=match.profession_token||'';selectedPeople[index]=match;}results.hidden=true;input.focus();updateVision();});
             results.append(button);
           });
           addManualChoice();results.hidden=false;

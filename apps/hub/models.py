@@ -188,8 +188,8 @@ class BrandBrief(models.Model):
     fan_scout_fee_currency = models.CharField(max_length=3, choices=[("NGN", "NGN"), ("USD", "USD")], blank=True, help_text="Finance record only. Set the currency of Kraftaa's connection fee.")
     fan_scout_connection_fee = models.DecimalField(max_digits=14, decimal_places=2, null=True, blank=True, help_text="Finance record only. Excludes talent, travel and production fees.")
     fan_scout_fee_received_at = models.DateTimeField(null=True, blank=True, help_text="Set only after the agreed Kraftaa connection fee is confirmed received.")
-    fan_scout_introduction_completed_at = models.DateTimeField(null=True, blank=True, help_text="When the introduction is completed, a 20% Fan Scout reward enters the 30-day review hold.")
-    fan_scout_fee_refunded_at = models.DateTimeField(null=True, blank=True, help_text="Record a full connection-fee refund. Any Fan Scout reward from this brief is reversed.")
+    fan_scout_introduction_completed_at = models.DateTimeField(null=True, blank=True, help_text="When the introduction is completed, a 25% Referral Partner reward enters the 30-day review hold.")
+    fan_scout_fee_refunded_at = models.DateTimeField(null=True, blank=True, help_text="Record a full connection-fee refund. Any Referral Partner reward from this brief is reversed.")
     consented_at = models.DateTimeField()
     created_at = models.DateTimeField(auto_now_add=True)
     status = models.CharField(max_length=16, choices=Status.choices, default=Status.NEW)
@@ -208,7 +208,7 @@ class CollaborationIdea(models.Model):
         BRAND = "brand", "Brand + artist, celebrity or creator"
         BRANDS = "brands", "Brand + brand"
         FIGHT = "fight", "Celebrity fight in the ring"
-        PODCAST = "podcast", "Podcast, show or interview"
+        PODCAST = "podcast", "Podcast, show or stream"
         DEBATE = "debate", "Intellectual debate"
 
     class Status(models.TextChoices):
@@ -232,6 +232,8 @@ class CollaborationIdea(models.Model):
     first_portrait = models.JSONField(default=dict, blank=True)
     second_portrait = models.JSONField(default=dict, blank=True)
     show_directory_id = models.CharField(max_length=32, blank=True)
+    is_twitch_stream = models.BooleanField(default=False)
+    twitch_channel_id = models.CharField(max_length=32, blank=True)
     debate_platform = models.CharField(max_length=160, blank=True)
     debate_topic = models.CharField(max_length=180, blank=True, help_text="Fan-proposed debate topic; custom wording is shown after review.")
     debate_platform_directory_id = models.CharField(max_length=32, blank=True)

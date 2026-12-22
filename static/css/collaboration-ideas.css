@@ -83,6 +83,11 @@
 .collaboration-kind-options button{min-height:76px}
 .collaboration-kind-options strong,.collaboration-kind-options small{overflow:visible;text-overflow:clip;white-space:normal}
 .collaboration-kind-options small{line-height:1.3}
+
+.collaboration-ideas .collaboration-twitch-option{display:inline-flex;align-items:center;gap:8px;justify-self:start;margin:0;color:var(--collab-muted);font:500 11px/1.4 Sora,sans-serif;cursor:pointer}
+.collaboration-ideas .collaboration-twitch-option[hidden]{display:none}
+.collaboration-ideas .collaboration-twitch-option input{width:15px;height:15px;min-height:0;margin:0;accent-color:var(--collab-accent);cursor:pointer}
+.collaboration-ideas .collaboration-twitch-option input:focus-visible{outline:2px solid var(--collab-accent);outline-offset:2px}
 @media(max-width:1100px){.collaboration-ideas .collaboration-form>.collaboration-kind-field:first-of-type{grid-template-columns:1fr}.collaboration-idea-canvas{min-height:170px}.collaboration-canvas-art{inset:12px 0 30px}.collaboration-canvas-core{width:60px;height:60px}.collaboration-canvas-core svg{width:30px;height:30px}}
 
 .collaboration-pitch{display:grid;gap:15px;padding:clamp(18px,2.5vw,29px);border:1px solid var(--collab-line);border-radius:18px;background:linear-gradient(130deg,color-mix(in srgb,var(--accent) 5%,var(--collab-panel)),var(--collab-panel) 55%)}

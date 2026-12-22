@@ -148,3 +148,11 @@
 .movement-hero .movement-map-story .mini-creator{top:121px;bottom:auto;left:62px}
 .movement-hero .movement-map-story .movement-mini-core{top:62px;left:79px;width:42px;height:42px;z-index:3;border:1px solid #ffffff45;box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 12%,transparent),0 0 22px color-mix(in srgb,var(--accent) 28%,transparent)}
 .movement-hero .movement-map-story .movement-mini-core img{width:23px;height:auto}
+
+/* A direct route to the celebrity matchup canvas. */
+.movement-boxing-cta{position:absolute;top:26px;left:45%;z-index:2;display:inline-flex;align-items:center;gap:16px;max-width:calc(100% - 36px);padding:12px 17px;border:1px solid color-mix(in srgb,var(--accent) 42%,#ffffff24);border-radius:999px;background:#101116b8;backdrop-filter:blur(12px);color:var(--lime-2);font:600 12px/1.35 Sora,sans-serif;text-decoration:none;box-shadow:0 10px 28px #0003;transition:background .2s ease,border-color .2s ease,transform .2s ease}
+.movement-boxing-cta span{font-size:17px;line-height:1}
+.movement-boxing-cta:hover{background:#1b1b23;border-color:var(--accent);transform:translateY(-2px)}
+.movement-boxing-cta:focus-visible{outline:2px solid var(--lime-2);outline-offset:4px}
+@media(max-width:760px){.movement-boxing-cta{position:relative;top:auto;left:auto;align-self:flex-start;margin-bottom:28px}}
+@media(prefers-reduced-motion:reduce){.movement-boxing-cta{transition:none}}

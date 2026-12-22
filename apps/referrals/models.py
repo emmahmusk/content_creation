@@ -56,12 +56,12 @@ class ReferralCommission(models.Model):
 
 
 class FanScoutCommission(models.Model):
-    """Reward earned only after a paid Fan Scout introduction is completed."""
+    """Reward earned only after a paid Referral Partner introduction is completed."""
     partner = models.ForeignKey(ReferralPartner, on_delete=models.PROTECT, related_name="fan_scout_commissions")
     brief = models.OneToOneField("hub.BrandBrief", on_delete=models.PROTECT, related_name="fan_scout_commission")
     currency = models.CharField(max_length=3, choices=[("NGN", "NGN"), ("USD", "USD")])
     connection_fee = models.DecimalField(max_digits=14, decimal_places=2)
-    rate = models.DecimalField(max_digits=5, decimal_places=2, default=Decimal("20.00"))
+    rate = models.DecimalField(max_digits=5, decimal_places=2, default=Decimal("25.00"))
     amount = models.DecimalField(max_digits=14, decimal_places=2)
     earned_at = models.DateTimeField()
     available_at = models.DateTimeField(db_index=True)
@@ -72,7 +72,7 @@ class FanScoutCommission(models.Model):
                        models.CheckConstraint(condition=Q(amount__gt=0), name="positive_fan_scout_commission")]
 
     def __str__(self):
-        return f"{self.currency} {self.amount} · Fan Scout · {self.partner}"
+        return f"{self.currency} {self.amount} · Referral Partner · {self.partner}"
 
 
 class FanScoutCommissionReversal(models.Model):

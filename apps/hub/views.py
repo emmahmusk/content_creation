@@ -494,6 +494,7 @@ def collaboration_idea_received(request):
     from .models import CollaborationIdea
     from .discovery import wikidata_portraits
     from .podcast_directory import lookup_podcast_artwork, search_podcasts
+    from .twitch_directory import TwitchUnavailable, lookup_twitch_channel_artwork
     try:
         idea_key = uuid.UUID(request.session["hub_last_idea_key"])
     except (KeyError, TypeError, ValueError):
@@ -521,12 +522,16 @@ def collaboration_idea_received(request):
         if idea.kind == CollaborationIdea.Kind.PODCAST:
             show_artwork = idea.second_portrait.get("url", "") if idea.second_portrait else ""
             try:
-                if not show_artwork and idea.show_directory_id:
+                if not show_artwork and idea.is_twitch_stream and idea.twitch_channel_id:
+                    show_artwork = lookup_twitch_channel_artwork(idea.twitch_channel_id)
+                elif not show_artwork and idea.is_twitch_stream:
+                    pass
+                elif not show_artwork and idea.show_directory_id:
                     show_artwork = lookup_podcast_artwork(idea.show_directory_id)
                 elif not show_artwork:
                     exact = next((row for row in search_podcasts(idea.second_name) if row["name"].casefold() == idea.second_name.casefold()), None)
                     show_artwork = exact["artwork"] if exact else ""
-            except (OSError, ValueError, TimeoutError):
+            except (OSError, ValueError, TimeoutError, TwitchUnavailable):
                 pass
             if show_artwork and not idea.second_portrait:
                 idea.second_portrait = {"url": show_artwork}
@@ -564,7 +569,7 @@ def collaboration_share_portrait(request, idea_key, side):
     url = portrait.get("url", "") if isinstance(portrait, dict) else ""
     parsed = urlparse(url)
     host = (parsed.hostname or "").lower()
-    allowed = host in {"thumb.wikimedia.org", "upload.wikimedia.org", "res.cloudinary.com"} or bool(re.fullmatch(r"is\d+-ssl\.mzstatic\.com", host))
+    allowed = host in {"thumb.wikimedia.org", "upload.wikimedia.org", "res.cloudinary.com", "static-cdn.jtvnw.net"} or bool(re.fullmatch(r"is\d+-ssl\.mzstatic\.com", host))
     if parsed.scheme != "https" or not allowed:
         raise Http404
     try:
@@ -684,6 +689,18 @@ def podcast_search(request):
         return JsonResponse({"results": search_podcasts(query)})
     except (OSError, ValueError, TimeoutError):
         return JsonResponse({"results": [], "error": "Show search is unavailable. Enter the name yourself."}, status=503)
+
+
+@require_GET
+def twitch_search(request):
+    from .twitch_directory import TwitchUnavailable, search_twitch_channels
+    query = " ".join(request.GET.get("q", "").split())[:80]
+    if len(query) < 2:
+        return JsonResponse({"results": []})
+    try:
+        return JsonResponse({"results": search_twitch_channels(query)})
+    except TwitchUnavailable as error:
+        return JsonResponse({"results": [], "error": str(error)}, status=503)
 
 
 @require_GET

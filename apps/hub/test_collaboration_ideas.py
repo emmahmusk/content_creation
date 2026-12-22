@@ -336,6 +336,41 @@ class CollaborationIdeaFlowTests(TestCase):
         self.assertEqual(idea.show_directory_id, "123")
         self.assertEqual(idea.second_name, "A real show")
 
+    @patch("apps.hub.twitch_directory._get")
+    def test_twitch_search_is_separate_and_cached(self, get):
+        from .twitch_directory import search_twitch_channels
+        get.return_value = [{"id": "141981764", "display_name": "ExampleStreamer", "thumbnail_url": "https://static-cdn.jtvnw.net/example.jpg", "is_live": True}]
+        self.assertEqual(search_twitch_channels("ExampleStreamer")[0]["creator"], "Live now")
+        self.assertEqual(search_twitch_channels("ExampleStreamer")[0]["id"], "141981764")
+        get.assert_called_once()
+        with patch("apps.hub.twitch_directory.search_twitch_channels", return_value=search_twitch_channels("ExampleStreamer")):
+            response = self.client.get(reverse("hub:twitch-search"), {"q": "ExampleStreamer"})
+        self.assertEqual(response.json()["results"][0]["source"], "Twitch")
+        self.assertEqual(self.client.get(reverse("hub:twitch-search"), {"q": "E"}).json()["results"], [])
+
+    def test_twitch_search_without_credentials_keeps_manual_entry_available(self):
+        from .twitch_directory import TwitchUnavailable
+        with patch("apps.hub.twitch_directory._credentials", side_effect=TwitchUnavailable("Twitch search is unavailable. Enter the channel name yourself.")):
+            response = self.client.get(reverse("hub:twitch-search"), {"q": "UnlistedStreamer"})
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json()["results"], [])
+
+    @patch("apps.hub.twitch_directory.search_twitch_channels", side_effect=Exception("should not search on submit"))
+    def test_twitch_stream_selection_and_manual_fallback(self, search):
+        url = reverse("hub:collaboration-idea")
+        self.assertContains(self.client.get(url, {"kind": "podcast"}), "Guest on a Twitch stream")
+        response = self.client.post(url, self.payload(kind="podcast", first_name="Tems", second_name="ExampleStreamer", second_wikidata_id="", is_twitch_stream="on", twitch_channel_id="141981764", show_directory_id="123"))
+        self.assertEqual(response.status_code, 302)
+        idea = CollaborationIdea.objects.get()
+        self.assertTrue(idea.is_twitch_stream)
+        self.assertEqual(idea.twitch_channel_id, "141981764")
+        self.assertEqual(idea.show_directory_id, "")
+        search.assert_not_called()
+        manual = Client().post(url, self.payload(kind="podcast", first_name="A guest", second_name="UnlistedStreamer", second_wikidata_id="", is_twitch_stream="on"))
+        self.assertEqual(manual.status_code, 302)
+        self.assertTrue(CollaborationIdea.objects.get(second_name="UnlistedStreamer").is_twitch_stream)
+        self.assertEqual(CollaborationIdea.objects.get(second_name="UnlistedStreamer").twitch_channel_id, "")
+
     @patch("apps.hub.views.search_debate_places")
     def test_debate_stage_search_returns_wikidata_places(self, search):
         search.return_value = [{"id": "Q123", "name": "Oxford Union", "description": "debating society", "url": "https://www.wikidata.org/wiki/Q123"}]

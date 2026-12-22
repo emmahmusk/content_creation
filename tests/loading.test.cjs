@@ -20,6 +20,7 @@ class Element{
   removeAttribute(key){delete this.attributes[key];}
   replaceChildren(){this.children=[];this._html='';}
   append(...children){this.children.push(...children);}
+  getBoundingClientRect(){return {left:0,right:120,top:0,bottom:40,width:120,height:40};}
   querySelector(selector){
     if(selector==='b')return this.label;
     for(const child of this.children){
@@ -41,7 +42,7 @@ function setup(fetch=async()=>({ok:true})){
   const document={body,querySelector:selector=>selector==='.route-status'?status:null,
     createElement:()=>new Element(),addEventListener:(type,handler)=>documentEvents.set(type,handler)};
   const window={addEventListener:(type,handler)=>windowEvents.set(type,handler),navigation:{addEventListener:(type,handler)=>navigationEvents.set(type,handler)}};
-  const context={document,window,location:new URL('https://app.example/orders/1/'),URL,HTMLFormElement:Form,AbortController,queueMicrotask,fetch,
+  const context={document,window,innerHeight:900,location:new URL('https://app.example/orders/1/'),URL,HTMLFormElement:Form,AbortController,queueMicrotask,fetch,
     setTimeout:(callback,delay)=>{const key=++id;timers.set(key,{callback,at:now+delay});return key;},
     clearTimeout:key=>timers.delete(key)};
   vm.runInNewContext(script+'\nglobalThis.loading={setButtonBusy,beginRouteTransition,endRouteTransition,fetchWithTimeout};',context);

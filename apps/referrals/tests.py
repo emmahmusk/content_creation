@@ -1,5 +1,6 @@
 from datetime import datetime, timedelta, timezone as dt_timezone
 from decimal import Decimal
+from uuid import uuid4
 from unittest.mock import patch
 
 from django.contrib.auth.models import User
@@ -9,9 +10,11 @@ from django.urls import reverse
 from django.utils import timezone
 
 from apps.credits.models import CreditLedgerEntry, CreditPlan, PaymentRequest
-from .models import Referral, ReferralCommission, ReferralPartner, ReferralPayout
+from apps.hub.models import BrandBrief
+from .models import FanScoutCommission, Referral, ReferralCommission, ReferralPartner, ReferralPayout
 from .services import (COOKIE_NAME, accrue_commission, attribute_signup, balances, cancel_payout,
-                       first_anniversary, payout_bank_details, request_payout, reverse_commission, review_payout)
+                       first_anniversary, payout_bank_details, request_payout, reverse_commission, review_payout,
+                       sync_fan_scout_reward)
 
 
 @override_settings(SECURE_SSL_REDIRECT=False, ALLOWED_HOSTS=["testserver", "localhost"],
@@ -60,6 +63,20 @@ class ReferralTests(TestCase):
         partnership = self.client.get(reverse("creator-partnerships"))
         self.assertContains(partnership, "25% on eligible credit purchases")
         self.assertNotContains(partnership, "20% commission")
+
+    def test_referral_partner_reward_uses_25_percent_of_connection_fee(self):
+        now = timezone.now()
+        brief = BrandBrief.objects.create(
+            request_key=uuid4(), brand_name="Example Brand", contact_name="Brand Contact",
+            email="brand@example.com", interests=[], objective="Find talent",
+            audience="Event guests", consented_at=now, fan_scout_partner=self.partner,
+            fan_scout_fee_currency="NGN", fan_scout_connection_fee=Decimal("10000.00"),
+            fan_scout_fee_received_at=now, fan_scout_introduction_completed_at=now,
+        )
+        commission = sync_fan_scout_reward(brief, self.finance)
+        self.assertEqual(commission.rate, Decimal("25.00"))
+        self.assertEqual(commission.amount, Decimal("2500.00"))
+        self.assertEqual(FanScoutCommission.objects.count(), 1)
 
     def test_free_opt_in_requires_post_and_explicit_consent_and_is_idempotent(self):
         self.client.force_login(self.buyer)

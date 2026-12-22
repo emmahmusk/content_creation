@@ -12,6 +12,7 @@ urlpatterns = [
     path("collaboration-ideas/search/", views.collaboration_search, name="collaboration-search"),
     path("collaboration-ideas/existing/", views.existing_collaboration_idea, name="existing-collaboration-idea"),
     path("collaboration-ideas/podcasts/", views.podcast_search, name="podcast-search"),
+    path("collaboration-ideas/twitch/", views.twitch_search, name="twitch-search"),
     path("collaboration-ideas/debate-places/", views.debate_place_search, name="debate-place-search"),
     path("collaboration-ideas/", views.collaboration_idea, name="collaboration-idea"),
     path("collaboration-ideas/community/", views.public_collaboration_ideas, name="public-collaboration-ideas"),

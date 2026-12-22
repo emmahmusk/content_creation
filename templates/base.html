@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="{% static 'css/festive-sky.css' %}?v=palette-consistency-2">
 <link rel="stylesheet" href="{% static 'css/movement.css' %}?v=20261220c">
 <link rel="stylesheet" href="{% static 'css/footer.css' %}?v=20261220a">
-<link rel="stylesheet" href="{% static 'css/home-studio.css' %}?v=12">
+<link rel="stylesheet" href="{% static 'css/home-studio.css' %}?v=13">
 <script defer src="{% static 'js/navigation.js' %}"></script><script defer src="{% static 'js/hub-nav.js' %}?v=20261220a"></script>
 </head><body class="{% block body_class %}{% endblock %}">
 <div class="route-progress" aria-hidden="true"><i></i></div><div class="route-status" role="status" aria-live="polite" aria-hidden="true"><span></span><b>Opening page…</b></div>
@@ -28,7 +28,7 @@
     <div class="footer-links">
       <div><span>Discover</span><a href="{% url 'home' %}#your-place">Find your place</a><a href="{% url 'about-kraftaa' %}">Our founder's story</a><a href="{% url 'collab-clash-lab' %}">Fan Room</a><a href="{% url 'hub:public-collaboration-ideas' %}">Community pitches</a><a href="{% url 'hub:collaboration-idea' %}">Share your idea</a></div>
       <div><span>Collaborate</span><a href="{% url 'hub:home' %}">Creator ↔ Brand Hub</a><a href="{% url 'hub:brands' %}">For brands</a><a href="{% url 'hub:artist-opportunities' %}#talent-search">Show interest</a><a href="{% url 'hub:partnership-agreement' %}">Campaign agreement</a><a href="{% url 'hub:partners' %}">Partner vision</a></div>
-      <div><span>Create &amp; earn</span><a href="{% url 'referrals:home' %}#fan-scout">Fan Scout</a><a href="{% url 'home' %}#workflow">Video clipping</a><a href="{% url 'credits:pricing' %}">Clipping credit plans</a></div>
+      <div><span>Create &amp; earn</span><a href="{% url 'referrals:home' %}#fan-scout">Referral Partner</a><a href="{% url 'home' %}#workflow">Video clipping</a><a href="{% url 'credits:pricing' %}">Clipping credit plans</a></div>
       <div><span>Workspace</span><a href="{% url 'orders:dashboard' %}">Projects</a><a href="{% url 'credits:wallet' %}">Credit balance</a><a href="{% url 'profile' %}">Social profiles</a></div>
       <div><span>Support</span><a href="{% url 'hub:support' %}">Support Kraftaa</a><a href="/health/">Service status</a><a href="{% url 'api-docs' %}">API for developers</a></div>
     </div>

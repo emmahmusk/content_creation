@@ -116,7 +116,7 @@ def balances(partner, currency, now=None):
 def sync_fan_scout_reward(brief, reviewer):
     """Finance records fee receipt, completed intro and any refund on the brief."""
     if not reviewer.is_active or not reviewer.is_superuser:
-        raise ValidationError("Only a finance administrator can record Fan Scout rewards.")
+        raise ValidationError("Only a finance administrator can record Referral Partner rewards.")
     from apps.hub.models import BrandBrief
     initial = BrandBrief.objects.select_related("fan_scout_partner").get(pk=brief.pk)
     if not initial.fan_scout_partner_id:
@@ -130,7 +130,7 @@ def sync_fan_scout_reward(brief, reviewer):
             if remaining > 0:
                 FanScoutCommissionReversal.objects.create(
                     commission=commission, amount=remaining,
-                    reason="Fan Scout connection fee refunded to the brand", created_by=reviewer)
+                    reason="Referral Partner connection fee refunded to the brand", created_by=reviewer)
         return commission
     if commission or not (brief.fan_scout_fee_received_at and brief.fan_scout_introduction_completed_at):
         return commission
@@ -140,13 +140,13 @@ def sync_fan_scout_reward(brief, reviewer):
         raise ValidationError("Record a positive NGN or USD Kraftaa connection fee before marking the introduction complete.")
     if brief.fan_scout_connection_fee.as_tuple().exponent < -2:
         raise ValidationError("The connection fee can have at most two decimal places.")
-    amount = (brief.fan_scout_connection_fee * Decimal("20.00") / 100).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    amount = (brief.fan_scout_connection_fee * Decimal("25.00") / 100).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
     if amount <= 0:
         raise ValidationError("The connection fee is too small to produce a reward.")
     earned_at = brief.fan_scout_introduction_completed_at
     return FanScoutCommission.objects.create(
         partner=partner, brief=brief, currency=brief.fan_scout_fee_currency,
-        connection_fee=brief.fan_scout_connection_fee, rate=Decimal("20.00"), amount=amount,
+        connection_fee=brief.fan_scout_connection_fee, rate=Decimal("25.00"), amount=amount,
         earned_at=earned_at, available_at=earned_at + timedelta(days=HOLD_DAYS))
 
 

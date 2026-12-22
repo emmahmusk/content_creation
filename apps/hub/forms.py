@@ -161,7 +161,7 @@ class CollaborationIdeaForm(forms.ModelForm):
 
     class Meta:
         model = CollaborationIdea
-        fields = ("kind", "first_name", "first_wikidata_id", "second_name", "second_wikidata_id", "show_directory_id", "debate_platform", "debate_platform_directory_id", "debate_platform_wikidata_id", "debate_topic", "idea", "contact_name", "email", "share_publicly")
+        fields = ("kind", "first_name", "first_wikidata_id", "second_name", "second_wikidata_id", "show_directory_id", "is_twitch_stream", "twitch_channel_id", "debate_platform", "debate_platform_directory_id", "debate_platform_wikidata_id", "debate_topic", "idea", "contact_name", "email", "share_publicly")
         labels = {"kind": "What would you love to see?", "first_name": "First artist or brand", "second_name": "Second artist, celebrity or creator", "idea": "Why would they be a great match?", "contact_name": "Your name", "email": "An email where we can reach you"}
         widgets = {
             "first_name": forms.TextInput(attrs={"placeholder": "Search or enter a name"}),
@@ -169,6 +169,8 @@ class CollaborationIdeaForm(forms.ModelForm):
             "first_wikidata_id": forms.HiddenInput,
             "second_wikidata_id": forms.HiddenInput,
             "show_directory_id": forms.HiddenInput,
+            "is_twitch_stream": forms.CheckboxInput,
+            "twitch_channel_id": forms.HiddenInput,
             "debate_platform": forms.TextInput(attrs={"placeholder": "Search a platform, show, event or venue", "autocomplete": "off"}),
             "debate_platform_directory_id": forms.HiddenInput,
             "debate_platform_wikidata_id": forms.HiddenInput,
@@ -194,8 +196,16 @@ class CollaborationIdeaForm(forms.ModelForm):
             self.add_error("second_name", "Choose a different person or brand for this pairing.")
         if data.get("kind") != CollaborationIdea.Kind.PODCAST:
             data["show_directory_id"] = ""
+            data["is_twitch_stream"] = False
+            data["twitch_channel_id"] = ""
+        elif data.get("is_twitch_stream"):
+            data["show_directory_id"] = ""
+            if data.get("twitch_channel_id") and not re.fullmatch(r"[0-9]{1,32}", data["twitch_channel_id"]):
+                self.add_error("twitch_channel_id", "Choose a listed Twitch channel or enter its name yourself.")
         elif data.get("show_directory_id") and not data["show_directory_id"].isdigit():
             self.add_error("show_directory_id", "Choose a listed show or enter its name yourself.")
+        if not data.get("is_twitch_stream"):
+            data["twitch_channel_id"] = ""
         if data.get("kind") == CollaborationIdea.Kind.DEBATE:
             topic = " ".join((data.get("debate_topic") or "").split())
             if len(topic) < 8:
