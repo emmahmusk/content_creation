@@ -171,16 +171,76 @@ class BrandTalentInterestAdmin(admin.ModelAdmin):
         return response
 
 
-from .models import CollaborationIdea
+from .models import CollaborationIdea, CollaborationIdeaVote
+from .pairing_keys import pairing_key
+from .idea_reasons import REASON_DETAILS
+
+
+class CollaborationIdeaAdminForm(forms.ModelForm):
+    class Meta:
+        model = CollaborationIdea
+        fields = "__all__"
+
+    def clean(self):
+        data = super().clean()
+        first = " ".join((data.get("first_name") or "").split())
+        second = " ".join((data.get("second_name") or "").split())
+        data["first_name"], data["second_name"] = first, second
+        if first and second and first.casefold() == second.casefold():
+            self.add_error("second_name", "Choose a different second party.")
+        if data.get("kind") == CollaborationIdea.Kind.DEBATE:
+            if not (data.get("debate_platform") or "").strip():
+                self.add_error("debate_platform", "Add the platform or venue for this debate.")
+            if len((data.get("debate_topic") or "").strip()) < 8:
+                self.add_error("debate_topic", "Add a debate topic of at least 8 characters.")
+        if data.get("public_approved") and "public_approved" in self.changed_data and not self.instance.share_publicly:
+            self.add_error("public_approved", "This member did not opt to share the idea publicly.")
+        if data.get("public_preview") and "public_preview" in self.changed_data and not self.instance.share_publicly:
+            self.add_error("public_preview", "This member did not opt to share the idea publicly.")
+        if self.instance.pk and first and second:
+            new_key = pairing_key(data.get("kind") or self.instance.kind, first, second,
+                                  data.get("debate_platform") or "", data.get("debate_topic") or "")
+            if new_key != self.instance.pairing_key and CollaborationIdeaVote.objects.filter(pairing_key=self.instance.pairing_key).exists():
+                raise ValidationError("This pairing has votes. Its names, category, debate venue and topic cannot be changed without moving those votes.")
+        return data
 
 
 @admin.register(CollaborationIdea)
 class CollaborationIdeaAdmin(admin.ModelAdmin):
+    form = CollaborationIdeaAdminForm
     list_display = ("first_name", "second_name", "kind", "debate_platform", "debate_topic", "share_publicly", "public_approved", "share_visits_today", "share_visits_total", "status", "created_at")
     list_filter = ("kind", "share_publicly", "public_approved", "status", "created_at")
     search_fields = ("first_name", "second_name", "first_profession", "second_profession", "debate_platform", "debate_topic", "contact_name", "email", "idea")
-    readonly_fields = ("request_key", "submitted_by", "contact_name", "email", "kind", "first_name", "first_wikidata_id", "first_profession", "second_name", "second_wikidata_id", "second_profession", "debate_platform", "debate_platform_directory_id", "debate_platform_wikidata_id", "debate_topic", "reason_keys", "idea_detail", "idea", "share_publicly", "consented_at", "created_at", "updated_at")
-    fields = readonly_fields + ("public_approved", "status", "internal_notes")
+    readonly_fields = ("request_key", "submitted_by", "contact_name", "email", "first_wikidata_id", "second_wikidata_id", "show_directory_id", "is_twitch_stream", "twitch_channel_id", "is_youtube_show", "youtube_channel_id", "debate_platform_directory_id", "debate_platform_wikidata_id", "share_publicly", "consented_at", "created_at", "updated_at")
+    fields = ("request_key", "submitted_by", "contact_name", "email", "share_publicly", "consented_at", "created_at", "updated_at",
+              "kind", "first_name", "first_wikidata_id", "first_profession", "second_name", "second_wikidata_id", "second_profession",
+              "show_directory_id", "is_twitch_stream", "twitch_channel_id", "is_youtube_show", "youtube_channel_id",
+              "debate_platform", "debate_platform_directory_id", "debate_platform_wikidata_id", "debate_topic",
+              "reason_keys", "idea_detail", "idea", "public_preview", "public_approved", "status", "internal_notes")
+
+    def save_model(self, request, obj, form, change):
+        if change:
+            before = CollaborationIdea.objects.get(pk=obj.pk)
+            for side in ("first", "second"):
+                if getattr(before, f"{side}_name").strip().casefold() != getattr(obj, f"{side}_name").strip().casefold():
+                    setattr(obj, f"{side}_wikidata_id", "")
+                    setattr(obj, f"{side}_portrait", {})
+                    if f"{side}_profession" not in form.changed_data:
+                        setattr(obj, f"{side}_profession", "")
+            if before.kind != obj.kind:
+                obj.reason_keys = [key for key in (obj.reason_keys or []) if key in REASON_DETAILS.get(obj.kind, {})][:2]
+                if obj.kind != CollaborationIdea.Kind.PODCAST:
+                    obj.show_directory_id = ""
+                    obj.is_twitch_stream = False
+                    obj.twitch_channel_id = ""
+                    obj.is_youtube_show = False
+                    obj.youtube_channel_id = ""
+                if obj.kind != CollaborationIdea.Kind.DEBATE:
+                    obj.debate_platform = ""
+                    obj.debate_platform_directory_id = ""
+                    obj.debate_platform_wikidata_id = ""
+                    obj.debate_topic = ""
+        super().save_model(request, obj, form, change)
 
     def get_queryset(self, request):
         return super().get_queryset(request).annotate(
