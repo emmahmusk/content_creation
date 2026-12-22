@@ -6,6 +6,10 @@
 .home-showcase-kicker span{padding-inline:4px;color:var(--text-secondary)}
 .home-showcase-heading h2{margin:0;font:600 clamp(27px,3vw,43px)/1.1 Sora,sans-serif;letter-spacing:-.055em}
 .home-showcase-heading>p{max-width:330px;margin:0 0 4px;color:var(--text-secondary);font:400 13px/1.55 Sora,sans-serif}
+.home-showcase-heading-side{display:grid;justify-items:end;gap:10px;max-width:350px}
+.home-showcase-heading-side p{margin:0;color:var(--text-secondary);font:400 13px/1.55 Sora,sans-serif;text-align:right}
+.home-showcase-heading-side button{padding:0;border:0;background:none;color:var(--accent);font:600 12px/1.4 Sora,sans-serif;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--accent) 50%,transparent);text-underline-offset:5px;cursor:pointer}
+.home-showcase-heading-side button span{margin-left:5px}
 .home-showcase-frame{overflow:hidden;border:1px solid color-mix(in srgb,var(--accent) 22%,var(--rule));border-radius:28px;background:#101116;box-shadow:0 26px 70px #0002}
 .home-showcase-slide{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,.82fr);min-height:430px;isolation:isolate;overflow:hidden;color:#f5f3f2;background:radial-gradient(circle at 78% 48%,color-mix(in srgb,var(--accent) 22%,#101116),transparent 50%),#101116}
 .home-showcase-slide[hidden]{display:none}
@@ -50,5 +54,27 @@
 .home-showcase-pagination button.is-active span{width:27px;height:4px;border-radius:3px;background:var(--accent)}
 @media(max-width:850px){.home-showcase-slide{grid-template-columns:minmax(0,1fr) minmax(240px,.75fr);min-height:390px}.home-showcase-art{min-height:390px}.home-showcase-copy{padding:34px}.home-showcase-copy h3{font-size:clamp(28px,4.3vw,42px)}}
 @media(max-width:650px){.home-showcase{width:calc(100% - 32px);margin-top:54px}.home-showcase-heading{display:block}.home-showcase-heading>p{margin:9px 0 0}.home-showcase-frame{border-radius:20px}.home-showcase-slide{display:flex;flex-direction:column;min-height:0}.home-showcase-copy{order:2;min-height:315px;padding:26px 24px 28px}.home-showcase-copy h3{font-size:clamp(30px,8vw,43px)}.home-showcase-copy p{margin:12px 0 17px}.home-showcase-tag{margin-bottom:13px}.home-showcase-art{order:1;min-height:230px;height:230px}.home-showcase-art:before{inset:15px}.home-showcase-art-caption{right:24px;bottom:24px;left:24px;font-size:8px}.home-showcase-disc{width:98px;font-size:16px}.home-showcase-disc--one{left:19%;top:16%}.home-showcase-disc--two{right:17%;bottom:12%}.home-showcase-film{height:68%;width:27%}.home-showcase-brand-mark{width:112px;font-size:18px}.home-showcase-stage{font-size:30px;padding:18px 25px}}
+@media(max-width:650px){.home-showcase-heading-side{justify-items:start;max-width:none;margin-top:10px}.home-showcase-heading-side p{text-align:left}}
 @media(max-width:380px){.home-showcase-copy{padding-inline:20px}.home-showcase-copy h3{font-size:29px}.home-showcase-art{min-height:205px;height:205px}.home-showcase-controls{gap:8px}.home-showcase-pagination,.home-showcase-transport{gap:4px}.home-showcase-pagination button{min-width:30px}.home-showcase-pagination button.is-active{width:42px}}
 @media(prefers-reduced-motion:reduce){.home-showcase-copy a{transition:none}}
+
+/* The same portrait stage holds Kraftaa's own campaigns and future placements. */
+.home-showcase-slide--flyer,.home-showcase-slide--advertise{min-height:560px}
+.home-showcase-slide--flyer .home-showcase-art,.home-showcase-slide--advertise .home-showcase-art{min-height:560px;padding:22px;background:radial-gradient(ellipse at 54% 50%,color-mix(in srgb,var(--accent) 17%,transparent),transparent 65%),linear-gradient(145deg,#171b21,#0d1015)}
+.home-showcase-slide--flyer .home-showcase-art:before,.home-showcase-slide--advertise .home-showcase-art:before{inset:20px;border-radius:24px;border-color:#ffffff25}
+.home-showcase-poster,.home-showcase-ad-poster{position:relative;z-index:1;display:block;width:min(82%,416px);aspect-ratio:4/5;overflow:hidden;border:1px solid #ffffff40;border-radius:18px;box-shadow:0 30px 80px #0009,0 0 0 8px #ffffff08;transform:rotate(1.5deg)}
+.home-showcase-poster{transition:transform .3s ease,box-shadow .3s ease}
+.home-showcase-poster:is(:hover,:focus-visible){transform:rotate(0) translateY(-5px);box-shadow:0 38px 85px #000c,0 0 0 8px color-mix(in srgb,var(--accent) 14%,transparent);outline:2px solid var(--accent);outline-offset:5px}
+.home-showcase-poster img{display:block;width:100%;height:100%;object-fit:contain;background:#0b1015}
+.home-showcase-ad-poster{display:flex;flex-direction:column;justify-content:space-between;isolation:isolate;padding:26px;background:radial-gradient(circle at 80% 75%,color-mix(in srgb,var(--accent) 40%,transparent),transparent 48%),linear-gradient(145deg,#0d1117,#20212a 65%,#111419);transform:rotate(-1.5deg)}
+.home-showcase-ad-poster:before{position:absolute;z-index:-1;inset:14px;border:1px solid #ffffff50;border-radius:10px;content:""}
+.home-showcase-ad-top,.home-showcase-ad-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#dbdfdf;font:600 9px/1.4 Sora,sans-serif;letter-spacing:.16em}
+.home-showcase-ad-top b,.home-showcase-ad-bottom b{color:var(--accent);font-size:17px}
+.home-showcase-ad-poster strong{display:block;color:#fff;font:700 clamp(36px,4vw,62px)/1.03 Sora,sans-serif;letter-spacing:-.075em}
+.home-showcase-ad-poster strong em{color:var(--accent);font-style:normal}
+.home-showcase-ad-orbit{position:absolute;z-index:-1;top:35%;right:-18%;width:115%;height:38%;border:1px solid color-mix(in srgb,var(--accent) 64%,transparent);border-radius:50%;transform:rotate(-24deg);box-shadow:0 0 0 38px #ffffff05,0 0 0 76px #ffffff03}
+.home-showcase-slide--advertise .home-showcase-copy>small{font-size:10px}
+@media(max-width:850px){.home-showcase-slide--flyer,.home-showcase-slide--advertise{min-height:470px}.home-showcase-slide--flyer .home-showcase-art,.home-showcase-slide--advertise .home-showcase-art{min-height:470px}.home-showcase-poster,.home-showcase-ad-poster{width:min(83%,340px)}}
+@media(max-width:650px){.home-showcase-slide--flyer .home-showcase-art,.home-showcase-slide--advertise .home-showcase-art{min-height:0;height:auto;padding:24px}.home-showcase-poster,.home-showcase-ad-poster{width:min(100%,330px)}.home-showcase-slide--flyer .home-showcase-copy,.home-showcase-slide--advertise .home-showcase-copy{min-height:0}.home-showcase-controls{align-items:stretch;flex-direction:column}.home-showcase-pagination{justify-content:center;gap:4px}.home-showcase-transport{align-self:flex-end}.home-showcase-ad-poster{padding:20px}.home-showcase-ad-poster strong{font-size:clamp(34px,9vw,48px)}}
+@media(max-width:380px){.home-showcase-poster,.home-showcase-ad-poster{width:100%}.home-showcase-pagination button{min-width:28px}.home-showcase-pagination button.is-active{width:36px}}
+@media(prefers-reduced-motion:reduce){.home-showcase-poster{transition:none}}

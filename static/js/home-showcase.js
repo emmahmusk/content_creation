@@ -15,6 +15,10 @@
   function show(index) {
     active = (index + slides.length) % slides.length;
     slides.forEach((slide, i) => { slide.hidden = i !== active; });
+    const currentPoster = slides[active].querySelector('img[loading="lazy"]');
+    if (currentPoster) currentPoster.loading = 'eager';
+    const nextPoster = slides[(active + 1) % slides.length].querySelector('img[loading="lazy"]');
+    if (nextPoster) nextPoster.loading = 'eager';
     dots.forEach((dot, i) => {
       dot.classList.toggle('is-active', i === active);
       if (i === active) dot.setAttribute('aria-current', 'true');
@@ -31,6 +35,7 @@
   }
 
   dots.forEach((dot, index) => dot.addEventListener('click', () => { show(index); schedule(); }));
+  showcase.querySelector('[data-showcase-ad-preview]')?.addEventListener('click', () => { show(slides.length - 1); schedule(); });
   showcase.querySelector('[data-showcase-prev]').addEventListener('click', () => { show(active - 1); schedule(); });
   showcase.querySelector('[data-showcase-next]').addEventListener('click', () => { show(active + 1); schedule(); });
   toggle.addEventListener('click', () => {
@@ -58,6 +63,12 @@
   });
 
   show(0);
+  const warmPosters = () => slides.forEach(slide => {
+    const poster = slide.querySelector('img[loading="lazy"]');
+    if (poster) poster.loading = 'eager';
+  });
+  if ('requestIdleCallback' in window) window.requestIdleCallback(warmPosters, { timeout: 3000 });
+  else window.setTimeout(warmPosters, 1800);
   toggle.textContent = paused ? 'Play' : 'Pause';
   toggle.setAttribute('aria-label', paused ? 'Play slides' : 'Pause slides');
   schedule();

@@ -147,11 +147,16 @@ body.public-collaborations-page .festive-sky{display:none}
 .public-collaboration-support span{color:var(--text-secondary);font-size:12px}
 .public-collaboration-votes{display:flex;align-items:center;gap:6px;margin:0}
 .public-collaboration-votes button,.public-collaboration-votes--signed-out>span{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:51px;min-height:32px;padding:4px 9px;border:1px solid var(--rule);border-radius:9px;background:var(--canvas);color:var(--text-primary);font:inherit;font-size:14px;font-weight:750}
-.public-collaboration-votes button{cursor:pointer}
+.public-collaboration-votes button{cursor:pointer;transition:transform .15s ease,background-color .15s ease,border-color .15s ease,color .15s ease}
+.public-collaboration-votes button:active{transform:scale(.94)}
+@media(prefers-reduced-motion:reduce){.public-collaboration-votes button{transition:none}.public-collaboration-votes button:active{transform:none}}
 .public-collaboration-votes button:hover,.public-collaboration-votes button[aria-pressed=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--canvas));color:var(--accent)}
 .public-collaboration-votes button span{font-size:12px}
 .public-collaboration-votes .public-collaboration-vote-icon{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:16px;line-height:1}
 .public-collaboration-votes--signed-out>a{margin-left:5px;color:var(--accent);font-size:12px;font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.public-collaboration-votes:not(.public-collaboration-votes--signed-out){position:relative}
+.public-collaboration-vote-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.public-collaboration-votes.has-vote-error .public-collaboration-vote-status{position:absolute;z-index:2;top:calc(100% + 7px);right:0;width:max-content;max-width:min(280px,80vw);height:auto;padding:7px 10px;border:1px solid var(--accent);border-radius:9px;background:var(--canvas);color:var(--text-primary);clip-path:none;white-space:normal;font-size:12px;box-shadow:0 8px 24px #0002}
 .hub-page .public-collaboration-credit{margin-top:8px;font-size:10px}
 .public-collaborations-grid--single .public-collaboration-card{min-height:240px}
 .public-collaborations-grid--single .public-collaboration-visual{min-height:240px}

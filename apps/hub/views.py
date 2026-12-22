@@ -568,15 +568,25 @@ def public_collaboration_vote(request):
     if key not in visible_keys:
         return HttpResponse(status=404)
     value = CollaborationIdeaVote.Choice.UP if choice == "up" else CollaborationIdeaVote.Choice.DOWN
+    wants_json = "application/json" in request.headers.get("Accept", "")
+    desired_vote = request.POST.get("desired_vote") if wants_json else None
+    if desired_vote is not None and desired_vote not in ("-1", "0", "1"):
+        return JsonResponse({"error": "Invalid vote."}, status=400)
     with transaction.atomic():
         vote = CollaborationIdeaVote.objects.select_for_update().filter(user=request.user, pairing_key=key).first()
-        if vote and vote.choice == value:
+        target = int(desired_vote) if desired_vote is not None else (0 if vote and vote.choice == value else value)
+        if vote and target == 0:
             vote.delete()
         elif vote:
-            vote.choice = value
-            vote.save(update_fields=["choice", "updated_at"])
-        else:
-            CollaborationIdeaVote.objects.create(user=request.user, pairing_key=key, choice=value)
+            if vote.choice != target:
+                vote.choice = target
+                vote.save(update_fields=["choice", "updated_at"])
+        elif target:
+            CollaborationIdeaVote.objects.create(user=request.user, pairing_key=key, choice=target)
+    if wants_json:
+        totals = dict(CollaborationIdeaVote.objects.filter(pairing_key=key).values_list("choice").annotate(total=Count("id")))
+        member_vote = CollaborationIdeaVote.objects.filter(user=request.user, pairing_key=key).values_list("choice", flat=True).first() or 0
+        return JsonResponse({"upvotes": totals.get(1, 0), "downvotes": totals.get(-1, 0), "member_vote": member_vote})
     query = " ".join(request.POST.get("q", "").split())[:80]
     focus_key = request.POST.get("focus", "")
     target = reverse("hub:public-collaboration-ideas")

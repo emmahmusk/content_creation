@@ -648,7 +648,7 @@ class CollaborationIdeaFlowTests(TestCase):
         browser = Client(enforce_csrf_checks=True)
         browser.force_login(user)
         board = browser.get(reverse("hub:public-collaboration-ideas"))
-        forms = re.findall(r'<form method="post" action="[^"]*/vote/">(.*?)</form>', board.content.decode(), re.S)
+        forms = re.findall(r'<form method="post" action="[^"]*/vote/"[^>]*>(.*?)</form>', board.content.decode(), re.S)
         self.assertEqual(len(forms), 2)
         for expected_choice, form_html in zip(("up", "down"), forms):
             payload = dict(re.findall(r'name="([^"]+)" value="([^"]*)"', form_html))
@@ -656,3 +656,21 @@ class CollaborationIdeaFlowTests(TestCase):
             self.assertEqual(len(payload["pairing_key"]), 64)
             self.assertEqual(browser.post(reverse("hub:public-collaboration-vote"), payload).status_code, 302)
         self.assertEqual(CollaborationIdeaVote.objects.get().choice, -1)
+
+    @patch("apps.hub.public_collaborations.wikidata_portraits", return_value={})
+    def test_vote_json_returns_saved_counts_without_redirect(self, portraits):
+        CollaborationIdea.objects.create(kind="artists", first_name="Tems", second_name="Rihanna",
+                                         idea="A joint performance", contact_name="A fan", email="fan@example.com",
+                                         consented_at=timezone.now(), share_publicly=True, public_approved=True)
+        key = self.client.get(reverse("hub:public-collaboration-ideas")).context["collaborations"][0]["key"]
+        user = get_user_model().objects.create_user(username="instant_voter", password="test-password-123")
+        self.client.force_login(user)
+        url = reverse("hub:public-collaboration-vote")
+        for choice, expected in (("up", (1, 0, 1)), ("down", (0, 1, -1)), ("down", (0, 0, 0))):
+            response = self.client.post(url, {"pairing_key": key, "choice": choice}, HTTP_ACCEPT="application/json")
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual((response.json()["upvotes"], response.json()["downvotes"], response.json()["member_vote"]), expected)
+        for desired, expected in (("1", (1, 0, 1)), ("1", (1, 0, 1)), ("-1", (0, 1, -1)), ("0", (0, 0, 0))):
+            response = self.client.post(url, {"pairing_key": key, "choice": "up", "desired_vote": desired}, HTTP_ACCEPT="application/json")
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual((response.json()["upvotes"], response.json()["downvotes"], response.json()["member_vote"]), expected)

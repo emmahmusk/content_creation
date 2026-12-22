@@ -61,7 +61,7 @@ class HubTests(TestCase):
 
     def test_public_nav_groups_creator_and_brand_products_and_keeps_all_routes(self):
         response = self.client.get(reverse("home"))
-        self.assertContains(response, "Creators ↔ Brands")
+        self.assertContains(response, "Fans · Creators · Brands")
         self.assertContains(response, 'data-nav-dropdown')
         self.assertContains(response, reverse("hub:home"))
         self.assertContains(response, reverse("hub:brands"))

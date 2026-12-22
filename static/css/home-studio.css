@@ -49,6 +49,12 @@
 .movement-map-story .movement-mini-core{clip-path:none;border-radius:50%;width:45px;height:45px;top:68px;left:93px;box-shadow:0 0 20px color-mix(in srgb,var(--accent) 28%,transparent)}
 .movement-map-story .movement-mini-core img{width:24px}
 .movement-map-story p{margin:0;max-width:250px;text-align:center;color:#e0dfe3;font:400 12px/1.6 Sora,sans-serif}
+.movement-map-story .movement-map-link{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin-top:4px;padding:12px 4px 2px;border-top:1px solid #ffffff26;color:var(--lime-2);font:600 11px/1.4 Sora,sans-serif;text-align:center;text-decoration:none;transition:color .2s ease}
+.movement-map-story .movement-map-link span{font-size:15px;transition:transform .2s ease}
+.movement-map-story .movement-map-link:hover{color:#fff}
+.movement-map-story .movement-map-link:hover span{transform:translate(2px,-2px)}
+.movement-map-story .movement-map-link:focus-visible{outline:2px solid var(--lime-2);outline-offset:3px;border-radius:4px}
+@media(prefers-reduced-motion:reduce){.movement-map-story .movement-map-link,.movement-map-story .movement-map-link span{transition:none}}
 @media(max-width:760px){.movement-map-story{margin:25px auto 0;width:min(100%,290px)}}
 
 /* Let the next section come into view on larger screens. */
