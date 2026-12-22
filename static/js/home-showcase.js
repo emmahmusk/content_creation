@@ -29,8 +29,8 @@
 
   function schedule() {
     window.clearInterval(timer);
-    if (!paused && inView && !document.hidden && !showcase.matches(':hover') && !showcase.matches(':focus-within')) {
-      timer = window.setInterval(() => show(active + 1), 5000);
+    if (!paused && inView && !document.hidden && !showcase.matches(':focus-within')) {
+      timer = window.setInterval(() => show(active + 1), 3000);
     }
   }
 
@@ -44,8 +44,6 @@
     toggle.setAttribute('aria-label', paused ? 'Play slides' : 'Pause slides');
     schedule();
   });
-  showcase.addEventListener('mouseenter', schedule);
-  showcase.addEventListener('mouseleave', schedule);
   showcase.addEventListener('focusin', schedule);
   showcase.addEventListener('focusout', () => window.requestAnimationFrame(schedule));
   document.addEventListener('visibilitychange', schedule);
