@@ -9,7 +9,7 @@ from django.core.cache import cache
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
-from django.db.models import Count, OuterRef, Subquery
+from django.db.models import Count, OuterRef, Q, Subquery
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -641,15 +641,15 @@ def public_collaboration_ideas(request):
 @login_required
 @require_POST
 def public_collaboration_vote(request):
-    from .models import CollaborationIdeaVote
-    from .public_collaborations import collaboration_board
+    from .models import CollaborationIdea, CollaborationIdeaVote
 
     key = request.POST.get("pairing_key", "")
     choice = request.POST.get("choice", "")
     if choice not in ("up", "down") or len(key) != 64 or any(c not in "0123456789abcdef" for c in key):
         return HttpResponse(status=400)
-    visible_keys = {card["key"] for card in collaboration_board(limit=None, include_portraits=False)}
-    if key not in visible_keys:
+    if not CollaborationIdea.objects.filter(pairing_key=key, share_publicly=True).filter(
+        Q(public_approved=True) | Q(public_preview=True)
+    ).exists():
         return HttpResponse(status=404)
     value = CollaborationIdeaVote.Choice.UP if choice == "up" else CollaborationIdeaVote.Choice.DOWN
     wants_json = "application/json" in request.headers.get("Accept", "")

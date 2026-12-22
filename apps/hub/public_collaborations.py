@@ -1,24 +1,13 @@
 """Public, consented collaboration suggestions grouped by pairing."""
-from hashlib import sha256
-from django.db.models import Count, Q
+from django.db.models import Case, CharField, Count, Max, Q, Value, When
+from django.db.models.functions import Cast, Concat, Lower, Trim
+from django.core.cache import caches
 
-from .discovery import DiscoveryUnavailable, wikidata_portraits
 from .idea_reasons import REASON_DETAILS
 from .debate_topics import CURATED_LABELS
 from .models import CollaborationIdea, CollaborationIdeaVote
-from .podcast_directory import lookup_podcast_artwork
-
-
-def pairing_key(kind, first_name, second_name, debate_platform="", debate_topic=""):
-    sides = [" ".join(name.split()).casefold() for name in (first_name, second_name)]
-    if kind not in (CollaborationIdea.Kind.BRAND, CollaborationIdea.Kind.PODCAST):
-        sides.sort()
-    parts = (kind, *sides)
-    if kind == CollaborationIdea.Kind.DEBATE and debate_platform:
-        parts = (*parts, " ".join(debate_platform.split()).casefold())
-    if kind == CollaborationIdea.Kind.DEBATE and debate_topic:
-        parts = (*parts, " ".join(debate_topic.split()).casefold())
-    return sha256("\x1f".join(parts).encode("utf-8")).hexdigest()
+from .pairing_keys import pairing_key
+from .discovery import wikidata_portraits  # retained for existing tests; never called on board requests
 
 
 def existing_public_pairing_key(kind, first_name, second_name, debate_platform="", debate_topic=""):
@@ -29,20 +18,29 @@ def existing_public_pairing_key(kind, first_name, second_name, debate_platform="
     )
     if kind == CollaborationIdea.Kind.DEBATE:
         suggestions = suggestions.filter(Q(public_approved=True) | Q(debate_topic="") | Q(debate_topic__in=CURATED_LABELS))
-    suggestions = suggestions.values_list("first_name", "second_name", "debate_platform", "debate_topic")
-    for first, second, stage, topic in suggestions.iterator():
-        if pairing_key(kind, first, second, stage, topic) == wanted:
-            return wanted
-    return ""
+    return wanted if suggestions.filter(pairing_key=wanted).exists() else ""
 
 
-def collaboration_board(limit=24, query="", user=None, include_portraits=True, focus_key=""):
+def _public_cards(limit=None, focus_key=""):
     groups = {}
     suggestions = CollaborationIdea.objects.filter(share_publicly=True).filter(
         Q(public_approved=True) | Q(public_preview=True)
-    ).order_by("-created_at").values(
+    )
+    if focus_key:
+        suggestions = suggestions.filter(pairing_key=focus_key)
+    elif limit is not None:
+        supporter = Case(
+            When(submitted_by_id__isnull=False, then=Concat(Value("u:"), Cast("submitted_by_id", CharField()))),
+            default=Concat(Value("e:"), Lower(Trim("email"))),
+            output_field=CharField(),
+        )
+        top_keys = list(suggestions.values("pairing_key").annotate(
+            supporter_count=Count(supporter, distinct=True), latest_at=Max("created_at")
+        ).order_by("-supporter_count", "-latest_at").values_list("pairing_key", flat=True)[:limit])
+        suggestions = suggestions.filter(pairing_key__in=top_keys)
+    suggestions = suggestions.order_by("-created_at").values(
         "kind", "first_name", "second_name", "first_wikidata_id", "second_wikidata_id", "first_profession", "second_profession", "first_portrait", "second_portrait", "show_directory_id", "debate_platform", "debate_topic",
-        "idea", "idea_detail", "reason_keys", "public_approved", "submitted_by_id", "email", "created_at",
+        "idea", "idea_detail", "reason_keys", "public_approved", "submitted_by_id", "email", "created_at", "pairing_key",
     )
     for suggestion in suggestions.iterator():
         first = " ".join(suggestion["first_name"].split())
@@ -60,7 +58,7 @@ def collaboration_board(limit=24, query="", user=None, include_portraits=True, f
                 "first_id": sides[0][1], "second_id": sides[1][1], "debate_platform": venue,
                 "first_profession": sides[0][3], "second_profession": sides[1][3],
                 "debate_topic": topic if suggestion["public_approved"] or topic in CURATED_LABELS else "",
-                "topic_key": topic,
+                "key": suggestion["pairing_key"],
                 "topic_pending": bool(topic and topic not in CURATED_LABELS and not suggestion["public_approved"]),
                 "first_image": sides[0][2], "second_image": sides[1][2],
                 "show_directory_id": suggestion["show_directory_id"],
@@ -100,9 +98,20 @@ def collaboration_board(limit=24, query="", user=None, include_portraits=True, f
         supporter = ("user", suggestion["submitted_by_id"]) if suggestion["submitted_by_id"] else ("email", suggestion["email"].strip().casefold())
         group["supporters"].add(supporter)
     cards = sorted(groups.values(), key=lambda group: (len(group["supporters"]), group["latest"]), reverse=True)
-    if focus_key:
-        cards = [card for card in cards if pairing_key(card["kind"], card["first_name"], card["second_name"], card["debate_platform"], card["topic_key"]) == focus_key]
+    for card in cards:
+        card["count"] = len(card.pop("supporters"))
+    return cards[:limit] if limit is not None else cards
+
+
+def collaboration_board(limit=24, query="", user=None, include_portraits=True, focus_key=""):
     query = " ".join(query.split()).casefold()
+    if not query and not focus_key and limit == 24:
+        cards = caches["public_board"].get("cards-v2")
+        if cards is None:
+            cards = _public_cards(limit=24)
+            caches["public_board"].set("cards-v2", cards, 300)
+    else:
+        cards = _public_cards(limit=None if query else limit, focus_key=focus_key)
     if query:
         cards = [card for card in cards if query in " ".join((
             card["first_name"], card["second_name"], card["first_profession"], card["second_profession"], card["debate_platform"], card["debate_topic"], CollaborationIdea.Kind(card["kind"]).label,
@@ -111,28 +120,8 @@ def collaboration_board(limit=24, query="", user=None, include_portraits=True, f
         )).casefold()]
     if limit is not None:
         cards = cards[:limit]
-    portraits = {}
-    if include_portraits:
-        missing_ids = [qid for card in cards for qid, image in ((card["first_id"], card["first_image"]),
-                       (card["second_id"], card["second_image"])) if qid and not image]
-        try:
-            if missing_ids:
-                portraits = wikidata_portraits(missing_ids)
-        except DiscoveryUnavailable:
-            pass
-        for qid, image in portraits.items():
-            CollaborationIdea.objects.filter(first_wikidata_id=qid, first_portrait={}).update(first_portrait=image)
-            CollaborationIdea.objects.filter(second_wikidata_id=qid, second_portrait={}).update(second_portrait=image)
-        for card in cards:
-            if card["kind"] == CollaborationIdea.Kind.PODCAST and not card["second_image"] and card["show_directory_id"]:
-                try:
-                    artwork = lookup_podcast_artwork(card["show_directory_id"])
-                except (OSError, ValueError, TimeoutError):
-                    artwork = ""
-                if artwork:
-                    card["second_image"] = {"url": artwork}
-                    CollaborationIdea.objects.filter(show_directory_id=card["show_directory_id"], second_portrait={}).update(second_portrait=card["second_image"])
-    keys = [pairing_key(card["kind"], card["first_name"], card["second_name"], card["debate_platform"], card["topic_key"]) for card in cards]
+    cards = [dict(card) for card in cards]
+    keys = [card["key"] for card in cards]
     totals = {key: {1: 0, -1: 0} for key in keys}
     for row in CollaborationIdeaVote.objects.filter(pairing_key__in=keys).values("pairing_key", "choice").annotate(total=Count("id")):
         totals[row["pairing_key"]][row["choice"]] = row["total"]
@@ -140,13 +129,8 @@ def collaboration_board(limit=24, query="", user=None, include_portraits=True, f
     if user is not None and user.is_authenticated:
         own_votes = dict(CollaborationIdeaVote.objects.filter(user=user, pairing_key__in=keys).values_list("pairing_key", "choice"))
     for card in cards:
-        card["key"] = pairing_key(card["kind"], card["first_name"], card["second_name"], card["debate_platform"], card["topic_key"])
-        card.pop("topic_key", None)
-        card["count"] = len(card.pop("supporters"))
         card["upvotes"] = totals[card["key"]][1]
         card["downvotes"] = totals[card["key"]][-1]
         card["member_vote"] = own_votes.get(card["key"], 0)
-        card["first_image"] = card["first_image"] or portraits.get(card["first_id"])
-        card["second_image"] = card["second_image"] or portraits.get(card["second_id"])
         card["representative_images"] = not card["first_image"] or not card["second_image"]
     return cards

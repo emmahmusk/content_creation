@@ -640,7 +640,7 @@ class CollaborationIdeaFlowTests(TestCase):
         portraits.assert_not_called()
 
     @patch("apps.hub.public_collaborations.wikidata_portraits")
-    def test_public_board_saves_resolved_portraits_for_later_visits(self, portraits):
+    def test_public_board_does_not_fetch_missing_portraits(self, portraits):
         image = {"url": "https://upload.wikimedia.org/example.jpg", "source_url": "https://commons.wikimedia.org/wiki/File:Example.jpg", "author": "Example photographer", "license": "CC BY 4.0"}
         portraits.return_value = {"Q123": image}
         idea = CollaborationIdea.objects.create(kind="artists", first_name="Tems", second_name="Rihanna",
@@ -648,11 +648,44 @@ class CollaborationIdeaFlowTests(TestCase):
                                                 contact_name="A fan", email="fan@example.com", consented_at=timezone.now(),
                                                 share_publicly=True, public_approved=True)
         board_url = reverse("hub:public-collaboration-ideas")
-        self.assertContains(self.client.get(board_url), image["url"])
+        self.assertNotContains(self.client.get(board_url), image["url"])
         idea.refresh_from_db()
-        self.assertEqual(idea.first_portrait, image)
-        self.assertContains(self.client.get(board_url), image["url"])
-        portraits.assert_called_once()
+        self.assertEqual(idea.first_portrait, {})
+        portraits.assert_not_called()
+
+    def test_board_cache_keeps_votes_private_and_invalidates_on_new_idea(self):
+        from apps.hub.public_collaborations import collaboration_board
+        from apps.hub.models import CollaborationIdeaVote
+
+        idea = CollaborationIdea.objects.create(kind="artists", first_name="Tems", second_name="Rihanna",
+                                                idea="A joint performance", contact_name="A fan", email="fan@example.com",
+                                                consented_at=timezone.now(), share_publicly=True, public_approved=True)
+        voter = get_user_model().objects.create_user(username="board_voter", password="test-password-123")
+        other = get_user_model().objects.create_user(username="board_other", password="test-password-123")
+        self.assertEqual(len(collaboration_board(user=voter)), 1)
+        from django.core.cache import caches
+        cached = caches["public_board"].get("cards-v2")
+        self.assertNotIn("fan@example.com", repr(cached))
+        self.assertNotIn("supporters", cached[0])
+        self.assertNotIn("member_vote", cached[0])
+        CollaborationIdeaVote.objects.create(user=voter, pairing_key=idea.pairing_key, choice=1)
+        self.assertEqual(collaboration_board(user=voter)[0]["member_vote"], 1)
+        self.assertEqual(collaboration_board(user=other)[0]["member_vote"], 0)
+        self.assertEqual(collaboration_board(user=other)[0]["upvotes"], 1)
+        CollaborationIdea.objects.create(kind="artists", first_name="Burna Boy", second_name="Wizkid",
+                                         idea="Another collaboration", contact_name="A fan", email="other@example.com",
+                                         consented_at=timezone.now(), share_publicly=True, public_approved=True)
+        self.assertEqual(len(collaboration_board(user=other)), 2)
+
+    def test_board_limits_default_cards_but_searches_beyond_first_page(self):
+        from apps.hub.public_collaborations import collaboration_board
+
+        for index in range(25):
+            CollaborationIdea.objects.create(kind="artists", first_name=f"Artist {index}", second_name="Rihanna",
+                                             idea="A joint performance", contact_name="A fan", email=f"fan{index}@example.com",
+                                             consented_at=timezone.now(), share_publicly=True, public_approved=True)
+        self.assertEqual(len(collaboration_board()), 24)
+        self.assertEqual(len(collaboration_board(query="Artist 0")), 1)
 
     @patch("apps.hub.public_collaborations.wikidata_portraits", return_value={})
     def test_one_vote_per_member_can_switch_or_remove_and_requires_login(self, portraits):

@@ -1,6 +1,7 @@
 """Populate profession snapshots for older collaboration suggestions."""
 
 from django.core.management.base import BaseCommand
+from django.core.cache import caches
 from django.db import transaction
 from django.db.models import Q
 
@@ -34,4 +35,5 @@ class Command(BaseCommand):
         if changed:
             with transaction.atomic():
                 CollaborationIdea.objects.bulk_update(changed, ["first_profession", "second_profession"])
+            caches["public_board"].delete("cards-v2")
         self.stdout.write(f"Updated {len(changed)} collaboration ideas with available profession data.")

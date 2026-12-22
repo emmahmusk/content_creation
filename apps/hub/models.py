@@ -5,6 +5,7 @@ from urllib.parse import urlsplit
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
+from .pairing_keys import pairing_key as make_pairing_key
 
 
 class Industry(models.TextChoices):
@@ -219,6 +220,7 @@ class CollaborationIdea(models.Model):
         CLOSED = "closed", "Closed"
 
     request_key = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    pairing_key = models.CharField(max_length=64, blank=True, db_index=True, editable=False)
     submitted_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)
     contact_name = models.CharField(max_length=120)
     email = models.EmailField()
@@ -256,6 +258,12 @@ class CollaborationIdea(models.Model):
     def __str__(self):
         return f"{self.first_name} + {self.second_name}"
 
+    def save(self, *args, **kwargs):
+        self.pairing_key = make_pairing_key(self.kind, self.first_name, self.second_name, self.debate_platform, self.debate_topic)
+        if kwargs.get("update_fields") is not None:
+            kwargs["update_fields"] = set(kwargs["update_fields"]) | {"pairing_key"}
+        return super().save(*args, **kwargs)
+
 
 class CollaborationIdeaVote(models.Model):
     class Choice(models.IntegerChoices):
@@ -270,6 +278,17 @@ class CollaborationIdeaVote(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["user", "pairing_key"], name="unique_collaboration_vote_per_user")]
+
+
+class PublicBoardCacheEntry(models.Model):
+    """Storage used by Django's shared cache for public pairing summaries."""
+
+    cache_key = models.CharField(max_length=255, primary_key=True)
+    value = models.TextField()
+    expires = models.DateTimeField(db_index=True)
+
+    class Meta:
+        db_table = "hub_public_board_cache"
 
 
 class CollaborationShareVisit(models.Model):

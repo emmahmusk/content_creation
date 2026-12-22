@@ -44,4 +44,11 @@
 </footer>
 <div class="festive-sky" data-festive-sky aria-hidden="true"></div>
 <script defer src="{% static 'js/festive-sky.js' %}?v=20261219b"></script>
+{% if request.GET.profile_load == '1' %}<script>
+window.addEventListener('load', function () { window.setTimeout(function () {
+  const n = performance.getEntriesByType('navigation')[0];
+  const resources = performance.getEntriesByType('resource');
+  if (n) console.info('Kraftaa load profile', JSON.stringify({ttfbMs: Math.round(n.responseStart - n.requestStart), domReadyMs: Math.round(n.domContentLoadedEventEnd - n.startTime), loadMs: Math.round(n.loadEventEnd - n.startTime), resources: resources.length, transferBytes: resources.reduce((sum, entry) => sum + (entry.transferSize || 0), 0), slowest: resources.slice().sort((a, b) => b.duration - a.duration).slice(0, 5).map(entry => ({host: new URL(entry.name).host, path: new URL(entry.name).pathname.slice(-60), ms: Math.round(entry.duration)}))}));
+}, 0); });
+</script>{% endif %}
 </body></html>
