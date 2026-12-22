@@ -61,12 +61,6 @@
   });
 
   show(0);
-  const warmPosters = () => slides.forEach(slide => {
-    const poster = slide.querySelector('img[loading="lazy"]');
-    if (poster) poster.loading = 'eager';
-  });
-  if ('requestIdleCallback' in window) window.requestIdleCallback(warmPosters, { timeout: 3000 });
-  else window.setTimeout(warmPosters, 1800);
   toggle.textContent = paused ? 'Play' : 'Pause';
   toggle.setAttribute('aria-label', paused ? 'Play slides' : 'Pause slides');
   schedule();
