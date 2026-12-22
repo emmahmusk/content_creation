@@ -68,9 +68,11 @@
       ctx.drawImage(image, x - width / 2, y - height / 2, width, height);
     } else {
       const fill = ctx.createLinearGradient(x - radius, y - radius, x + radius, y + radius);
-      fill.addColorStop(0, '#273342'); fill.addColorStop(1, '#10131b');
+      const style = getComputedStyle(document.documentElement);
+      fill.addColorStop(0, style.getPropertyValue('--layer').trim() || '#273342');
+      fill.addColorStop(1, style.getPropertyValue('--canvas').trim() || '#10131b');
       ctx.fillStyle = fill; ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
-      ctx.fillStyle = accent; ctx.font = '700 86px Arial, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillStyle = accent; ctx.font = '700 86px Sora, sans-serif'; ctx.textAlign = 'center';
       ctx.fillText(name.trim().charAt(0).toUpperCase() || '?', x, y + 30);
     }
     ctx.restore();
@@ -82,69 +84,75 @@
   downloadButton.addEventListener('click', async () => {
     downloadButton.disabled = true;
     announce('Preparing your card…');
-    const [firstPortrait, secondPortrait] = await Promise.all([loadPortrait(firstImage), loadPortrait(secondImage)]);
+    await Promise.all([document.fonts.load('700 24px Sora'), document.fonts.load('600 64px Sora')]);
+    const [firstPortrait, secondPortrait, wordmark] = await Promise.all([loadPortrait(firstImage), loadPortrait(secondImage), loadPortrait(root.dataset.wordmark)]);
     const canvas = document.createElement('canvas');
     canvas.width = 1200; canvas.height = 630;
     const ctx = canvas.getContext('2d');
-    const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#55c7bf';
+    const theme = getComputedStyle(document.documentElement);
+    const color = (name, fallback) => theme.getPropertyValue(name).trim() || fallback;
+    const dark = document.documentElement.dataset.colorMode === 'dark';
+    const accent = color('--accent', '#55c7bf');
+    const ink = color('--text-primary', dark ? '#f7f7fa' : '#181820');
+    const muted = color('--text-secondary', dark ? '#a5a5b0' : '#696975');
+    const surface = color('--layer', dark ? '#181821' : '#ffffff');
+    const canvasColor = color('--canvas', dark ? '#0d0f13' : '#f7f7f5');
+    const rule = color('--rule', dark ? '#363640' : '#dedee5');
     const bg = ctx.createLinearGradient(0, 0, 1200, 630);
-    bg.addColorStop(0, '#0b0d14'); bg.addColorStop(1, '#1b1b27');
+    bg.addColorStop(0, canvasColor); bg.addColorStop(1, surface);
     ctx.fillStyle = bg; ctx.fillRect(0, 0, 1200, 630);
-    ctx.lineWidth = 2; rounded(ctx, 25, 25, 1150, 580, 30, null, '#ffffff24');
+    ctx.lineWidth = 2; rounded(ctx, 25, 25, 1150, 580, 30, null, rule);
 
-    rounded(ctx, 59, 54, 34, 34, 10, accent);
-    ctx.fillStyle = '#101116'; ctx.font = '800 24px Arial, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('K', 76, 80);
-    ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.font = '700 27px Arial, sans-serif'; ctx.fillText('Kraftaa.', 106, 80);
-    ctx.fillStyle = '#ffffff83'; ctx.font = '700 17px Arial, sans-serif'; ctx.textAlign = 'right'; ctx.fillText('A FAN-MADE POSSIBILITY', 1140, 78); ctx.textAlign = 'left';
-    ctx.strokeStyle = '#ffffff25'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(60, 108); ctx.lineTo(1140, 108); ctx.stroke();
+    if (wordmark) {
+      ctx.save();
+      if (!dark) ctx.filter = 'brightness(0)';
+      ctx.drawImage(wordmark, 59, 53, 182, 46);
+      ctx.restore();
+    }
+    ctx.fillStyle = muted; ctx.font = '600 15px Sora, sans-serif'; ctx.textAlign = 'right'; ctx.fillText('A FAN-MADE POSSIBILITY', 1140, 78); ctx.textAlign = 'left';
+    ctx.strokeStyle = rule; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(60, 108); ctx.lineTo(1140, 108); ctx.stroke();
 
     const panel = ctx.createLinearGradient(60, 140, 570, 515);
-    panel.addColorStop(0, '#1d2230'); panel.addColorStop(1, '#11131c');
-    rounded(ctx, 60, 139, 530, 397, 25, panel, '#ffffff24');
+    panel.addColorStop(0, surface); panel.addColorStop(1, canvasColor);
+    rounded(ctx, 60, 139, 530, 397, 25, panel, rule);
     ctx.save(); ctx.strokeStyle = accent; ctx.globalAlpha = .26; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.ellipse(325, 326, 235, 112, -.25, 0, Math.PI * 2); ctx.stroke();
     ctx.beginPath(); ctx.ellipse(325, 326, 235, 112, .25, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
     portrait(ctx, firstPortrait, first, 195, 313, 94, accent);
     portrait(ctx, secondPortrait, second, 455, 313, 94, accent);
-    rounded(ctx, 299, 287, 52, 52, 18, '#101116', accent);
-    ctx.fillStyle = accent; ctx.textAlign = 'center'; ctx.font = '700 32px Arial, sans-serif'; ctx.fillText('×', 325, 323);
-    ctx.fillStyle = '#fff'; ctx.font = '700 20px Arial, sans-serif';
+    ctx.fillStyle = accent; ctx.textAlign = 'center'; ctx.font = '600 44px Sora, sans-serif'; ctx.fillText('×', 325, 326);
+    ctx.fillStyle = ink; ctx.font = '600 18px Sora, sans-serif';
     wrap(ctx, first, 220, 2).forEach((line, i) => ctx.fillText(line, 195, 455 + i * 23));
     wrap(ctx, second, 220, 2).forEach((line, i) => ctx.fillText(line, 455, 455 + i * 23));
     ctx.textAlign = 'left';
 
-    ctx.fillStyle = accent; ctx.font = '700 17px Arial, sans-serif'; ctx.fillText(kind.toUpperCase(), 638, 165);
-    const fontSize = title.length > 38 ? 47 : title.length > 25 ? 54 : 66;
-    ctx.font = `700 ${fontSize}px Arial, sans-serif`;
+    ctx.fillStyle = accent; ctx.font = '700 15px Sora, sans-serif'; ctx.fillText(kind.toUpperCase(), 638, 165);
+    const fontSize = title.length > 38 ? 39 : title.length > 25 ? 45 : 57;
+    ctx.font = `700 ${fontSize}px Sora, sans-serif`;
     const nameLines = wrap(ctx, title, 505, 3);
-    ctx.fillStyle = '#fff';
-    nameLines.forEach((line, i) => ctx.fillText(line, 638, 241 + i * (fontSize + 4)));
-    let detailY = Math.max(332, 241 + nameLines.length * (fontSize + 4) - 18);
+    ctx.fillStyle = ink;
+    nameLines.forEach((line, i) => ctx.fillText(line, 638, 230 + i * (fontSize + 6)));
+    let detailY = Math.max(395, 230 + (nameLines.length - 1) * (fontSize + 6) + 43);
     const details = [];
     if (reasons) details.push(reasons);
     if (topic) details.push(`TOPIC  ${topic}`);
     if (venue) details.push(`VENUE  ${venue}`);
-    ctx.font = '600 20px Arial, sans-serif';
+    ctx.font = '600 18px Sora, sans-serif';
     for (const detail of details.slice(0, 2)) {
-      const lines = wrap(ctx, detail, 476, 2);
-      const height = 22 + lines.length * 26;
-      if (detailY + height > 527) break;
-      rounded(ctx, 638, detailY - 28, 500, height, 13, '#ffffff0c', '#ffffff30');
-      ctx.fillStyle = '#f1f2f5'; lines.forEach((line, i) => ctx.fillText(line, 652, detailY + i * 26));
-      detailY += height + 12;
+      const lines = wrap(ctx, detail, 490, 1);
+      if (detailY + 28 > 481) break;
+      ctx.fillStyle = muted; lines.forEach(line => ctx.fillText(line, 638, detailY));
+      detailY += 29;
     }
-    if (detailY < 415) {
-      ctx.strokeStyle = '#ffffff24'; ctx.beginPath(); ctx.moveTo(638, 412); ctx.lineTo(1138, 412); ctx.stroke();
-      ctx.fillStyle = '#fff'; ctx.font = '700 27px Arial, sans-serif'; ctx.fillText('The idea is on the board.', 638, 459);
-      ctx.fillStyle = '#ffffffa8'; ctx.font = '20px Arial, sans-serif'; ctx.fillText('Bring your people into the vote.', 638, 495);
-    }
+    ctx.fillStyle = accent; ctx.font = '700 18px Sora, sans-serif';
+    ctx.fillText('HIT THE LIKE BUTTON IF YOU SUPPORT THIS', 638, 520);
 
-    ctx.strokeStyle = '#ffffff28'; ctx.beginPath(); ctx.moveTo(60, 553); ctx.lineTo(1140, 553); ctx.stroke();
-    ctx.fillStyle = accent; ctx.font = '700 22px Arial, sans-serif'; ctx.fillText('SEE THE IDEA  ·  CAST YOUR VOTE ON KRAFTAA', 63, 584);
+    ctx.strokeStyle = rule; ctx.beginPath(); ctx.moveTo(60, 553); ctx.lineTo(1140, 553); ctx.stroke();
+    ctx.fillStyle = accent; ctx.font = '700 19px Sora, sans-serif'; ctx.fillText('SEE THE IDEA  ·  VOTE ON KRAFTAA', 63, 584);
     const credits = [firstCredit, secondCredit].filter(Boolean);
     if (credits.length) {
-      ctx.fillStyle = '#ffffff94'; ctx.font = '14px Arial, sans-serif'; ctx.textAlign = 'right';
-      wrap(ctx, `Portraits: ${credits.join(' / ')}`, 490, 2).forEach((line, i) => ctx.fillText(line, 1138, 576 + i * 16));
+      ctx.fillStyle = muted; ctx.font = '12px Sora, sans-serif'; ctx.textAlign = 'right';
+      wrap(ctx, `Portraits: ${credits.join(' / ')}`, 465, 2).forEach((line, i) => ctx.fillText(line, 1138, 576 + i * 15));
       ctx.textAlign = 'left';
     }
     canvas.toBlob(blob => {

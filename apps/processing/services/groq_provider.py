@@ -158,7 +158,7 @@ def _headers():
     return {"Authorization": f"Bearer {settings.GROQ_API_KEY}"}
 
 
-def generate_json(instructions, prompt, schema=None, name="response"):
+def generate_json(instructions, prompt, schema=None, name="response", timeout=(20, 300)):
     """Call Groq chat completions and return a JSON response as a Python object."""
     completion_budget = settings.GROQ_MAX_COMPLETION_TOKENS
     body = {
@@ -181,7 +181,7 @@ def generate_json(instructions, prompt, schema=None, name="response"):
             model=settings.GROQ_TEXT_MODEL,
             headers={**_headers(), "Content-Type": "application/json"},
             json=body.copy(),
-            timeout=(20, 300),
+            timeout=timeout,
         )
         try:
             _check_response(response, "chat/completions", settings.GROQ_TEXT_MODEL)

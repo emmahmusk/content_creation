@@ -1,9 +1,11 @@
 import json
+from hashlib import sha256
 import re
 import uuid
 from pathlib import PurePath
 from urllib.parse import urlencode, urlparse
 from django.conf import settings
+from django.core.cache import cache
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
@@ -20,7 +22,84 @@ from .discovery import CATEGORIES, DiscoveryUnavailable, search_people, search_c
 from .models import ArtistOpportunity, BrandBrief, BrandTalentInterest, CreatorProfile, Industry
 from .services import community_settings
 from .talent_images import TalentImageStorageError, store_wikimedia_portrait
+from .regulatory_guide import catalog as regulatory_catalog, selection as regulatory_selection, ai_context as regulatory_ai_context, answer_question as regulatory_answer_question
 from apps.core.models import CollabMemberVote
+
+
+@require_GET
+def regulatory_guide(request):
+    return render(request, "hub/regulatory_guide.html", {"regulatory_catalog": regulatory_catalog()})
+
+
+@require_GET
+def regulatory_guide_map(request):
+    try:
+        result = regulatory_selection(request.GET.get("business_type", ""),
+                                      niche=request.GET.get("niche", ""),
+                                      advertises=request.GET.get("advertises") == "true",
+                                      processes_data=request.GET.get("processes_data") == "true")
+    except ValueError as error:
+        return JsonResponse({"error": str(error)}, status=400)
+    response = JsonResponse(result)
+    response["Cache-Control"] = "public, max-age=3600"
+    return response
+
+
+@require_POST
+def regulatory_guide_insight(request):
+    business_type = request.POST.get("business_type", "")
+    advertises = request.POST.get("advertises") == "true"
+    processes_data = request.POST.get("processes_data") == "true"
+    try:
+        result = regulatory_selection(business_type, niche=request.POST.get("niche", ""), advertises=advertises, processes_data=processes_data)
+    except ValueError as error:
+        return JsonResponse({"error": str(error)}, status=400)
+    # Fixed choices only reach Groq; limit public requests to avoid spending on abuse.
+    client_key = sha256(request.META.get("REMOTE_ADDR", "unknown").encode()).hexdigest()[:20]
+    throttle_key = f"regulatory-insight-rate:v1:{client_key}"
+    if cache.add(throttle_key, 1, 60 * 60):
+        attempts = 1
+    else:
+        try:
+            attempts = cache.incr(throttle_key)
+        except ValueError:
+            cache.set(throttle_key, 1, 60 * 60)
+            attempts = 1
+    if attempts > 8:
+        return JsonResponse({"error": "The source-backed cards remain available. Please try the AI orientation later."}, status=429)
+    ai = regulatory_ai_context(business_type, result, advertises=advertises, processes_data=processes_data)
+    response = JsonResponse({"overview": ai["overview"] if ai else "",
+                             "priority_ids": ai["priority_ids"] if ai else [], "enhanced": bool(ai)})
+    response["Cache-Control"] = "private, no-store"
+    return response
+
+
+@require_POST
+def regulatory_guide_ask(request):
+    question = " ".join(request.POST.get("question", "").split())
+    if not 8 <= len(question) <= 500:
+        return JsonResponse({"error": "Enter a question between 8 and 500 characters."}, status=400)
+    try:
+        result = regulatory_selection(request.POST.get("business_type", ""),
+                                      niche=request.POST.get("niche", ""),
+                                      advertises=request.POST.get("advertises") == "true",
+                                      processes_data=request.POST.get("processes_data") == "true")
+    except ValueError as error:
+        return JsonResponse({"error": str(error)}, status=400)
+    client_key = sha256(request.META.get("REMOTE_ADDR", "unknown").encode()).hexdigest()[:20]
+    throttle_key = f"regulatory-question-rate:v1:{client_key}"
+    if not cache.add(throttle_key, 1, 60 * 60):
+        try:
+            if cache.incr(throttle_key) > 12:
+                return JsonResponse({"error": "Question limit reached. Please try again later."}, status=429)
+        except ValueError:
+            cache.set(throttle_key, 1, 60 * 60)
+    answer = regulatory_answer_question(question, result)
+    if answer is None:
+        return JsonResponse({"error": "AI answers are unavailable right now. The source-backed cards remain available."}, status=503)
+    response = JsonResponse(answer)
+    response["Cache-Control"] = "private, no-store"
+    return response
 
 
 @require_GET
