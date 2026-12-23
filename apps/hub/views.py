@@ -582,12 +582,22 @@ def collaboration_idea_received(request):
                 first_source_url = f"https://www.youtube.com/channel/{idea.first_youtube_channel_id}"
             except YouTubeUnavailable:
                 pass
-        if idea.kind != CollaborationIdea.Kind.PODCAST and idea.second_source == "youtube" and idea.second_youtube_channel_id:
-            try:
-                show_artwork = lookup_youtube_channel_artwork(idea.second_youtube_channel_id)
-                show_source_url = f"https://www.youtube.com/channel/{idea.second_youtube_channel_id}"
-            except YouTubeUnavailable:
-                pass
+        if idea.kind != CollaborationIdea.Kind.PODCAST:
+            if idea.second_source == "spotify":
+                try:
+                    exact = next((row for row in search_spotify(idea.second_name, "artist")
+                                  if row["name"].casefold() == idea.second_name.casefold()), None)
+                    if exact:
+                        show_artwork = (exact.get("image") or {}).get("url", "")
+                        show_source_url = exact.get("url", "")
+                except (OSError, ValueError, TimeoutError, SpotifyUnavailable):
+                    pass
+            elif idea.second_source == "youtube" and idea.second_youtube_channel_id:
+                try:
+                    show_artwork = lookup_youtube_channel_artwork(idea.second_youtube_channel_id)
+                    show_source_url = f"https://www.youtube.com/channel/{idea.second_youtube_channel_id}"
+                except YouTubeUnavailable:
+                    pass
         if idea.kind == CollaborationIdea.Kind.PODCAST:
             show_artwork = idea.second_portrait.get("url", "") if idea.second_portrait else ""
             try:
