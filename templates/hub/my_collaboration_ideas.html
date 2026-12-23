@@ -1,0 +1,47 @@
+{% extends 'hub/base.html' %}{% load static %}
+{% block title %}My ideas | Kraftaa{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/public-collaborations.css' %}?v=instant-vote-1"><link rel="stylesheet" href="{% static 'css/my-collaboration-ideas.css' %}?v=2">{% endblock %}
+{% block content %}
+<main class="hub-shell my-ideas">
+  <header class="my-ideas-hero">
+    <div><p class="my-ideas-eyebrow">YOUR CONTRIBUTIONS</p><h1>My ideas<span>.</span></h1><p>Every pairing and possibility you’ve shared while signed in, all in one place.</p></div>
+    <a class="hub-button" href="{% url 'hub:collaboration-idea' %}">Share another idea <span aria-hidden="true">↗</span></a>
+  </header>
+  {% if page.object_list %}
+  <div class="my-ideas-summary"><strong>{{ page.paginator.count }}</strong><span>idea{{ page.paginator.count|pluralize }} shared</span><a href="{% url 'hub:public-collaboration-ideas' %}">Explore community ideas <span aria-hidden="true">↗</span></a></div>
+  <section class="public-collaborations-grid my-ideas-list" aria-label="Your collaboration ideas">
+    {% for card in cards %}
+    <article class="public-collaboration-card my-idea-card">
+      <div class="public-collaboration-visual">
+        <span class="public-collaboration-visual-label">{% if card.representative_images %}REPRESENTATIVE VISUALS{% else %}THE PAIRING{% endif %}</span>
+        {% if card.first_profession %}<span class="public-collaboration-profession public-collaboration-profession--first"><span class="public-collaboration-profession-label">{% if card.kind == 'debate' %}FIRST VOICE{% elif card.kind == 'fight' %}FIRST CONTENDER{% elif card.kind == 'podcast' %}GUEST{% elif card.kind == 'brand' %}BRAND{% elif card.kind == 'brands' %}FIRST BRAND{% else %}FIRST ARTIST{% endif %}</span><strong>{{ card.first_profession|capfirst }}</strong></span>{% endif %}
+        {% if card.second_profession %}<span class="public-collaboration-profession public-collaboration-profession--second"><span class="public-collaboration-profession-label">{% if card.kind == 'debate' %}SECOND VOICE{% elif card.kind == 'fight' %}SECOND CONTENDER{% elif card.kind == 'podcast' %}SHOW{% elif card.kind == 'brand' %}TALENT{% elif card.kind == 'brands' %}SECOND BRAND{% else %}SECOND ARTIST{% endif %}</span><strong>{{ card.second_profession|capfirst }}</strong></span>{% endif %}
+        <div class="public-collaboration-portraits" aria-hidden="true">
+          <span class="public-collaboration-avatar public-collaboration-avatar--first">{% if card.first_image.url %}<img src="{{ card.first_image.url }}" alt="" loading="lazy" decoding="async">{% endif %}</span>
+          <span class="public-collaboration-plus{% if card.kind == 'fight' %} public-collaboration-versus{% endif %}">{% if card.kind == 'fight' %}VS{% else %}×{% endif %}</span>
+          <span class="public-collaboration-avatar public-collaboration-avatar--second{% if card.kind == 'podcast' %} public-collaboration-avatar--show{% endif %}">{% if card.second_image.url %}<img src="{{ card.second_image.url }}" alt="" loading="lazy" decoding="async">{% endif %}</span>
+        </div>
+      </div>
+      <div class="public-collaboration-content">
+        <div class="my-idea-overline"><p class="public-collaboration-kind">{% if card.kind == 'fight' %}CELEBRITY FIGHT{% elif card.kind == 'podcast' %}PODCAST OR SHOW{% elif card.kind == 'debate' %}DEBATE IDEA{% elif card.kind == 'brand' %}BRAND × TALENT{% elif card.kind == 'brands' %}BRAND × BRAND{% else %}CREATOR × CREATOR{% endif %}</p><time datetime="{{ card.created_at|date:'c' }}">{{ card.created_at|date:'j M Y' }}</time></div>
+        <div class="public-collaboration-story{% if card.reasons %} public-collaboration-story--with-reasons{% endif %}">
+          <div class="public-collaboration-story-copy"><h2>{{ card.first_name }} <span>×</span> {{ card.second_name }}</h2>
+            {% if card.kind == 'debate' %}<div class="public-collaboration-debate-meta">{% if card.debate_platform %}<p class="public-collaboration-venue">Proposed venue <strong>{{ card.debate_platform }}</strong></p>{% endif %}{% if card.debate_topic %}<p class="public-collaboration-topic">Proposed topic <strong>{{ card.debate_topic }}</strong></p>{% endif %}</div>{% endif %}
+            {% if card.idea %}<p class="public-collaboration-idea">“{{ card.idea|truncatechars:170 }}”</p>{% endif %}
+          </div>
+          {% if card.reasons %}<div class="public-collaboration-reasons" aria-label="Your selected reasons">{% for reason in card.reasons %}<span class="public-collaboration-reason"><svg aria-hidden="true"><use href="{% static 'images/idea-types.svg' %}#{{ reason.icon }}"></use></svg>{{ reason.label }}</span>{% endfor %}</div>{% endif %}
+        </div>
+        <p class="my-idea-state"><strong>{{ card.status }}</strong><span aria-hidden="true"> · </span>{% if card.visible_on_board %}{% if card.public_approved %}Published to the community{% else %}Pairing visible · written idea in review{% endif %}{% elif card.share_publicly %}Waiting to appear on the board{% else %}Private suggestion{% endif %}</p>
+        {% if card.visible_on_board %}<a class="my-idea-public-link" href="{% url 'hub:public-collaboration-ideas' %}?focus={{ card.pairing_key }}">View on the board <span aria-hidden="true">↗</span></a>{% endif %}
+        {% if card.first_image.source_url or card.second_image.source_url %}<details class="my-idea-credits"><summary>Portrait credits</summary><p>{% if card.first_image.source_url %}<a href="{{ card.first_image.source_url }}" target="_blank" rel="noopener noreferrer">{{ card.first_image.author }} · {{ card.first_image.license }}</a>{% endif %}{% if card.first_image.source_url and card.second_image.source_url %} / {% endif %}{% if card.second_image.source_url %}<a href="{{ card.second_image.source_url }}" target="_blank" rel="noopener noreferrer">{{ card.second_image.author }} · {{ card.second_image.license }}</a>{% endif %}</p></details>{% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </section>
+  {% if page.has_other_pages %}<nav class="my-ideas-pages" aria-label="Ideas pages">{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">← Previous</a>{% endif %}<span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>{% if page.has_next %}<a href="?page={{ page.next_page_number }}">Next →</a>{% endif %}</nav>{% endif %}
+  {% else %}
+  <section class="my-ideas-empty"><p class="my-ideas-eyebrow">THE FIRST MOVE</p><h2>What would you love to see?</h2><p>Pair two names, imagine the moment, and let the community weigh in.</p><a class="hub-button" href="{% url 'hub:collaboration-idea' %}">Share your first idea <span aria-hidden="true">↗</span></a></section>
+  {% endif %}
+  <p class="my-ideas-note">This list includes ideas sent while you were signed in. Ideas submitted as a guest are not linked to an account automatically.</p>
+</main>
+{% endblock %}

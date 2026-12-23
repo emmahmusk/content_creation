@@ -11,6 +11,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.db.models import Count, OuterRef, Q, Subquery
+from django.core.paginator import Paginator
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -470,6 +471,42 @@ def collaboration_idea(request):
         "selected_reasons": request.POST.getlist("reasons") if request.method == "POST" else [],
         "duplicate_key": duplicate_key,
     }, status=409 if duplicate_key else 400 if request.method == "POST" else 200)
+
+
+@login_required
+@never_cache
+@require_GET
+def my_collaboration_ideas(request):
+    from .models import CollaborationIdea
+    from .debate_topics import CURATED_LABELS
+    from .idea_reasons import REASON_DETAILS
+
+    ideas = CollaborationIdea.objects.filter(submitted_by=request.user).order_by("-created_at", "-pk")
+    page = Paginator(ideas, 12).get_page(request.GET.get("page"))
+    cards = []
+    for idea in page.object_list:
+        visible_on_board = idea.share_publicly and (
+            idea.public_approved or (
+                idea.public_preview and (
+                    idea.kind != CollaborationIdea.Kind.DEBATE or
+                    not idea.debate_topic or idea.debate_topic in CURATED_LABELS
+                )
+            )
+        )
+        reason_options = REASON_DETAILS.get(idea.kind, {})
+        reasons = [reason_options[key] for key in (idea.reason_keys or []) if key in reason_options][:2]
+        cards.append({
+            "kind": idea.kind, "first_name": idea.first_name, "second_name": idea.second_name,
+            "first_profession": idea.first_profession, "second_profession": idea.second_profession,
+            "first_image": idea.first_portrait or {}, "second_image": idea.second_portrait or {},
+            "representative_images": not idea.first_portrait or not idea.second_portrait,
+            "debate_platform": idea.debate_platform, "debate_topic": idea.debate_topic,
+            "idea": idea.idea_detail or ("" if reasons else idea.idea), "reasons": reasons,
+            "status": idea.get_status_display(), "created_at": idea.created_at,
+            "visible_on_board": visible_on_board, "public_approved": idea.public_approved,
+            "share_publicly": idea.share_publicly, "pairing_key": idea.pairing_key,
+        })
+    return render(request, "hub/my_collaboration_ideas.html", {"page": page, "cards": cards})
 
 
 @require_GET
