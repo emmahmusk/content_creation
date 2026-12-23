@@ -917,6 +917,20 @@ class CollaborationIdeaFlowTests(TestCase):
         self.assertEqual(idea.first_portrait, {})
         portraits.assert_not_called()
 
+    @patch("apps.hub.spotify_directory.search_spotify", side_effect=Exception("Board must not block on Spotify"))
+    def test_public_board_marks_spotify_artwork_for_lazy_loading(self, spotify):
+        CollaborationIdea.objects.create(
+            kind="podcast", first_name="Young Qing", second_name="99 TO BEAT...AFTER THE GAMES",
+            first_source="spotify", show_source="spotify", idea="A guest appearance",
+            contact_name="A fan", email="fan@example.com", consented_at=timezone.now(),
+            share_publicly=True, public_approved=True,
+        )
+        response = self.client.get(reverse("hub:public-collaboration-ideas"))
+        self.assertContains(response, 'data-spotify-art-name="Young Qing" data-spotify-art-kind="artist"')
+        self.assertContains(response, 'data-spotify-art-name="99 TO BEAT...AFTER THE GAMES" data-spotify-art-kind="show"')
+        self.assertContains(response, 'data-spotify-sources hidden')
+        spotify.assert_not_called()
+
     def test_board_cache_keeps_votes_private_and_invalidates_on_new_idea(self):
         from apps.hub.public_collaborations import collaboration_board
         from apps.hub.models import CollaborationIdeaVote
