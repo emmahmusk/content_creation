@@ -6,6 +6,12 @@ The content engine runs an end-to-end, resumable pipeline: media validation, 16 
 
 ## Local setup
 
+### Spotify discovery fallback
+
+The collaboration idea form searches Wikidata for people and Apple Podcasts for shows. When either source returns no matches or is unavailable, it can search Spotify artists or shows. Spotify results display their source and link to Spotify; only the selected name is saved in a Kraftaa pitch. Manual name entry remains available.
+
+Set `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET` as server-side environment variables, then set `SPOTIFY_SEARCH_ENABLED=True`. Add all three to the Render web service environment to enable the fallback in production. A Spotify app needs access approved for this production use; the feature stays off if the flag or either credential is missing. No Spotify OAuth redirect URL is needed for this server-side catalog search.
+
 Use Python 3.13. Python 3.14 is not currently supported by the NVIDIA Riva client's pinned gRPC packages on Windows.
 
 1. Create and activate your Python 3.13 virtual environment.

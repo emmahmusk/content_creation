@@ -726,13 +726,20 @@ def public_collaboration_vote(request):
 @require_GET
 def podcast_search(request):
     from .podcast_directory import search_podcasts
+    from .spotify_directory import SpotifyUnavailable, search_spotify
     query = " ".join(request.GET.get("q", "").split())[:80]
     if len(query) < 2:
         return JsonResponse({"results": []})
     try:
-        return JsonResponse({"results": search_podcasts(query)})
+        results = search_podcasts(query)
     except (OSError, ValueError, TimeoutError):
-        return JsonResponse({"results": [], "error": "Show search is unavailable. Enter the name yourself."}, status=503)
+        results = []
+    if not results:
+        try:
+            results = search_spotify(query, "show")
+        except SpotifyUnavailable:
+            pass
+    return JsonResponse({"results": results})
 
 
 @require_GET
@@ -775,19 +782,25 @@ def debate_place_search(request):
 def collaboration_search(request):
     from django.core import signing
     from .debate_topics import profession_group
+    from .spotify_directory import SpotifyUnavailable, search_spotify
     query = " ".join(request.GET.get("q", "").split())[:80]
     if len(query) < 2:
         return JsonResponse({"results": []})
     try:
         results = search_collaboration_entities(query)
-    except DiscoveryUnavailable as error:
-        return JsonResponse({"results": [], "error": str(error)}, status=503)
+    except DiscoveryUnavailable:
+        results = []
+    if not results:
+        try:
+            results = search_spotify(query, "artist")
+        except SpotifyUnavailable:
+            pass
     for result in results:
         profession = result.get("profession") or ""
         result["profession_group"] = profession_group(profession)
         result["profession_token"] = signing.dumps({
             "id": result["id"], "name": result["name"], "profession": profession,
-        }, salt="hub-collaboration-profession") if profession else ""
+        }, salt="hub-collaboration-profession") if profession and result.get("id") else ""
     return JsonResponse({"results": results})
 
 

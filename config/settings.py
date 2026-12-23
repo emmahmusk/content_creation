@@ -17,6 +17,9 @@ ALLOWED_HOSTS = [x.strip() for x in os.getenv("ALLOWED_HOSTS", "localhost,127.0.
 CSRF_TRUSTED_ORIGINS = [x.strip() for x in os.getenv("CSRF_TRUSTED_ORIGINS", "").split(",") if x.strip()]
 KRAFTAA_PUBLIC_BASE_URL = os.getenv("KRAFTAA_PUBLIC_BASE_URL", "https://kraftaa.com").rstrip("/")
 KRAFTAA_SUPPORT_VISIBLE = os.getenv("KRAFTAA_SUPPORT_VISIBLE", "false").lower() in {"1", "true", "yes"}
+SPOTIFY_SEARCH_ENABLED = os.getenv("SPOTIFY_SEARCH_ENABLED", "false").lower() in {"1", "true", "yes"}
+SPOTIFY_CLIENT_ID = os.getenv("SPOTIFY_CLIENT_ID", "").strip()
+SPOTIFY_CLIENT_SECRET = os.getenv("SPOTIFY_CLIENT_SECRET", "").strip()
 # Replace these provisional profile URLs with Kraftaa's confirmed handles.
 KRAFTAA_SOCIAL_LINKS = {
     "instagram": os.getenv("KRAFTAA_INSTAGRAM_URL", "https://www.instagram.com/kraftaa/").strip(),

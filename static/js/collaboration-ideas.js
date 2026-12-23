@@ -250,12 +250,13 @@
           data.results.forEach((match)=>{
             const button=document.createElement('button');button.type='button';
             const name=document.createElement('strong');name.textContent=match.name;
-            const description=document.createElement('small');description.textContent=isTwitch?`${match.creator||'Twitch channel'} · Twitch`:isYoutube?`${match.creator||'YouTube channel'} · YouTube`:isPodcast?`${match.creator||'Podcast'} · Apple Podcasts`:`${match.profession||match.description||'Wikidata record'} · ${match.id}`;
+            const description=document.createElement('small');description.textContent=match.source==='Spotify'?`${match.description} · Spotify`:isTwitch?`${match.creator||'Twitch channel'} · Twitch`:isYoutube?`${match.creator||'YouTube channel'} · YouTube`:isPodcast?`${match.creator||'Podcast'} · Apple Podcasts`:`${match.profession||match.description||'Wikidata record'} · ${match.id}`;
             const imageUrl=isPodcast?match.artwork:match.image?.url;
             if(imageUrl){const portrait=document.createElement('img');portrait.src=imageUrl;portrait.alt='';portrait.className='collaboration-result-portrait';button.append(portrait);}
             button.append(name,description);
             button.addEventListener('click',()=>{input.value=match.name;if(isPodcast){if(isTwitch){if(twitchChannelId)twitchChannelId.value=match.id;showId.value='';if(youtubeChannelId)youtubeChannelId.value='';}else if(isYoutube){if(youtubeChannelId)youtubeChannelId.value=match.id;showId.value='';if(twitchChannelId)twitchChannelId.value='';}else{showId.value=match.id;if(twitchChannelId)twitchChannelId.value='';if(youtubeChannelId)youtubeChannelId.value='';}identity.value='';if(professionTokens[index])professionTokens[index].value='';selectedPeople[index]={name:match.name,image:{url:match.artwork}};}else{identity.value=match.id;if(professionTokens[index])professionTokens[index].value=match.profession_token||'';selectedPeople[index]=match;}results.hidden=true;input.focus();updateVision();});
             results.append(button);
+            if(match.source==='Spotify'&&match.url){const sourceLink=document.createElement('a');sourceLink.className='collaboration-spotify-link';sourceLink.href=match.url;sourceLink.target='_blank';sourceLink.rel='noopener noreferrer';sourceLink.textContent='View on Spotify ↗';results.append(sourceLink);}
           });
           addManualChoice();results.hidden=false;
         }catch(error){if(error.name!=='AbortError')show('Search is unavailable. You can still type the name.');}
@@ -268,7 +269,7 @@
     const results=debateVenue.querySelector('.collaboration-results');
     const platforms=['YouTube Live','X Spaces','Instagram Live','TikTok Live','Twitch','Facebook Live'];
     let timer,controller;
-    const addChoice=(name,description,{appleId='',wikidataId='',artwork=''}={})=>{
+    const addChoice=(name,description,{appleId='',wikidataId='',artwork='',sourceUrl=''}={})=>{
       const button=document.createElement('button');button.type='button';
       const title=document.createElement('strong');title.textContent=name;
       const detail=document.createElement('small');detail.textContent=description;
@@ -276,6 +277,7 @@
       button.append(title,detail);
       button.addEventListener('click',()=>{debatePlatform.value=name;debatePlatformId.value=appleId;debatePlatformWikiId.value=wikidataId;results.hidden=true;debatePlatform.focus();checkExistingPairing();});
       results.append(button);
+      if(sourceUrl){const link=document.createElement('a');link.className='collaboration-spotify-link';link.href=sourceUrl;link.target='_blank';link.rel='noopener noreferrer';link.textContent='View on Spotify ↗';results.append(link);}
     };
     const addHeading=(label)=>{const heading=document.createElement('p');heading.className='collaboration-debate-results-heading';heading.textContent=label;results.append(heading);};
     const showChoices=(query,places=[],shows=[],loading=false)=>{
@@ -283,7 +285,7 @@
       const platformMatches=platforms.filter(name=>!query||name.toLowerCase().includes(query.toLowerCase()));
       if(platformMatches.length){addHeading('Live platforms');platformMatches.forEach(name=>addChoice(name,'Stream the debate live'));}
       if(places.length){addHeading('Events and venues · Wikidata');places.forEach(place=>addChoice(place.name,place.description||'Wikidata record',{wikidataId:place.id}));}
-      if(shows.length){addHeading('Podcasts and shows · Apple');shows.forEach(show=>addChoice(show.name,show.creator||'Podcast',{appleId:show.id,artwork:show.artwork}));}
+      if(shows.length){addHeading(shows[0].source==='Spotify'?'Podcasts and shows · Spotify':'Podcasts and shows · Apple Podcasts');shows.forEach(show=>addChoice(show.name,show.creator||'Podcast',{appleId:show.source==='Spotify'?'':show.id,artwork:show.artwork,sourceUrl:show.source==='Spotify'?show.url:''}));}
       if(loading){const status=document.createElement('p');status.textContent='Searching events, venues and shows…';results.append(status);}
       if(query.length>=2){addChoice(query,'Use the name you typed');}
       results.hidden=false;
