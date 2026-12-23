@@ -1,6 +1,7 @@
 """Low-volume Wikidata and Wikimedia Commons discovery for people and brands."""
 from html import unescape
 from hashlib import sha256
+import re
 
 import requests
 from django.core.cache import cache
@@ -273,6 +274,52 @@ def search_collaboration_entities(query):
         item.setdefault("profession", _profession_from_description(item["description"]))
         if item["profession"]:
             cache.set(f"hub-wikidata-profession:v1:{item['id']}", item["profession"], CACHE_SECONDS)
+    cache.set(key, results, CACHE_SECONDS)
+    return results
+
+
+SHOW_TERMS = ("podcast", "talk show", "radio show", "radio program", "radio programme",
+              "television show", "television program", "television programme", "web series",
+              "webcast", "livestream", "live stream", "streaming channel")
+
+
+def search_wikidata_shows(query):
+    """Find named shows without mixing people or unrelated Wikidata records into results."""
+    query = " ".join(query.split())[:80]
+    if len(query) < 2:
+        return []
+    key = "hub-wikidata-shows:v1:" + sha256(query.casefold().encode("utf-8")).hexdigest()
+    cached = cache.get(key)
+    if cached is not None:
+        return cached
+    payload = _request_json(WIKIDATA_API, {
+        "action": "wbsearchentities", "search": query, "language": "en", "uselang": "en",
+        "type": "item", "limit": 20, "format": "json",
+    })
+    results = []
+    for hit in payload.get("search", []):
+        qid = hit.get("id", "")
+        name = _plain(hit.get("label"), 160)
+        description = _plain(hit.get("description"), 180)
+        if not (qid.startswith("Q") and qid[1:].isdigit() and name):
+            continue
+        searchable = f"{name} {description}".casefold()
+        if not any(re.search(rf"\b{re.escape(term)}\b", searchable) for term in SHOW_TERMS):
+            continue
+        results.append({"id": qid, "name": name, "description": description,
+                        "source": "Wikidata", "url": f"https://www.wikidata.org/wiki/{qid}",
+                        "artwork": ""})
+        if len(results) == 8:
+            break
+    if results:
+        try:
+            images = wikidata_portraits([item["id"] for item in results])
+        except DiscoveryUnavailable:
+            images = {}
+        for item in results:
+            image = images.get(item["id"])
+            item["image"] = image
+            item["artwork"] = image["url"] if image else ""
     cache.set(key, results, CACHE_SECONDS)
     return results
 

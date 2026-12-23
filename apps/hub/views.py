@@ -4,7 +4,7 @@ from hashlib import sha256
 import re
 import uuid
 from pathlib import PurePath
-from urllib.parse import urlencode, urlparse
+from urllib.parse import quote, urlencode, urlparse
 from django.conf import settings
 from django.core.cache import cache
 from django.contrib import messages
@@ -455,6 +455,8 @@ def collaboration_idea(request):
                 data = {name: form.cleaned_data[name] for name in form._meta.fields}
                 data["first_profession"] = form.cleaned_data["first_profession"]
                 data["second_profession"] = form.cleaned_data["second_profession"]
+                data["first_portrait"] = form.cleaned_data["first_portrait"]
+                data["second_portrait"] = form.cleaned_data["second_portrait"]
                 data["reason_keys"] = form.cleaned_data["reasons"]
                 data["idea_detail"] = form.cleaned_data["idea_detail"]
                 idea, _ = CollaborationIdea.objects.get_or_create(request_key=key, defaults={**data,
@@ -533,6 +535,7 @@ def collaboration_idea_received(request):
     from .models import CollaborationIdea
     from .discovery import wikidata_portraits
     from .podcast_directory import lookup_podcast_artwork, search_podcasts
+    from .spotify_directory import SpotifyUnavailable, search_spotify
     from .twitch_directory import TwitchUnavailable, lookup_twitch_channel_artwork
     from .youtube_directory import YouTubeUnavailable, lookup_youtube_channel_artwork
     try:
@@ -541,7 +544,10 @@ def collaboration_idea_received(request):
         idea_key = None
     idea = CollaborationIdea.objects.filter(request_key=idea_key).first() if idea_key else None
     portraits = {}
+    first_artwork = ""
+    first_source_url = ""
     show_artwork = ""
+    show_source_url = ""
     if idea:
         if idea.first_portrait and idea.first_wikidata_id:
             portraits[idea.first_wikidata_id] = idea.first_portrait
@@ -559,6 +565,29 @@ def collaboration_idea_received(request):
         if idea.second_wikidata_id in portraits and not idea.second_portrait:
             idea.second_portrait = portraits[idea.second_wikidata_id]
             idea.save(update_fields=["second_portrait"])
+        if idea.first_source == "spotify":
+            try:
+                exact = next((row for row in search_spotify(idea.first_name, "artist")
+                              if row["name"].casefold() == idea.first_name.casefold()), None)
+                if exact:
+                    first_artwork = (exact.get("image") or {}).get("url", "")
+                    first_source_url = exact.get("url", "")
+            except (OSError, ValueError, TimeoutError, SpotifyUnavailable):
+                pass
+        elif idea.first_source == "apple":
+            first_source_url = f"https://music.apple.com/search?term={quote(idea.first_name)}"
+        elif idea.first_source == "youtube" and idea.first_youtube_channel_id:
+            try:
+                first_artwork = lookup_youtube_channel_artwork(idea.first_youtube_channel_id)
+                first_source_url = f"https://www.youtube.com/channel/{idea.first_youtube_channel_id}"
+            except YouTubeUnavailable:
+                pass
+        if idea.kind != CollaborationIdea.Kind.PODCAST and idea.second_source == "youtube" and idea.second_youtube_channel_id:
+            try:
+                show_artwork = lookup_youtube_channel_artwork(idea.second_youtube_channel_id)
+                show_source_url = f"https://www.youtube.com/channel/{idea.second_youtube_channel_id}"
+            except YouTubeUnavailable:
+                pass
         if idea.kind == CollaborationIdea.Kind.PODCAST:
             show_artwork = idea.second_portrait.get("url", "") if idea.second_portrait else ""
             try:
@@ -568,16 +597,25 @@ def collaboration_idea_received(request):
                     pass
                 elif not show_artwork and idea.is_youtube_show and idea.youtube_channel_id:
                     show_artwork = lookup_youtube_channel_artwork(idea.youtube_channel_id)
+                    show_source_url = f"https://www.youtube.com/channel/{idea.youtube_channel_id}"
                 elif not show_artwork and idea.is_youtube_show:
+                    pass
+                elif not show_artwork and idea.show_source == "spotify":
+                    exact = next((row for row in search_spotify(idea.second_name, "show")
+                                  if row["name"].casefold() == idea.second_name.casefold()), None)
+                    if exact:
+                        show_artwork = exact.get("artwork", "")
+                        show_source_url = exact.get("url", "")
+                elif not show_artwork and idea.show_source == "wikidata" and idea.second_wikidata_id:
                     pass
                 elif not show_artwork and idea.show_directory_id:
                     show_artwork = lookup_podcast_artwork(idea.show_directory_id)
                 elif not show_artwork:
                     exact = next((row for row in search_podcasts(idea.second_name) if row["name"].casefold() == idea.second_name.casefold()), None)
                     show_artwork = exact["artwork"] if exact else ""
-            except (OSError, ValueError, TimeoutError, TwitchUnavailable, YouTubeUnavailable):
+            except (OSError, ValueError, TimeoutError, TwitchUnavailable, YouTubeUnavailable, SpotifyUnavailable):
                 pass
-            if show_artwork and not idea.second_portrait:
+            if show_artwork and not idea.second_portrait and idea.show_source != "spotify":
                 idea.second_portrait = {"url": show_artwork}
                 idea.save(update_fields=["second_portrait"])
     share_url = request.build_absolute_uri(reverse("hub:collaboration-share-visit", args=[idea.request_key])) if idea and idea.share_publicly and (idea.public_preview or idea.public_approved) else ""
@@ -588,8 +626,11 @@ def collaboration_idea_received(request):
         "idea": idea,
         "share_url": share_url,
         "first_portrait": (portraits.get(idea.first_wikidata_id) or idea.first_portrait) if idea else None,
+        "first_artwork": first_artwork,
+        "first_source_url": first_source_url,
         "second_portrait": (portraits.get(idea.second_wikidata_id) or idea.second_portrait) if idea else None,
         "show_artwork": show_artwork,
+        "show_source_url": show_source_url,
         "reason_labels": reason_labels,
     })
 
@@ -726,10 +767,32 @@ def public_collaboration_vote(request):
 @require_GET
 def podcast_search(request):
     from .podcast_directory import search_podcasts
-    from .spotify_directory import SpotifyUnavailable, search_spotify
+    from .discovery import search_wikidata_shows
+    from .spotify_directory import SpotifyUnavailable, configured, search_spotify
     query = " ".join(request.GET.get("q", "").split())[:80]
     if len(query) < 2:
         return JsonResponse({"results": []})
+    source = request.GET.get("source") or "wikidata"
+    if source == "spotify":
+        if not configured():
+            return JsonResponse({"results": [], "error": "Spotify search is being set up. You can enter the show name yourself."}, status=503)
+        try:
+            return JsonResponse({"results": search_spotify(query, "show")})
+        except SpotifyUnavailable:
+            return JsonResponse({"results": [], "error": "Spotify search is unavailable right now. You can enter the show name yourself."}, status=503)
+    if source == "wikidata":
+        try:
+            results = search_wikidata_shows(query)
+        except DiscoveryUnavailable:
+            results = []
+        if not results:
+            try:
+                results = search_spotify(query, "show")
+            except SpotifyUnavailable:
+                pass
+        return JsonResponse({"results": results})
+    if source != "apple":
+        return JsonResponse({"results": []}, status=400)
     try:
         results = search_podcasts(query)
     except (OSError, ValueError, TimeoutError):
@@ -782,19 +845,46 @@ def debate_place_search(request):
 def collaboration_search(request):
     from django.core import signing
     from .debate_topics import profession_group
+    from .apple_artist_directory import search_apple_artists
     from .spotify_directory import SpotifyUnavailable, search_spotify
+    from .youtube_directory import YouTubeUnavailable, search_youtube_channels
     query = " ".join(request.GET.get("q", "").split())[:80]
     if len(query) < 2:
         return JsonResponse({"results": []})
-    try:
-        results = search_collaboration_entities(query)
-    except DiscoveryUnavailable:
-        results = []
-    if not results:
+    source = request.GET.get("source") or "wikidata"
+    brand_search = request.GET.get("category") == "brand"
+    if brand_search and source in {"spotify", "apple"}:
+        return JsonResponse({"results": []}, status=400)
+    if source == "apple":
+        try:
+            results = search_apple_artists(query)
+        except (OSError, ValueError, TimeoutError):
+            results = []
+        for result in results:
+            result["portrait_token"] = signing.dumps({"name": result["name"], "image": result["image"]},
+                                                     salt="hub-apple-artist-portrait") if result.get("image") else ""
+    elif source == "spotify":
         try:
             results = search_spotify(query, "artist")
         except SpotifyUnavailable:
-            pass
+            results = []
+    elif source == "youtube":
+        try:
+            results = search_youtube_channels(query)
+        except YouTubeUnavailable as error:
+            return JsonResponse({"results": [], "error": str(error)}, status=503)
+    elif source == "wikidata":
+        try:
+            results = search_collaboration_entities(query)
+        except DiscoveryUnavailable:
+            results = []
+        if not results and not brand_search:
+            try:
+                results = search_spotify(query, "artist")
+            except SpotifyUnavailable:
+                pass
+    else:
+        return JsonResponse({"results": []}, status=400)
     for result in results:
         profession = result.get("profession") or ""
         result["profession_group"] = profession_group(profession)

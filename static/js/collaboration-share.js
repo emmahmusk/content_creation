@@ -6,6 +6,8 @@
   const message = `What if ${title} happened? See the idea and vote on Kraftaa.`;
   const status = root.querySelector('[data-share-status]');
   const announce = text => { status.textContent = text; };
+  const cardImages = { first: firstImage, second: secondImage };
+  const cardCredits = { first: firstCredit, second: secondCredit };
   root.querySelector('[data-share-whatsapp]').href = `https://wa.me/?text=${encodeURIComponent(`${message} ${url}`)}`;
   root.querySelector('[data-share-x]').href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(message)}&url=${encodeURIComponent(url)}`;
   root.querySelector('[data-share-facebook]').href = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
@@ -85,7 +87,7 @@
     downloadButton.disabled = true;
     announce('Preparing your card…');
     await Promise.all([document.fonts.load('700 24px Sora'), document.fonts.load('600 64px Sora')]);
-    const [firstPortrait, secondPortrait, wordmark] = await Promise.all([loadPortrait(firstImage), loadPortrait(secondImage), loadPortrait(root.dataset.wordmark)]);
+    const [firstPortrait, secondPortrait, wordmark] = await Promise.all([loadPortrait(cardImages.first), loadPortrait(cardImages.second), loadPortrait(root.dataset.wordmark)]);
     const canvas = document.createElement('canvas');
     canvas.width = 1200; canvas.height = 630;
     const ctx = canvas.getContext('2d');
@@ -149,7 +151,7 @@
 
     ctx.strokeStyle = rule; ctx.beginPath(); ctx.moveTo(60, 553); ctx.lineTo(1140, 553); ctx.stroke();
     ctx.fillStyle = accent; ctx.font = '700 19px Sora, sans-serif'; ctx.fillText('SEE THE IDEA  ·  VOTE ON KRAFTAA', 63, 584);
-    const credits = [firstCredit, secondCredit].filter(Boolean);
+    const credits = [cardCredits.first, cardCredits.second].filter(Boolean);
     if (credits.length) {
       ctx.fillStyle = muted; ctx.font = '12px Sora, sans-serif'; ctx.textAlign = 'right';
       wrap(ctx, `Portraits: ${credits.join(' / ')}`, 465, 2).forEach((line, i) => ctx.fillText(line, 1138, 576 + i * 15));

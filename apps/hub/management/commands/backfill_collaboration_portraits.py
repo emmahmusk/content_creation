@@ -62,5 +62,5 @@ class Command(BaseCommand):
                 idea.save(update_fields=fields)
                 updated += 1
         if updated:
-            caches["public_board"].delete("cards-v2")
+            caches["public_board"].delete("cards-v3")
         self.stdout.write(f"Updated portraits on {updated} collaboration ideas.")

@@ -4,6 +4,59 @@ document.querySelectorAll('.public-collaboration-avatar img').forEach(image=>{
   if(image.complete&&!image.naturalWidth)useFallback();
 });
 
+// Fetch Spotify artwork only for visible cards. Keep it transient and link each
+// displayed image back to its Spotify page instead of saving API artwork.
+const spotifyBoard=document.querySelector('.public-collaborations[data-spotify-artist-url]');
+if(spotifyBoard){
+  const lookups=new Map();
+  const search=(name,kind)=>{
+    const key=`${kind}:${name.toLocaleLowerCase()}`;
+    if(!lookups.has(key)){
+      const endpoint=kind==='show'?spotifyBoard.dataset.spotifyShowUrl:spotifyBoard.dataset.spotifyArtistUrl;
+      const url=new URL(endpoint,location.href);
+      url.searchParams.set('q',name);
+      url.searchParams.set('source','spotify');
+      lookups.set(key,fetch(url,{headers:{Accept:'application/json'}}).then(response=>response.ok?response.json():null).then(data=>
+        data?.results?.find(row=>row.name?.toLocaleLowerCase()===name.toLocaleLowerCase())||null
+      ).catch(()=>null));
+    }
+    return lookups.get(key);
+  };
+  const showArtwork=async slot=>{
+    const name=slot.dataset.spotifyArtName;
+    const kind=slot.dataset.spotifyArtKind;
+    const match=await search(name,kind);
+    const artwork=kind==='show'?match?.artwork:match?.image?.url;
+    if(!artwork?.startsWith('https://i.scdn.co/image/')||!match?.url?.startsWith('https://open.spotify.com/'))return;
+    const image=document.createElement('img');
+    image.alt='';image.loading='lazy';image.decoding='async';image.src=artwork;
+    image.addEventListener('error',()=>image.remove(),{once:true});
+    slot.classList.add('public-collaboration-avatar--spotify');
+    slot.replaceChildren(image);
+    const card=slot.closest('.public-collaboration-card');
+    const links=card?.querySelector('[data-spotify-sources]');
+    if(links){
+      const link=document.createElement('a');
+      link.href=match.url;link.target='_blank';link.rel='noopener noreferrer';
+      link.textContent=`${name} on Spotify ↗`;
+      links.append(link);links.hidden=false;
+    }
+    if(card?.querySelectorAll('.public-collaboration-avatar img').length===2){
+      const label=card.querySelector('.public-collaboration-visual-label');
+      if(label)label.textContent='THE PAIRING';
+    }
+  };
+  const slots=[...spotifyBoard.querySelectorAll('[data-spotify-art-name]')];
+  if('IntersectionObserver' in window){
+    const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
+      if(!entry.isIntersecting)return;
+      observer.unobserve(entry.target);
+      showArtwork(entry.target);
+    }),{rootMargin:'200px'});
+    slots.forEach(slot=>observer.observe(slot));
+  }else slots.forEach(showArtwork);
+}
+
 document.querySelectorAll('[data-instant-vote]').forEach(votes=>{
   const forms=Array.from(votes.querySelectorAll('form'));
   if(forms.length!==2)return;

@@ -328,13 +328,159 @@ class CollaborationIdeaFlowTests(TestCase):
     @patch("apps.hub.podcast_directory.search_podcasts")
     def test_podcast_search_and_manual_show_submission(self, search):
         search.return_value = [{"id": "123", "name": "A real show", "creator": "A host", "artwork": ""}]
-        results = self.client.get(reverse("hub:podcast-search"), {"q": "real show"})
+        results = self.client.get(reverse("hub:podcast-search"), {"q": "real show", "source": "apple"})
         self.assertEqual(results.json()["results"][0]["name"], "A real show")
-        self.assertEqual(self.client.get(reverse("hub:podcast-search"), {"q": "r"}).json()["results"], [])
+        self.assertEqual(self.client.get(reverse("hub:podcast-search"), {"q": "r", "source": "apple"}).json()["results"], [])
         self.assertEqual(self.client.post(reverse("hub:collaboration-idea"), self.payload(kind="podcast", first_name="Tems", second_name="A real show", second_wikidata_id="", show_directory_id="123")).status_code, 302)
         idea = CollaborationIdea.objects.get()
         self.assertEqual(idea.show_directory_id, "123")
         self.assertEqual(idea.second_name, "A real show")
+
+    def test_spotify_is_visible_as_show_source_and_saves_name_without_apple_id(self):
+        form_page = self.client.get(reverse("hub:collaboration-idea"), {"kind": "podcast"})
+        self.assertContains(form_page, '<option value="spotify">Spotify</option>')
+        saved = self.client.post(reverse("hub:collaboration-idea"), self.payload(
+            kind="podcast", first_name="Tems", second_name="A Spotify show", show_source="spotify",
+            show_directory_id="", second_wikidata_id="",
+        ))
+        self.assertEqual(saved.status_code, 302)
+        idea = CollaborationIdea.objects.get()
+        self.assertEqual(idea.second_name, "A Spotify show")
+        self.assertEqual(idea.show_directory_id, "")
+        self.assertEqual(idea.show_source, "spotify")
+
+    def test_artist_source_choices_save_without_a_wikidata_identity(self):
+        page = self.client.get(reverse("hub:collaboration-idea"), {"kind": "podcast"})
+        self.assertContains(page, 'data-artist-source-option')
+        self.assertContains(page, '<option value="apple">Apple Music</option>')
+        for source in ("spotify", "apple"):
+            with self.subTest(source=source):
+                response = self.client.post(reverse("hub:collaboration-idea"), self.payload(
+                    first_source=source, first_wikidata_id="Q123", first_name="Tems",
+                    second_name=f"A show on {source}", kind="podcast",
+                ))
+                self.assertEqual(response.status_code, 302)
+                idea = CollaborationIdea.objects.latest("pk")
+                self.assertEqual(idea.first_source, source)
+                self.assertEqual(idea.first_wikidata_id, "")
+                session = self.client.session
+                session.pop("hub_last_idea", None)
+                session.save()
+
+    @patch("apps.hub.apple_artist_directory.search_apple_artists")
+    def test_apple_artist_portrait_is_saved_for_receipt_and_download(self, search):
+        portrait = {"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/t/Tems.jpg/420px-Tems.jpg",
+                    "source_url": "https://commons.wikimedia.org/wiki/File:Tems.jpg",
+                    "author": "A photographer", "license": "CC BY 4.0"}
+        search.return_value = [{"id": "", "name": "Tems", "source": "Apple Music",
+                                "url": "https://music.apple.com/us/artist/tems/1413909060",
+                                "apple_artist_id": "1413909060", "description": "Artist", "image": portrait}]
+        found = self.client.get(reverse("hub:collaboration-search"), {"q": "Tems", "source": "apple"})
+        self.assertEqual(found.status_code, 200)
+        row = found.json()["results"][0]
+        self.assertEqual(row["image"], portrait)
+        self.assertTrue(row["portrait_token"])
+        saved = self.client.post(reverse("hub:collaboration-idea"), self.payload(
+            first_source="apple", first_portrait_token=row["portrait_token"], share_publicly="on"))
+        self.assertEqual(saved.status_code, 302)
+        idea = CollaborationIdea.objects.get()
+        self.assertEqual(idea.first_portrait, portrait)
+        receipt = self.client.get(reverse("hub:collaboration-idea-received"))
+        self.assertContains(receipt, portrait["url"])
+        self.assertContains(receipt, portrait["author"])
+        self.assertContains(receipt, reverse("hub:collaboration-share-portrait", args=[idea.request_key, "first"]))
+        search.assert_called_once()
+
+    @patch("apps.hub.apple_artist_directory.search_apple_artists")
+    def test_apple_portrait_token_cannot_be_used_for_another_name_or_source(self, search):
+        portrait = {"url": "https://thumb.wikimedia.org/example.jpg",
+                    "source_url": "https://commons.wikimedia.org/wiki/File:Example.jpg", "author": "A", "license": "CC BY 4.0"}
+        search.return_value = [{"id": "", "name": "Tems", "source": "Apple Music",
+                                "url": "https://music.apple.com/us/artist/tems/1413909060",
+                                "apple_artist_id": "1413909060", "description": "Artist", "image": portrait}]
+        token = self.client.get(reverse("hub:collaboration-search"), {"q": "Tems", "source": "apple"}).json()["results"][0]["portrait_token"]
+        saved = self.client.post(reverse("hub:collaboration-idea"), self.payload(
+            first_source="spotify", first_portrait_token=token))
+        self.assertEqual(saved.status_code, 302)
+        self.assertEqual(CollaborationIdea.objects.get().first_portrait, {})
+
+    @patch("apps.hub.apple_artist_directory.search_apple_artists")
+    def test_second_apple_artist_portrait_is_saved(self, search):
+        portrait = {"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/r/Rihanna.jpg/420px-Rihanna.jpg",
+                    "source_url": "https://commons.wikimedia.org/wiki/File:Rihanna.jpg",
+                    "author": "A photographer", "license": "CC BY 4.0"}
+        search.return_value = [{"id": "", "name": "Rihanna", "source": "Apple Music",
+                                "url": "https://music.apple.com/us/artist/rihanna/123",
+                                "apple_artist_id": "123", "description": "Artist", "image": portrait}]
+        token = self.client.get(reverse("hub:collaboration-search"), {"q": "Rihanna", "source": "apple"}).json()["results"][0]["portrait_token"]
+        saved = self.client.post(reverse("hub:collaboration-idea"), self.payload(
+            second_source="apple", second_portrait_token=token, share_publicly="on"))
+        self.assertEqual(saved.status_code, 302)
+        idea = CollaborationIdea.objects.get()
+        self.assertEqual(idea.second_portrait, portrait)
+        receipt = self.client.get(reverse("hub:collaboration-idea-received"))
+        self.assertContains(receipt, reverse("hub:collaboration-share-portrait", args=[idea.request_key, "second"]))
+
+    @patch("apps.hub.spotify_directory.search_spotify")
+    def test_spotify_artist_receipt_displays_temporary_portrait(self, spotify):
+        spotify.return_value = [{"name": "Tems", "image": {"url": "https://i.scdn.co/image/artist"},
+                                 "url": "https://open.spotify.com/artist/example"}]
+        saved = self.client.post(reverse("hub:collaboration-idea"), self.payload(
+            first_source="spotify", kind="artists", first_name="Tems", second_name="Rihanna",
+        ))
+        self.assertEqual(saved.status_code, 302)
+        receipt = self.client.get(reverse("hub:collaboration-idea-received"))
+        self.assertContains(receipt, "https://i.scdn.co/image/artist")
+        self.assertContains(receipt, "https://open.spotify.com/artist/example")
+        self.assertEqual(CollaborationIdea.objects.get().first_portrait, {})
+
+    @patch("apps.hub.spotify_directory.search_spotify")
+    def test_spotify_artist_share_preview_reuses_artwork_without_exporting_it(self, spotify):
+        spotify.return_value = [{"name": "Double Gee2x", "image": {"url": "https://i.scdn.co/image/artist"},
+                                 "url": "https://open.spotify.com/artist/1rHgBi9laQFZlR4hhjeU4C"}]
+        saved = self.client.post(reverse("hub:collaboration-idea"), self.payload(
+            first_source="spotify", kind="artists", first_name="Double Gee2x", second_name="Another creator",
+            share_publicly="on",
+        ))
+        self.assertEqual(saved.status_code, 302)
+        receipt = self.client.get(reverse("hub:collaboration-idea-received"))
+        self.assertContains(receipt, "https://i.scdn.co/image/artist")
+        self.assertContains(receipt, 'data-card-preview="first" class="collaboration-share-spotify-art"><img src="https://i.scdn.co/image/artist"')
+        self.assertContains(receipt, 'data-first-image=""')
+        self.assertNotContains(receipt, 'data-card-upload')
+        self.assertNotContains(receipt, 'class="collaboration-received-credits"')
+        self.assertEqual(CollaborationIdea.objects.get().first_portrait, {})
+
+    @patch("apps.hub.podcast_directory.search_podcasts")
+    @patch("apps.hub.spotify_directory.search_spotify")
+    def test_spotify_receipt_uses_temporary_artwork_without_saving_it(self, spotify, apple):
+        spotify.return_value = [{"name": "A Spotify show", "artwork": "https://i.scdn.co/image/example",
+                                 "url": "https://open.spotify.com/show/example"}]
+        saved = self.client.post(reverse("hub:collaboration-idea"), self.payload(
+            kind="podcast", first_name="Tems", second_name="A Spotify show", show_source="spotify",
+            share_publicly="on",
+        ))
+        self.assertEqual(saved.status_code, 302)
+        receipt = self.client.get(reverse("hub:collaboration-idea-received"))
+        self.assertContains(receipt, "https://i.scdn.co/image/example")
+        self.assertContains(receipt, "https://open.spotify.com/show/example")
+        self.assertContains(receipt, 'data-card-preview="second" class="collaboration-share-spotify-art"><img src="https://i.scdn.co/image/example"')
+        self.assertContains(receipt, 'data-second-image=""')
+        self.assertNotContains(receipt, 'data-card-upload')
+        self.assertEqual(CollaborationIdea.objects.get().second_portrait, {})
+        apple.assert_not_called()
+
+    def test_unselected_show_source_displays_wikidata_and_saves_its_id(self):
+        form_page = self.client.get(reverse("hub:collaboration-idea"), {"kind": "podcast"})
+        self.assertContains(form_page, '<option value="" selected>Wikidata (default)</option>')
+        saved = self.client.post(reverse("hub:collaboration-idea"), self.payload(
+            kind="podcast", first_name="Tems", second_name="A Wikidata show", show_source="",
+            second_wikidata_id="Q123", show_directory_id="",
+        ))
+        self.assertEqual(saved.status_code, 302)
+        idea = CollaborationIdea.objects.get()
+        self.assertEqual(idea.second_wikidata_id, "Q123")
+        self.assertEqual(idea.show_directory_id, "")
 
     @patch("apps.hub.twitch_directory._get")
     def test_twitch_search_is_separate_and_cached(self, get):
@@ -377,6 +523,86 @@ class CollaborationIdeaFlowTests(TestCase):
         self.assertTrue(idea.is_youtube_show)
         self.assertEqual(idea.youtube_channel_id, channel_id)
         self.assertEqual(idea.show_directory_id, "")
+
+    @patch("apps.hub.youtube_directory._get")
+    def test_youtube_channels_can_search_people_and_brands_on_both_sides(self, get):
+        from django.core.cache import cache
+
+        cache.clear()
+        first_id = "UC" + "a" * 22
+        second_id = "UC" + "b" * 22
+        get.return_value = [
+            {"id": {"channelId": first_id}, "snippet": {"title": "A brand", "description": "Official channel", "thumbnails": {"medium": {"url": "https://yt3.ggpht.com/brand"}}}},
+            {"id": {"channelId": second_id}, "snippet": {"title": "A creator", "thumbnails": {"default": {"url": "https://yt3.ggpht.com/creator"}}}},
+        ]
+        response = self.client.get(reverse("hub:collaboration-search"), {"q": "A brand", "source": "youtube", "category": "brand"})
+        self.assertEqual(response.status_code, 200)
+        results = response.json()["results"]
+        self.assertEqual(results[0]["image"]["url"], "https://yt3.ggpht.com/brand")
+        self.assertEqual(results[0]["url"], f"https://www.youtube.com/channel/{first_id}")
+        self.assertEqual(results[1]["source"], "YouTube")
+        self.assertEqual(get.call_args.args[0], "search")
+        self.assertEqual(get.call_args.args[1]["type"], "channel")
+
+        page = self.client.get(reverse("hub:collaboration-idea"), {"kind": "brands"})
+        self.assertContains(page, 'id="id_first_source"')
+        self.assertContains(page, 'id="id_second_source"')
+        self.assertContains(page, '<option value="youtube">YouTube</option>', count=3)
+        saved = self.client.post(reverse("hub:collaboration-idea"), self.payload(
+            kind="brands", first_name="A brand", second_name="Another brand",
+            first_source="youtube", first_youtube_channel_id=first_id,
+            second_source="youtube", second_youtube_channel_id=second_id,
+            first_wikidata_id="Q123", second_wikidata_id="Q456",
+        ))
+        self.assertEqual(saved.status_code, 302)
+        idea = CollaborationIdea.objects.get()
+        self.assertEqual(idea.first_source, "youtube")
+        self.assertEqual(idea.second_source, "youtube")
+        self.assertEqual(idea.first_youtube_channel_id, first_id)
+        self.assertEqual(idea.second_youtube_channel_id, second_id)
+        self.assertEqual(idea.first_wikidata_id, "")
+        self.assertEqual(idea.second_wikidata_id, "")
+
+    @patch("apps.hub.youtube_directory._get")
+    def test_short_youtube_query_does_not_spend_a_search_request(self, get):
+        from .youtube_directory import search_youtube_channels
+
+        self.assertEqual(search_youtube_channels("ab"), [])
+        get.assert_not_called()
+
+    @patch("apps.hub.spotify_directory.search_spotify")
+    @patch("apps.hub.views.search_collaboration_entities", return_value=[])
+    def test_brand_wikidata_search_does_not_fall_back_to_music(self, wikidata, spotify):
+        response = self.client.get(reverse("hub:collaboration-search"), {"q": "A brand", "category": "brand"})
+        self.assertEqual(response.json()["results"], [])
+        spotify.assert_not_called()
+
+    @patch("apps.hub.youtube_directory.lookup_youtube_channel_artwork")
+    def test_youtube_person_receipt_uses_selected_channel_without_saving_thumbnail(self, artwork):
+        artwork.return_value = "https://yt3.ggpht.com/creator"
+        channel_id = "UC" + "c" * 22
+        saved = self.client.post(reverse("hub:collaboration-idea"), self.payload(
+            kind="artists", first_name="A creator", second_name="Another creator",
+            first_source="youtube", first_youtube_channel_id=channel_id,
+        ))
+        self.assertEqual(saved.status_code, 302)
+        receipt = self.client.get(reverse("hub:collaboration-idea-received"))
+        self.assertContains(receipt, "https://yt3.ggpht.com/creator")
+        self.assertContains(receipt, f"https://www.youtube.com/channel/{channel_id}")
+        self.assertEqual(CollaborationIdea.objects.get().first_portrait, {})
+        artwork.assert_called_once_with(channel_id)
+
+    def test_brand_source_rejects_music_and_channel_ids_must_be_valid(self):
+        response = self.client.post(reverse("hub:collaboration-idea"), self.payload(
+            kind="brand", first_name="A brand", first_source="spotify",
+        ))
+        self.assertEqual(response.status_code, 400)
+        self.assertContains(response, "Choose Wikidata or YouTube for a brand.", status_code=400)
+        response = self.client.post(reverse("hub:collaboration-idea"), self.payload(
+            first_source="youtube", first_youtube_channel_id="invalid",
+        ))
+        self.assertEqual(response.status_code, 400)
+        self.assertContains(response, "Choose a listed YouTube channel", status_code=400)
 
     def test_youtube_unavailable_and_manual_show_entry(self):
         from .youtube_directory import YouTubeUnavailable
@@ -702,7 +928,7 @@ class CollaborationIdeaFlowTests(TestCase):
         other = get_user_model().objects.create_user(username="board_other", password="test-password-123")
         self.assertEqual(len(collaboration_board(user=voter)), 1)
         from django.core.cache import caches
-        cached = caches["public_board"].get("cards-v2")
+        cached = caches["public_board"].get("cards-v3")
         self.assertNotIn("fan@example.com", repr(cached))
         self.assertNotIn("supporters", cached[0])
         self.assertNotIn("member_vote", cached[0])

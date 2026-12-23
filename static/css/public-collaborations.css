@@ -24,6 +24,10 @@ body.public-collaborations-page .festive-sky{display:none}
 .public-collaboration-avatar--second{background-position:100% 0}
 .public-collaboration-avatar--show{background:#1b2b30 url('../images/show-placeholder.svg') center/cover no-repeat}
 .public-collaboration-avatar img{display:block;width:100%;height:100%;object-fit:cover}
+.public-collaboration-avatar--spotify{border-radius:8px;background:var(--layer)}
+.public-collaboration-avatar--spotify img{object-fit:contain}
+.public-collaboration-spotify-sources:not([hidden]){display:flex;flex-wrap:wrap;gap:8px 15px;margin-top:9px}
+.public-collaboration-spotify-sources a{color:var(--accent);font-size:11px;font-weight:700;text-decoration:underline;text-underline-offset:2px}
 .public-collaboration-plus{display:grid;place-items:center;flex:none;width:30px;aspect-ratio:1;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--rule));border-radius:50%;background:var(--layer);color:var(--accent);font-size:19px;font-weight:700}
 .public-collaboration-versus{font-size:10px;letter-spacing:.03em}
 .public-collaboration-content{display:flex;flex:1;flex-direction:column;align-items:start;min-width:0;padding:24px 27px 22px;container-type:inline-size}

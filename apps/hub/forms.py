@@ -150,11 +150,15 @@ from .idea_reasons import REASON_CHOICES, REASON_LABELS
 
 
 class CollaborationIdeaForm(forms.ModelForm):
-    show_source = forms.ChoiceField(choices=(("apple", "Apple Podcasts"), ("youtube", "YouTube"), ("twitch", "Twitch")), required=False)
+    first_source = forms.ChoiceField(choices=(("", "Wikidata (default)"), ("spotify", "Spotify"), ("apple", "Apple Music"), ("youtube", "YouTube")), required=False)
+    second_source = forms.ChoiceField(choices=(("", "Wikidata (default)"), ("spotify", "Spotify"), ("apple", "Apple Music"), ("youtube", "YouTube")), required=False)
+    show_source = forms.ChoiceField(choices=(("", "Wikidata (default)"), ("apple", "Apple Podcasts"), ("spotify", "Spotify"), ("youtube", "YouTube"), ("twitch", "Twitch")), required=False)
     request_key = forms.UUIDField(widget=forms.HiddenInput)
     website_confirmation = forms.CharField(required=False, widget=forms.HiddenInput)
     first_profession_token = forms.CharField(required=False, widget=forms.HiddenInput)
     second_profession_token = forms.CharField(required=False, widget=forms.HiddenInput)
+    first_portrait_token = forms.CharField(required=False, widget=forms.HiddenInput)
+    second_portrait_token = forms.CharField(required=False, widget=forms.HiddenInput)
     consent = forms.BooleanField(label="Kraftaa may review my suggestion and contact me at this email about it.")
     share_publicly = forms.BooleanField(required=False, label="Show this pairing and its support count on the public board now. Show my custom debate topic and written idea after review. My name and email stay private.")
     reasons = forms.MultipleChoiceField(choices=REASON_CHOICES, required=False)
@@ -162,13 +166,15 @@ class CollaborationIdeaForm(forms.ModelForm):
 
     class Meta:
         model = CollaborationIdea
-        fields = ("kind", "first_name", "first_wikidata_id", "second_name", "second_wikidata_id", "show_directory_id", "is_twitch_stream", "twitch_channel_id", "is_youtube_show", "youtube_channel_id", "debate_platform", "debate_platform_directory_id", "debate_platform_wikidata_id", "debate_topic", "idea", "contact_name", "email", "share_publicly")
+        fields = ("kind", "first_name", "first_wikidata_id", "first_source", "first_youtube_channel_id", "second_name", "second_wikidata_id", "second_source", "second_youtube_channel_id", "show_directory_id", "show_source", "is_twitch_stream", "twitch_channel_id", "is_youtube_show", "youtube_channel_id", "debate_platform", "debate_platform_directory_id", "debate_platform_wikidata_id", "debate_topic", "idea", "contact_name", "email", "share_publicly")
         labels = {"kind": "What would you love to see?", "first_name": "First artist or brand", "second_name": "Second artist, celebrity or creator", "idea": "Why would they be a great match?", "contact_name": "Your name", "email": "An email where we can reach you"}
         widgets = {
             "first_name": forms.TextInput(attrs={"placeholder": "Search or enter a name"}),
             "second_name": forms.TextInput(attrs={"placeholder": "Search or enter a name"}),
             "first_wikidata_id": forms.HiddenInput,
+            "first_youtube_channel_id": forms.HiddenInput,
             "second_wikidata_id": forms.HiddenInput,
+            "second_youtube_channel_id": forms.HiddenInput,
             "show_directory_id": forms.HiddenInput,
             "is_twitch_stream": forms.CheckboxInput,
             "twitch_channel_id": forms.HiddenInput,
@@ -197,7 +203,35 @@ class CollaborationIdeaForm(forms.ModelForm):
             data[f"{side}_profession"] = profession
         if data.get("first_name", "").casefold() == data.get("second_name", "").casefold() and data.get("first_name"):
             self.add_error("second_name", "Choose a different person or brand for this pairing.")
-        source = data.get("show_source") or ("twitch" if data.get("is_twitch_stream") else "youtube" if data.get("is_youtube_show") else "apple")
+        brand_kinds = {CollaborationIdea.Kind.BRAND, CollaborationIdea.Kind.BRANDS}
+        for side in ("first", "second"):
+            source_key = f"{side}_source"
+            channel_key = f"{side}_youtube_channel_id"
+            is_brand = (side == "first" and data.get("kind") in brand_kinds) or (side == "second" and data.get("kind") == CollaborationIdea.Kind.BRANDS)
+            if side == "second" and data.get("kind") == CollaborationIdea.Kind.PODCAST:
+                data[source_key] = ""
+            elif is_brand and data.get(source_key) in {"spotify", "apple"}:
+                self.add_error(source_key, "Choose Wikidata or YouTube for a brand.")
+            if data.get(source_key) in {"spotify", "apple", "youtube"}:
+                data[f"{side}_wikidata_id"] = ""
+                data[f"{side}_profession"] = ""
+            data[f"{side}_portrait"] = {}
+            if data.get(source_key) == "apple" and data.get(f"{side}_portrait_token"):
+                try:
+                    portrait_claim = signing.loads(data[f"{side}_portrait_token"], salt="hub-apple-artist-portrait", max_age=86400)
+                    portrait = portrait_claim.get("image") or {}
+                    if (portrait_claim.get("name", "").casefold() == (data.get(f"{side}_name") or "").strip().casefold()
+                            and portrait.get("url", "").startswith("https://")
+                            and portrait.get("source_url", "").startswith("https://commons.wikimedia.org/")):
+                        data[f"{side}_portrait"] = portrait
+                except (signing.BadSignature, TypeError, ValueError, AttributeError):
+                    pass
+            if data.get(source_key) != "youtube":
+                data[channel_key] = ""
+            elif data.get(channel_key) and not re.fullmatch(r"UC[a-zA-Z0-9_-]{22}", data[channel_key]):
+                self.add_error(channel_key, "Choose a listed YouTube channel or enter its name yourself.")
+        source = data.get("show_source") or ("twitch" if data.get("is_twitch_stream") else "youtube" if data.get("is_youtube_show") else "apple" if data.get("show_directory_id") else "wikidata")
+        data["show_source"] = source if data.get("kind") == CollaborationIdea.Kind.PODCAST else ""
         data["is_twitch_stream"] = source == "twitch" and data.get("kind") == CollaborationIdea.Kind.PODCAST
         data["is_youtube_show"] = source == "youtube" and data.get("kind") == CollaborationIdea.Kind.PODCAST
         if data.get("kind") != CollaborationIdea.Kind.PODCAST:
@@ -216,6 +250,8 @@ class CollaborationIdeaForm(forms.ModelForm):
             data["twitch_channel_id"] = ""
             if data.get("youtube_channel_id") and not re.fullmatch(r"UC[a-zA-Z0-9_-]{22}", data["youtube_channel_id"]):
                 self.add_error("youtube_channel_id", "Choose a listed YouTube channel or enter its name yourself.")
+        elif source in {"wikidata", "spotify"}:
+            data["show_directory_id"] = ""
         elif data.get("show_directory_id") and not data["show_directory_id"].isdigit():
             self.add_error("show_directory_id", "Choose a listed show or enter its name yourself.")
         if not data.get("is_twitch_stream"):

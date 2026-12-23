@@ -26,8 +26,17 @@
   const youtubeChannelId=page.querySelector('#id_youtube_channel_id');
   const showSource=page.querySelector('#id_show_source');
   const sourceOption=page.querySelector('[data-show-source-option]');
+  const artistSource=page.querySelector('#id_first_source');
+  const artistSourceOption=page.querySelector('[data-artist-source-option]');
+  const secondSource=page.querySelector('#id_second_source');
+  const secondSourceOption=page.querySelector('[data-second-source-option]');
+  const youtubePersonIds=[page.querySelector('#id_first_youtube_channel_id'),page.querySelector('#id_second_youtube_channel_id')];
+  const portraitTokens=[page.querySelector('#id_first_portrait_token'),page.querySelector('#id_second_portrait_token')];
+  const isBrandSide=index=>index===0?['brand','brands'].includes(kind?.value):kind?.value==='brands';
+  const personSource=index=>index===0?artistSource:secondSource;
   const isTwitchSource=()=>showSource?.value==='twitch';
   const isYoutubeSource=()=>showSource?.value==='youtube';
+  const isSpotifySource=()=>showSource?.value==='spotify';
   const secondHelp=page.querySelector('[data-second-help]');
   const firstHelp=page.querySelector('[data-first-help]');
   const professionTokens=['id_first_profession_token','id_second_profession_token'].map(id=>page.querySelector(`#${id}`));
@@ -141,6 +150,17 @@
     if(visionSource)visionSource.textContent=kind?.value==='podcast'?(isTwitch?'GUEST × TWITCH STREAM PREVIEW':isYoutube?'GUEST × YOUTUBE SHOW PREVIEW':'GUEST × SHOW PREVIEW'):'REPRESENTATIVE PORTRAITS';
     if(canvas){const choice=kind?.value||'artists';canvas.dataset.kind=choice;if(canvasIcon)canvasIcon.setAttribute('href',`${canvasIconBase}#${choice}`);if(canvasTitle)canvasTitle.textContent=isTwitch?'Twitch stream':canvasCopy[choice]?.[0]||canvasCopy.artists[0];if(canvasLine)canvasLine.textContent=isTwitch?'Pitch a guest on their stream.':canvasCopy[choice]?.[1]||canvasCopy.artists[1];}
     if(sourceOption)sourceOption.hidden=kind?.value!=='podcast';
+    if(artistSourceOption)artistSourceOption.hidden=false;
+    if(secondSourceOption)secondSourceOption.hidden=kind?.value==='podcast';
+    const firstSourceLabel=page.querySelector('[data-first-source-label]');
+    const secondSourceLabel=page.querySelector('[data-second-source-label]');
+    if(firstSourceLabel)firstSourceLabel.textContent=isBrandSide(0)?'Find the brand on':'Find the artist on';
+    if(secondSourceLabel)secondSourceLabel.textContent=isBrandSide(1)?'Find the brand on':'Find the artist on';
+    [artistSource,secondSource].forEach((select,index)=>{
+      if(!select)return;
+      select.querySelectorAll('option[value="spotify"],option[value="apple"]').forEach(option=>{option.hidden=isBrandSide(index);option.disabled=isBrandSide(index);});
+      if(isBrandSide(index)&&['spotify','apple'].includes(select.value))select.value='';
+    });
     kindChoices.forEach(choice=>choice.setAttribute('aria-pressed',String(choice.dataset.kindChoice===kind?.value)));
     if(firstLabel)firstLabel.textContent=selected.labels[0];
     if(secondLabel)secondLabel.textContent=selected.labels[1];
@@ -160,13 +180,17 @@
     if(debateTopicSection)debateTopicSection.hidden=kind?.value!=='debate';
     if(submitLabel)submitLabel.textContent=isFight?'Suggest this fight':'Send my idea';
     if(pairLink)pairLink.textContent=isFight?'VS':'+';
-    if(secondHelp)secondHelp.textContent=isTwitch?'Search Twitch channels, or type any streamer name.':isYoutube?'Search YouTube channels, or type any show name.':kind?.value==='podcast'?'Search Apple Podcasts, or type any show name.':kind?.value==='debate'?'Search another person. No match? Use the name you typed.':'Search any person or brand. No match? Use the name you typed.';
+    if(secondHelp)secondHelp.textContent=isTwitch?'Search Twitch channels, or type any streamer name.':isYoutube?'Search YouTube channels, or type any show name.':kind?.value==='podcast'?(isSpotifySource()?'Search Spotify shows, or type any show name.':showSource?.value==='apple'?'Search Apple Podcasts, then Spotify if no show is found. You can also type a name.':'Search Wikidata, then Spotify if no show is found. You can also type a name.'):secondSource?.value==='youtube'?'Search YouTube channels, or type a name.':isBrandSide(1)?'Search Wikidata for a brand, or type its name.':secondSource?.value==='spotify'?'Search Spotify artists, or type a name.':secondSource?.value==='apple'?'Search Apple Music artists, or type a name.':'Search Wikidata, then Spotify if no match is found. You can also type a name.';
     const professions=inputs.map((input,index)=>{
       const selected=selectedPeople[index];
       const qid=page.querySelector(`#id_${index?'second':'first'}_wikidata_id`)?.value;
       return selected?.name===input?.value.trim()&&selected?.id===qid?selected.profession||'':'';
     });
-    if(firstHelp)firstHelp.textContent=professions[0]?`Public record: ${professionLabel(professions[0])}.`:'Search any name, including yourself. No match? Use the name you typed.';
+    if(firstHelp)firstHelp.textContent=professions[0]?`Public record: ${professionLabel(professions[0])}.`:artistSource?.value==='youtube'?'Search YouTube channels, or use the name you typed.':isBrandSide(0)?'Search Wikidata for a brand, or type its name.':artistSource?.value==='spotify'?'Search Spotify artists, or use the name you typed.':artistSource?.value==='apple'?'Search Apple Music artists, or use the name you typed.':'Search Wikidata, then Spotify if no match is found. You can also type a name.';
+    if(page.dataset.youtubeEnabled!=='true'){
+      if(firstHelp&&artistSource?.value==='youtube')firstHelp.textContent='YouTube search needs an API key. You can still type a name.';
+      if(secondHelp&&(isYoutube||secondSource?.value==='youtube'))secondHelp.textContent='YouTube search needs an API key. You can still type a name.';
+    }
     if(secondHelp&&professions[1])secondHelp.textContent=`Public record: ${professionLabel(professions[1])}.`;
     const firstGroup=professions[0]?selectedPeople[0]?.profession_group:'general';
     const secondGroup=professions[1]?selectedPeople[1]?.profession_group:'general';
@@ -181,6 +205,10 @@
       person.dataset.visionPortrait=selected.portraits[index];
       const value=inputs[index]?.value.trim();
       if(name)name.textContent=value||selected.names[index];
+      const match=selectedPeople[index]?.name===value?selectedPeople[index]:null;
+      person.dataset.artworkSource=match?.source||'';
+      const sourceLink=person.querySelector('[data-vision-source-link]');
+      if(sourceLink){const sourceUrl=['Spotify','Apple Music','YouTube'].includes(match?.source)?match.url:match?.image?.source_url;sourceLink.hidden=!sourceUrl;if(sourceUrl){sourceLink.href=sourceUrl;sourceLink.textContent=match.source==='Spotify'?'Spotify ↗':match.source==='Apple Music'?'Apple Music ↗':match.source==='YouTube'?'YouTube ↗':'Image: Wikimedia Commons ↗';}}
       const profession=person.querySelector('[data-vision-profession]');
       if(profession){profession.textContent=professionLabel(professions[index]);profession.hidden=!professions[index];}
       showPortrait(person,index,value);
@@ -189,8 +217,32 @@
     visionInitialized=true;
   };
   let previousKind=kind?.value;
-  kind?.addEventListener('change',()=>{if(previousKind==='podcast'||kind.value==='podcast')inputs[1].value='';previousKind=kind.value;showId.value='';if(twitchChannelId)twitchChannelId.value='';if(youtubeChannelId)youtubeChannelId.value='';page.querySelector('#id_second_wikidata_id').value='';if(professionTokens[1])professionTokens[1].value='';selectedPeople[1]=null;updateVision();});
-  showSource?.addEventListener('change',()=>{showId.value='';if(twitchChannelId)twitchChannelId.value='';if(youtubeChannelId)youtubeChannelId.value='';page.querySelector('#id_second_wikidata_id').value='';if(professionTokens[1])professionTokens[1].value='';selectedPeople[1]=null;page.querySelector('#second-results').hidden=true;updateVision();if(inputs[1]?.value.trim().length>=2)inputs[1].dispatchEvent(new Event('input',{bubbles:true}));});
+  kind?.addEventListener('change',()=>{
+    if(previousKind==='podcast'||kind.value==='podcast')inputs[1].value='';
+    previousKind=kind.value;
+    showId.value='';
+    if(twitchChannelId)twitchChannelId.value='';
+    if(youtubeChannelId)youtubeChannelId.value='';
+    if(youtubePersonIds[1])youtubePersonIds[1].value='';
+    if(portraitTokens[1])portraitTokens[1].value='';
+    page.querySelector('#id_second_wikidata_id').value='';
+    page.querySelector('#second-results').hidden=true;
+    if(professionTokens[1])professionTokens[1].value='';
+    selectedPeople[1]=null;
+    // An artist stays the featured guest when moving between artist and show ideas.
+    // A brand role cannot retain a music-only directory selection.
+    if(isBrandSide(0)&&['spotify','apple'].includes(artistSource?.value)){
+      artistSource.value='';
+      page.querySelector('#id_first_wikidata_id').value='';
+      if(youtubePersonIds[0])youtubePersonIds[0].value='';
+      if(portraitTokens[0])portraitTokens[0].value='';
+      if(professionTokens[0])professionTokens[0].value='';
+      selectedPeople[0]=null;
+    }
+    page.querySelector('#first-results').hidden=true;
+    updateVision();
+  });
+  [artistSource,secondSource,showSource].forEach((select)=>select?.addEventListener('change',()=>{const index=select===artistSource?0:1;page.querySelector(`#id_${index?'second':'first'}_wikidata_id`).value='';if(professionTokens[index])professionTokens[index].value='';if(portraitTokens[index])portraitTokens[index].value='';if(youtubePersonIds[index])youtubePersonIds[index].value='';if(index===1){showId.value='';if(twitchChannelId)twitchChannelId.value='';if(youtubeChannelId)youtubeChannelId.value='';}selectedPeople[index]=null;page.querySelector(`#${index?'second':'first'}-results`).hidden=true;updateVision();if(inputs[index]?.value.trim().length>=2)inputs[index].dispatchEvent(new Event('input',{bubbles:true}));}));
   kindChoices.forEach(choice=>choice.addEventListener('click',()=>{if(!kind||!choice.dataset.kindChoice)return;kind.value=choice.dataset.kindChoice;kind.dispatchEvent(new Event('change',{bubbles:true}));}));
   const updateTopicChoices=()=>topicChoices.forEach(choice=>choice.setAttribute('aria-pressed',String(choice.dataset.topicChoice===debateTopic?.value.trim())));
   topicChoices.forEach(choice=>choice.addEventListener('click',()=>{if(!debateTopic)return;debateTopic.value=choice.dataset.topicChoice;updateTopicChoices();checkExistingPairing();}));
@@ -201,7 +253,7 @@
     if(group.querySelectorAll('input:checked').length>2)event.target.checked=false;
   }));
   fightShortcut?.addEventListener('click',()=>{if(kind){kind.value='fight';updateVision();kind.focus();}});
-  inputs.forEach((input,index)=>input?.addEventListener('input',()=>{selectedPeople[index]=null;if(professionTokens[index])professionTokens[index].value='';updateVision();}));
+  inputs.forEach((input,index)=>input?.addEventListener('input',()=>{selectedPeople[index]=null;if(professionTokens[index])professionTokens[index].value='';if(portraitTokens[index])portraitTokens[index].value='';updateVision();}));
   updateVision();
   page.querySelectorAll('[data-collaboration-search]').forEach((field,index)=>{
     const input=field.querySelector('input[type="text"]');
@@ -215,8 +267,8 @@
       const button=document.createElement('button');
       button.type='button';
       button.className='collaboration-use-typed-name';
-      button.textContent=index===1&&kind?.value==='podcast'?`Use “${typed}” as the ${isTwitchSource()?'stream':'show'} name`:`Use “${typed}” without a Wikidata match`;
-      button.addEventListener('click',()=>{identity.value='';if(professionTokens[index])professionTokens[index].value='';if(index===1){showId.value='';if(twitchChannelId)twitchChannelId.value='';if(youtubeChannelId)youtubeChannelId.value='';}selectedPeople[index]=null;results.hidden=true;input.focus();updateVision();});
+      button.textContent=index===1&&kind?.value==='podcast'?`Use “${typed}” as the ${isTwitchSource()?'stream':'show'} name`:`Use “${typed}” as entered`;
+      button.addEventListener('click',()=>{identity.value='';if(professionTokens[index])professionTokens[index].value='';if(portraitTokens[index])portraitTokens[index].value='';if(youtubePersonIds[index])youtubePersonIds[index].value='';if(index===1){showId.value='';if(twitchChannelId)twitchChannelId.value='';if(youtubeChannelId)youtubeChannelId.value='';}selectedPeople[index]=null;results.hidden=true;input.focus();updateVision();});
       results.append(button);
     };
     const show=(message)=>{results.replaceChildren();const p=document.createElement('p');p.textContent=message;results.append(p);addManualChoice();results.hidden=false;};
@@ -224,43 +276,75 @@
     input.setAttribute('aria-autocomplete','list');
     input.setAttribute('aria-controls',results.id);
     input.addEventListener('input',()=>{
-      identity.value='';if(professionTokens[index])professionTokens[index].value='';if(index===1){showId.value='';if(twitchChannelId)twitchChannelId.value='';if(youtubeChannelId)youtubeChannelId.value='';}clearTimeout(timer);controller?.abort();
+      identity.value='';if(professionTokens[index])professionTokens[index].value='';if(portraitTokens[index])portraitTokens[index].value='';if(youtubePersonIds[index])youtubePersonIds[index].value='';if(index===1){showId.value='';if(twitchChannelId)twitchChannelId.value='';if(youtubeChannelId)youtubeChannelId.value='';}clearTimeout(timer);controller?.abort();
       const q=input.value.trim();
       if(q.length<2){results.hidden=true;return;}
       const isPodcast=index===1&&kind?.value==='podcast';
       const isTwitch=isPodcast&&isTwitchSource();
-      const isYoutube=isPodcast&&isYoutubeSource();
-      if(isYoutube&&page.dataset.youtubeEnabled!=='true'){show('YouTube search is being set up. You can enter the show name yourself.');return;}
-      show(isTwitch?'Searching Twitch channels…':isYoutube?'Searching YouTube channels…':isPodcast?'Searching shows…':'Searching public records…');
+      const source=isPodcast?showSource?.value||'wikidata':personSource(index)?.value||'wikidata';
+      const isYoutube=source==='youtube';
+      const isSpotify=isPodcast&&isSpotifySource();
+      if(isYoutube&&q.length<3){show('Enter at least 3 characters to search YouTube channels.');return;}
+      if(isYoutube&&page.dataset.youtubeEnabled!=='true'){
+        show('YouTube channel search needs a Google API key. You can still enter the name yourself.');
+        const link=document.createElement('a');
+        link.className='collaboration-profile-invite';
+        link.href=`https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
+        link.target='_blank';link.rel='noopener noreferrer';link.textContent='Search on YouTube ↗';
+        results.append(link);
+        return;
+      }
+      show(isTwitch?'Searching Twitch channels…':isYoutube?'Searching YouTube channels…':isSpotify?'Searching Spotify shows…':isPodcast?'Searching Wikidata shows…':source==='spotify'?'Searching Spotify artists…':source==='apple'?'Searching Apple Music artists…':'Searching public records…');
       timer=setTimeout(async()=>{
         controller=new AbortController();
         try{
-          const response=await fetch(`${isTwitch?twitchEndpoint:isYoutube?youtubeEndpoint:isPodcast?podcastEndpoint:endpoint}?q=${encodeURIComponent(q)}`,{signal:controller.signal,headers:{Accept:'application/json'}});
+          const response=await fetch(`${isTwitch?twitchEndpoint:isYoutube?youtubeEndpoint:isPodcast?podcastEndpoint:endpoint}?q=${encodeURIComponent(q)}${isTwitch||isYoutube?'':`&source=${encodeURIComponent(source)}`}${!isPodcast&&isBrandSide(index)?'&category=brand':''}`,{signal:controller.signal,headers:{Accept:'application/json'}});
           const data=await response.json();
           if(input.value.trim()!==q)return;
           if(!response.ok){show(data.error||'Search is unavailable. You can still type the name.');return;}
           results.replaceChildren();
           if(!data.results?.length){
-            show(isTwitch?'No Twitch channel found. You can use the name you typed.':isPodcast?'No listed show found. You can use the name you typed.':'No public-record match here yet. You can still use the name you typed.');
+            show(isTwitch?'No Twitch channel found. You can use the name you typed.':isYoutube?'No YouTube channel found. You can use the name you typed.':isSpotify?'No Spotify show found. You can use the name you typed.':isPodcast?'No listed show found. You can use the name you typed.':source==='spotify'?'No Spotify artist found. You can use the name you typed.':source==='apple'?'No Apple Music artist found. You can use the name you typed.':'No public-record match here yet. You can still use the name you typed.');
             if(!isPodcast){const link=document.createElement('a');link.className='collaboration-profile-invite';link.href=page.dataset.profileUrl;link.textContent='Is this you? Create your Kraftaa profile ↗';results.append(link);}
             return;
           }
           const exact=data.results.find(match=>match.name.toLocaleLowerCase()===q.toLocaleLowerCase());
-          if(exact&&!isPodcast){selectedPeople[index]=exact;updateVision();}
+          if(exact&&!isPodcast){selectedPeople[index]=exact;if(portraitTokens[index])portraitTokens[index].value=source==='apple'?exact.portrait_token||'':'';updateVision();}
           data.results.forEach((match)=>{
             const button=document.createElement('button');button.type='button';
+            button.dataset.source=match.source||'';
             const name=document.createElement('strong');name.textContent=match.name;
-            const description=document.createElement('small');description.textContent=match.source==='Spotify'?`${match.description} · Spotify`:isTwitch?`${match.creator||'Twitch channel'} · Twitch`:isYoutube?`${match.creator||'YouTube channel'} · YouTube`:isPodcast?`${match.creator||'Podcast'} · Apple Podcasts`:`${match.profession||match.description||'Wikidata record'} · ${match.id}`;
+            const description=document.createElement('small');description.textContent=match.source==='Spotify'?`${match.description||'Artist'} · Spotify`:match.source==='Apple Music'?`${match.description||'Artist'} · Apple Music`:match.source==='YouTube'?`${match.description||'Channel'} · YouTube channel`:match.source==='Wikidata'?`${match.profession||match.description||'Public record'} · Wikidata`:isTwitch?`${match.creator||'Twitch channel'} · Twitch`:isPodcast?`${match.creator||'Podcast'} · Apple Podcasts`:`${match.profession||match.description||'Wikidata record'} · ${match.id}`;
             const imageUrl=isPodcast?match.artwork:match.image?.url;
             if(imageUrl){const portrait=document.createElement('img');portrait.src=imageUrl;portrait.alt='';portrait.className='collaboration-result-portrait';button.append(portrait);}
             button.append(name,description);
-            button.addEventListener('click',()=>{input.value=match.name;if(isPodcast){if(isTwitch){if(twitchChannelId)twitchChannelId.value=match.id;showId.value='';if(youtubeChannelId)youtubeChannelId.value='';}else if(isYoutube){if(youtubeChannelId)youtubeChannelId.value=match.id;showId.value='';if(twitchChannelId)twitchChannelId.value='';}else{showId.value=match.id;if(twitchChannelId)twitchChannelId.value='';if(youtubeChannelId)youtubeChannelId.value='';}identity.value='';if(professionTokens[index])professionTokens[index].value='';selectedPeople[index]={name:match.name,image:{url:match.artwork}};}else{identity.value=match.id;if(professionTokens[index])professionTokens[index].value=match.profession_token||'';selectedPeople[index]=match;}results.hidden=true;input.focus();updateVision();});
+            button.addEventListener('click',()=>{
+              input.value=match.name;
+              if(isPodcast){
+                if(isTwitch){if(twitchChannelId)twitchChannelId.value=match.id;showId.value='';if(youtubeChannelId)youtubeChannelId.value='';}
+                else if(isYoutube){if(youtubeChannelId)youtubeChannelId.value=match.id;showId.value='';if(twitchChannelId)twitchChannelId.value='';}
+                else if(match.source==='Wikidata'){identity.value=match.id;showId.value='';if(twitchChannelId)twitchChannelId.value='';if(youtubeChannelId)youtubeChannelId.value='';}
+                else{showId.value=match.source==='Spotify'?'':match.id;if(twitchChannelId)twitchChannelId.value='';if(youtubeChannelId)youtubeChannelId.value='';}
+                if(match.source!=='Wikidata')identity.value='';
+                if(match.source==='Spotify'&&showSource)showSource.value='spotify';
+                if(professionTokens[index])professionTokens[index].value='';
+                selectedPeople[index]={name:match.name,source:match.source,url:match.url,image:match.image||{url:match.artwork}};
+              }else{
+                identity.value=match.source==='Wikidata'?match.id:'';
+                if(portraitTokens[index])portraitTokens[index].value=match.source==='Apple Music'?match.portrait_token||'':'';
+                if(youtubePersonIds[index])youtubePersonIds[index].value=match.source==='YouTube'?match.id:'';
+                if(match.source==='Spotify'&&personSource(index))personSource(index).value='spotify';
+                if(professionTokens[index])professionTokens[index].value=match.source==='Wikidata'?match.profession_token||'':'';
+                selectedPeople[index]=match;
+              }
+              results.hidden=true;input.focus();updateVision();
+            });
             results.append(button);
-            if(match.source==='Spotify'&&match.url){const sourceLink=document.createElement('a');sourceLink.className='collaboration-spotify-link';sourceLink.href=match.url;sourceLink.target='_blank';sourceLink.rel='noopener noreferrer';sourceLink.textContent='View on Spotify ↗';results.append(sourceLink);}
+            if(['Spotify','Apple Music','YouTube'].includes(match.source)&&match.url){const sourceLink=document.createElement('a');sourceLink.className=match.source==='Spotify'?'collaboration-spotify-link':'collaboration-apple-link';sourceLink.href=match.url;sourceLink.target='_blank';sourceLink.rel='noopener noreferrer';sourceLink.textContent=`View on ${match.source} ↗`;results.append(sourceLink);}
           });
           addManualChoice();results.hidden=false;
         }catch(error){if(error.name!=='AbortError')show('Search is unavailable. You can still type the name.');}
-      },300);
+      },isYoutube?600:300);
     });
     input.addEventListener('keydown',(event)=>{if(event.key==='Escape')results.hidden=true;});
     document.addEventListener('click',(event)=>{if(!field.contains(event.target))results.hidden=true;});
@@ -300,11 +384,11 @@
       if(query.length<2)return;
       timer=setTimeout(async()=>{
         const activeController=new AbortController();controller=activeController;
-        const lookup=async url=>{
-          try{const response=await fetch(`${url}?q=${encodeURIComponent(query)}`,{signal:activeController.signal,headers:{Accept:'application/json'}});const data=await response.json();return response.ok?data.results||[]:[];}
+        const lookup=async (url,source='')=>{
+          try{const response=await fetch(`${url}?q=${encodeURIComponent(query)}${source?`&source=${source}`:''}`,{signal:activeController.signal,headers:{Accept:'application/json'}});const data=await response.json();return response.ok?data.results||[]:[];}
           catch(error){return [];}
         };
-        const [places,shows]=await Promise.all([lookup(debatePlaceEndpoint),lookup(podcastEndpoint)]);
+        const [places,shows]=await Promise.all([lookup(debatePlaceEndpoint),lookup(podcastEndpoint,'apple')]);
         if(debatePlatform.value.trim()===query&&!activeController.signal.aborted)showChoices(query,places,shows);
       },300);
     });

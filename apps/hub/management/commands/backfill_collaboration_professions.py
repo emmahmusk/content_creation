@@ -35,5 +35,5 @@ class Command(BaseCommand):
         if changed:
             with transaction.atomic():
                 CollaborationIdea.objects.bulk_update(changed, ["first_profession", "second_profession"])
-            caches["public_board"].delete("cards-v2")
+            caches["public_board"].delete("cards-v3")
         self.stdout.write(f"Updated {len(changed)} collaboration ideas with available profession data.")

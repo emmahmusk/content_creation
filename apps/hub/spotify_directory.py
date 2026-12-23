@@ -36,14 +36,14 @@ def _token():
 
 
 def search_spotify(query, item_type):
-    """Return names for selection; Spotify IDs and images are not saved to pitches."""
+    """Return search artwork temporarily; Spotify content is not saved to pitches."""
     if not configured() or item_type not in {"artist", "show"}:
         return []
     query = " ".join(query.split())[:80]
     if len(query) < 2:
         return []
     digest = hashlib.sha256(f"{item_type}:{query.casefold()}".encode()).hexdigest()
-    key = f"hub-spotify-search:v1:{digest}"
+    key = f"hub-spotify-search:v2:{digest}"
     cached = cache.get(key)
     if cached is not None:
         return cached
@@ -66,8 +66,12 @@ def search_spotify(query, item_type):
         url = str((row.get("external_urls") or {}).get("spotify") or "")
         if not name or not url.startswith("https://open.spotify.com/"):
             continue
+        images = row.get("images") or []
+        artwork = next((str(image.get("url") or "") for image in images
+                        if isinstance(image, dict) and str(image.get("url") or "").startswith("https://i.scdn.co/image/")), "")
         results.append({"id": "", "name": name, "creator": str(row.get("publisher") or "")[:120],
                         "description": "Spotify artist" if item_type == "artist" else "Spotify show",
-                        "source": "Spotify", "url": url, "artwork": ""})
+                        "source": "Spotify", "url": url, "artwork": artwork,
+                        "image": {"url": artwork} if artwork else None})
     cache.set(key, results, 60 * (15 if results else 2))
     return results

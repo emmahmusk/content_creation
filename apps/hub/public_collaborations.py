@@ -39,14 +39,14 @@ def _public_cards(limit=None, focus_key=""):
         ).order_by("-supporter_count", "-latest_at").values_list("pairing_key", flat=True)[:limit])
         suggestions = suggestions.filter(pairing_key__in=top_keys)
     suggestions = suggestions.order_by("-created_at").values(
-        "kind", "first_name", "second_name", "first_wikidata_id", "second_wikidata_id", "first_profession", "second_profession", "first_portrait", "second_portrait", "show_directory_id", "debate_platform", "debate_topic",
+        "kind", "first_name", "second_name", "first_wikidata_id", "second_wikidata_id", "first_profession", "second_profession", "first_portrait", "second_portrait", "first_source", "second_source", "show_source", "show_directory_id", "debate_platform", "debate_topic",
         "idea", "idea_detail", "reason_keys", "public_approved", "submitted_by_id", "email", "created_at", "pairing_key",
     )
     for suggestion in suggestions.iterator():
         first = " ".join(suggestion["first_name"].split())
         second = " ".join(suggestion["second_name"].split())
-        sides = [(first, suggestion["first_wikidata_id"], suggestion["first_portrait"], suggestion["first_profession"]),
-                 (second, suggestion["second_wikidata_id"], suggestion["second_portrait"], suggestion["second_profession"])]
+        sides = [(first, suggestion["first_wikidata_id"], suggestion["first_portrait"], suggestion["first_profession"], suggestion["first_source"]),
+                 (second, suggestion["second_wikidata_id"], suggestion["second_portrait"], suggestion["second_profession"], suggestion["show_source"] if suggestion["kind"] == CollaborationIdea.Kind.PODCAST else suggestion["second_source"])]
         if suggestion["kind"] not in (CollaborationIdea.Kind.BRAND, CollaborationIdea.Kind.PODCAST):
             sides.sort(key=lambda side: side[0].casefold())
         venue = " ".join(suggestion["debate_platform"].split()) if suggestion["kind"] == CollaborationIdea.Kind.DEBATE else ""
@@ -61,6 +61,7 @@ def _public_cards(limit=None, focus_key=""):
                 "key": suggestion["pairing_key"],
                 "topic_pending": bool(topic and topic not in CURATED_LABELS and not suggestion["public_approved"]),
                 "first_image": sides[0][2], "second_image": sides[1][2],
+                "first_source": sides[0][4], "second_source": sides[1][4],
                 "show_directory_id": suggestion["show_directory_id"],
                 "idea": "", "reasons": [], "has_pending_detail": False, "approved": False,
                 "latest": suggestion["created_at"], "supporters": set(),
@@ -77,6 +78,10 @@ def _public_cards(limit=None, focus_key=""):
             group["first_image"] = sides[0][2]
         if not group["second_image"] and sides[1][2]:
             group["second_image"] = sides[1][2]
+        if not group["first_source"] and sides[0][4]:
+            group["first_source"] = sides[0][4]
+        if not group["second_source"] and sides[1][4]:
+            group["second_source"] = sides[1][4]
         if not group["first_profession"] and sides[0][3]:
             group["first_profession"] = sides[0][3]
         if not group["second_profession"] and sides[1][3]:
@@ -106,10 +111,10 @@ def _public_cards(limit=None, focus_key=""):
 def collaboration_board(limit=24, query="", user=None, include_portraits=True, focus_key=""):
     query = " ".join(query.split()).casefold()
     if not query and not focus_key and limit == 24:
-        cards = caches["public_board"].get("cards-v2")
+        cards = caches["public_board"].get("cards-v3")
         if cards is None:
             cards = _public_cards(limit=24)
-            caches["public_board"].set("cards-v2", cards, 300)
+            caches["public_board"].set("cards-v3", cards, 300)
     else:
         cards = _public_cards(limit=None if query else limit, focus_key=focus_key)
     if query:
