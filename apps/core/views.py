@@ -791,17 +791,24 @@ def llms_txt(request):
     """Describe Kraftaa's public pages for assistants that consume llms.txt."""
     body = f"""# Kraftaa
 
-> Kraftaa helps creators and content teams turn long-form video into reviewed, captioned short-form clips.
+> Kraftaa brings fans, creators and brands together around ideas, introductions and video stories. Its motto is “Resonance over virality.”
 
-Kraftaa's AI-assisted workflow finds candidate moments in video and stream replays. People review the suggestions, choose clips, and approve production before export. The service does not promise views, audience growth, or income.
+Fans can propose artist pairings, show guests, debates, celebrity matchups and brand–creator ideas. Other members can view and back public proposals. These are suggestions, not confirmed collaborations or events. Kraftaa reviews promising pitches and may explore connecting the parties involved. Brands can submit campaign briefs; creators can present their work and discuss scope, fees, deliverables and usage rights. A separate AI-assisted clipping workflow helps people review candidate moments in long recordings and export chosen short clips. Kraftaa does not promise views, audience growth, or income.
 
 ## Public pages
-- [Home]({settings.KRAFTAA_PUBLIC_BASE_URL}/): Video clipping workflow and product overview.
-- [The mind behind Kraftaa]({settings.KRAFTAA_PUBLIC_BASE_URL}{reverse('about-kraftaa')}): The belief in clear briefs and credible commitments between brands and creators.
-- [Creator and Brand Hub]({settings.KRAFTAA_PUBLIC_BASE_URL}{reverse('hub:home')}): How Kraftaa supports creator and brand introductions.
-- [For brands]({settings.KRAFTAA_PUBLIC_BASE_URL}{reverse('hub:brands')}): Campaign briefs, profile review and creator matching.
+- [Home]({settings.KRAFTAA_PUBLIC_BASE_URL}/): Overview of community ideas, creator–brand connections and video clipping.
+- [Community pitches]({settings.KRAFTAA_PUBLIC_BASE_URL}{reverse('hub:public-collaboration-ideas')}): Public, member-suggested collaborations and matchups with member backing.
+- [Suggest an idea]({settings.KRAFTAA_PUBLIC_BASE_URL}{reverse('hub:collaboration-idea')}): Propose an artist pairing, show guest, debate, celebrity fight or brand–creator idea.
+- [Fan Room]({settings.KRAFTAA_PUBLIC_BASE_URL}{reverse('collab-clash-lab')}): Explore artists and what members are backing.
+- [Creator and Brand Hub]({settings.KRAFTAA_PUBLIC_BASE_URL}{reverse('hub:home')}): How introductions, briefs and agreed terms work.
+- [For creators]({settings.KRAFTAA_PUBLIC_BASE_URL}{reverse('hub:creators')}): Creator profiles and brand opportunities.
+- [For brands]({settings.KRAFTAA_PUBLIC_BASE_URL}{reverse('hub:brands')}): Campaign briefs and creator matching.
+- [Explore talent]({settings.KRAFTAA_PUBLIC_BASE_URL}{reverse('hub:artist-opportunities')}): Search artists and creators.
+- [Regulatory guide for Nigerian businesses]({settings.KRAFTAA_PUBLIC_BASE_URL}{reverse('hub:regulatory-guide')}): A source-linked starting map of regulators, rules and licensing routes; verify current requirements with regulators.
+- [Referral partners and Fan Scouts]({settings.KRAFTAA_PUBLIC_BASE_URL}{reverse('referrals:home')}): Programme terms and eligibility.
+- [Video clipping plans]({settings.KRAFTAA_PUBLIC_BASE_URL}{reverse('credits:pricing')}): Clip credit plans.
+- [The mind behind Kraftaa]({settings.KRAFTAA_PUBLIC_BASE_URL}{reverse('about-kraftaa')}): Founder vision and the belief in clear commitments.
 - [Creator partnerships]({settings.KRAFTAA_PUBLIC_BASE_URL}{reverse('creator-partnerships')}): Partnership routes for creators.
-- [Pricing]({settings.KRAFTAA_PUBLIC_BASE_URL}{reverse('credits:pricing')}): Clip credit plans.
 - [Privacy]({settings.KRAFTAA_PUBLIC_BASE_URL}{reverse('privacy-policy')}): Privacy practices.
 - [Terms]({settings.KRAFTAA_PUBLIC_BASE_URL}{reverse('terms-of-service')}): Service terms.
 - [Sitemap]({settings.KRAFTAA_PUBLIC_BASE_URL}/sitemap.xml): Indexable public pages.
@@ -822,9 +829,14 @@ def sitemap_xml(request):
         reverse("terms-of-service"),
         reverse("creator-partnerships"),
         reverse("referrals:home"),
+        reverse("hub:public-collaboration-ideas"),
+        reverse("hub:collaboration-idea"),
+        reverse("collab-clash-lab"),
         reverse("hub:home"),
         reverse("hub:creators"),
         reverse("hub:brands"),
+        reverse("hub:artist-opportunities"),
+        reverse("hub:regulatory-guide"),
         reverse("hub:partnership-agreement"),
         reverse("hub:partners"),
         reverse("hub:support"),

@@ -14,7 +14,7 @@ def navigation(request):
         "name": "Kraftaa",
         "url": f"{settings.KRAFTAA_PUBLIC_BASE_URL}/",
         "logo": f"{settings.KRAFTAA_PUBLIC_BASE_URL}/static/images/kraftaa-wordmark.png",
-        "description": "Kraftaa helps creators and teams turn long-form video into reviewed, captioned short-form clips.",
+        "description": "Kraftaa is a community and creator platform where fans pitch and back collaboration ideas, brands and creators explore clear partnerships, and video creators turn long recordings into short clips.",
         "sameAs": list(social_links.values()),
     }
     website = {

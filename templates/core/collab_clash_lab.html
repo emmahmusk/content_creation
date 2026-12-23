@@ -1,8 +1,9 @@
 {% extends "base.html" %}
 {% load static %}
 {% block title %}{% if snapshot.focus_artist_id %}{{ snapshot.catalog.artist.name }} Fan Room | Kraftaa{% else %}Fan Room | Kraftaa{% endif %}{% endblock %}
-{% block meta_description %}Explore documented artist credits, choose your Current favorite, and see which artists Kraftaa members are backing.{% endblock %}
-{% block meta_robots %}noindex,nofollow{% endblock %}
+{% block meta_description %}Explore artists in Kraftaa’s Fan Room, see who members are backing, and discover community ideas about collaborations and matchups.{% endblock %}
+{% block og_title %}Fan Room | Discover artists and fan-backed ideas | Kraftaa{% endblock %}
+{% block og_description %}Explore artists, see who members are backing and discover the ideas fans want to see happen.{% endblock %}
 {% block extra_head %}<link rel="stylesheet" href="{% static 'css/collab-clash-lab.css' %}?v=20261220q">{% endblock %}
 {% block body_class %}collab-lab-page{% endblock %}
 {% block content %}
