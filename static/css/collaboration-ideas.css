@@ -152,9 +152,10 @@
 .collaboration-debate-venue-copy>span{color:var(--collab-accent);font-size:10px;font-weight:700;letter-spacing:.15em}
 .collaboration-debate-venue-copy label{color:var(--collab-ink);font-size:clamp(18px,2vw,23px);font-weight:650;letter-spacing:-.035em;line-height:1.2}
 .collaboration-debate-venue-copy small{color:var(--collab-muted);font-size:12px;line-height:1.45}
+.collaboration-debate-stage-controls{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-bottom:7px}.collaboration-debate-stage-controls label{color:var(--collab-muted);font-size:11px;font-weight:650}.collaboration-debate-stage-controls select{width:auto;min-width:145px;max-width:190px;padding:7px 28px 7px 10px;border:1px solid var(--collab-line);border-radius:9px;background:var(--collab-panel);color:var(--collab-ink);font-size:12px;font-weight:650}.collaboration-debate-venue-search #id_debate_platform{width:100%}
 .collaboration-debate-venue-search .collaboration-results{top:calc(100% + 5px)}
 .collaboration-debate-venue-search .collaboration-results .collaboration-debate-results-heading{padding:9px 12px 4px;color:var(--collab-accent);font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
-@media(max-width:700px){.collaboration-debate-venue{grid-template-columns:1fr;gap:12px;padding:15px}.collaboration-debate-venue-copy label{font-size:19px}}
+@media(max-width:700px){.collaboration-debate-venue{grid-template-columns:1fr;gap:12px;padding:15px}.collaboration-debate-venue-copy label{font-size:19px}.collaboration-debate-stage-controls{justify-content:space-between}}
 
 .collaboration-debate-topic{display:grid;gap:16px;padding:20px;border:1px solid var(--collab-line);border-radius:17px;background:var(--collab-panel)}
 .collaboration-debate-topic[hidden]{display:none}

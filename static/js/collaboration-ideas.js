@@ -351,9 +351,10 @@
   });
   if(debateVenue&&debatePlatform&&debatePlatformId&&debatePlatformWikiId){
     const results=debateVenue.querySelector('.collaboration-results');
+    const stageSource=debateVenue.querySelector('[data-debate-stage-source]');
     const platforms=['YouTube Live','X Spaces','Instagram Live','TikTok Live','Twitch','Facebook Live'];
     let timer,controller;
-    const addChoice=(name,description,{appleId='',wikidataId='',artwork='',sourceUrl=''}={})=>{
+    const addChoice=(name,description,{appleId='',wikidataId='',artwork='',sourceUrl='',source=''}={})=>{
       const button=document.createElement('button');button.type='button';
       const title=document.createElement('strong');title.textContent=name;
       const detail=document.createElement('small');detail.textContent=description;
@@ -361,22 +362,25 @@
       button.append(title,detail);
       button.addEventListener('click',()=>{debatePlatform.value=name;debatePlatformId.value=appleId;debatePlatformWikiId.value=wikidataId;results.hidden=true;debatePlatform.focus();checkExistingPairing();});
       results.append(button);
-      if(sourceUrl){const link=document.createElement('a');link.className='collaboration-spotify-link';link.href=sourceUrl;link.target='_blank';link.rel='noopener noreferrer';link.textContent='View on Spotify ↗';results.append(link);}
+      if(sourceUrl){const link=document.createElement('a');link.className='collaboration-spotify-link';link.href=sourceUrl;link.target='_blank';link.rel='noopener noreferrer';link.textContent=`View on ${source} ↗`;results.append(link);}
     };
     const addHeading=(label)=>{const heading=document.createElement('p');heading.className='collaboration-debate-results-heading';heading.textContent=label;results.append(heading);};
     const showChoices=(query,places=[],shows=[],loading=false)=>{
       results.replaceChildren();
-      const platformMatches=platforms.filter(name=>!query||name.toLowerCase().includes(query.toLowerCase()));
-      if(platformMatches.length){addHeading('Live platforms');platformMatches.forEach(name=>addChoice(name,'Stream the debate live'));}
-      if(places.length){addHeading('Events and venues · Wikidata');places.forEach(place=>addChoice(place.name,place.description||'Wikidata record',{wikidataId:place.id}));}
-      if(shows.length){addHeading(shows[0].source==='Spotify'?'Podcasts and shows · Spotify':'Podcasts and shows · Apple Podcasts');shows.forEach(show=>addChoice(show.name,show.creator||'Podcast',{appleId:show.source==='Spotify'?'':show.id,artwork:show.artwork,sourceUrl:show.source==='Spotify'?show.url:''}));}
-      if(loading){const status=document.createElement('p');status.textContent='Searching events, venues and shows…';results.append(status);}
-      if(query.length>=2){addChoice(query,'Use the name you typed');}
+      const source=stageSource?.value||'wikidata';
+      if(source==='live'){
+        const matches=platforms.filter(name=>!query||name.toLowerCase().includes(query.toLowerCase()));
+        if(matches.length){addHeading('Live platforms');matches.forEach(name=>addChoice(name,'Stream the debate live'));}
+      }else if(source==='wikidata'&&places.length){addHeading('Events and venues · Wikidata');places.forEach(place=>addChoice(place.name,place.description||'Wikidata record',{wikidataId:place.id}));}
+      else {const label=source==='apple'?'Apple Podcasts':source==='spotify'?'Spotify':'YouTube';const matches=shows.filter(show=>show.source===label);if(matches.length){addHeading(`${label} shows and channels`);matches.forEach(show=>addChoice(show.name,show.creator||label,{appleId:source==='apple'?show.id:'',artwork:show.artwork||show.image?.url||'',sourceUrl:show.url||'',source:label}));}}
+      if(loading){const status=document.createElement('p');status.textContent=`Searching ${source==='wikidata'?'Wikidata events and venues':source==='live'?'live platforms':source==='apple'?'Apple Podcasts':source==='spotify'?'Spotify':'YouTube'}…`;results.append(status);}
+      if(query.length>=2)addChoice(query,'Use the name you typed');
       results.hidden=false;
     };
     debatePlatform.setAttribute('aria-autocomplete','list');
     debatePlatform.setAttribute('aria-controls',results.id);
     debatePlatform.addEventListener('focus',()=>showChoices(debatePlatform.value.trim()));
+    stageSource?.addEventListener('change',()=>{debatePlatformId.value='';debatePlatformWikiId.value='';debatePlatform.dispatchEvent(new Event('input',{bubbles:true}));});
     debatePlatform.addEventListener('input',()=>{
       checkExistingPairing();
       debatePlatformId.value='';debatePlatformWikiId.value='';clearTimeout(timer);controller?.abort();
@@ -388,7 +392,9 @@
           try{const response=await fetch(`${url}?q=${encodeURIComponent(query)}${source?`&source=${source}`:''}`,{signal:activeController.signal,headers:{Accept:'application/json'}});const data=await response.json();return response.ok?data.results||[]:[];}
           catch(error){return [];}
         };
-        const [places,shows]=await Promise.all([lookup(debatePlaceEndpoint),lookup(podcastEndpoint,'apple')]);
+        const source=stageSource?.value||'wikidata';
+        const [places,appleShows,spotifyShows,youtubeShows]=await Promise.all([source==='wikidata'?lookup(debatePlaceEndpoint):Promise.resolve([]),source==='apple'?lookup(podcastEndpoint,'apple'):Promise.resolve([]),source==='spotify'?lookup(podcastEndpoint,'spotify'):Promise.resolve([]),source==='youtube'?lookup(youtubeEndpoint):Promise.resolve([])]);
+        const shows=[...appleShows.map(item=>({...item,source:'Apple Podcasts'})),...spotifyShows.map(item=>({...item,source:'Spotify'})),...youtubeShows.map(item=>({...item,source:'YouTube'}))];
         if(debatePlatform.value.trim()===query&&!activeController.signal.aborted)showChoices(query,places,shows);
       },300);
     });

@@ -180,7 +180,7 @@ class CollaborationIdeaForm(forms.ModelForm):
             "twitch_channel_id": forms.HiddenInput,
             "is_youtube_show": forms.HiddenInput,
             "youtube_channel_id": forms.HiddenInput,
-            "debate_platform": forms.TextInput(attrs={"placeholder": "Search a platform, show, event or venue", "autocomplete": "off"}),
+            "debate_platform": forms.TextInput(attrs={"placeholder": "Search show, event or venue", "autocomplete": "off"}),
             "debate_platform_directory_id": forms.HiddenInput,
             "debate_platform_wikidata_id": forms.HiddenInput,
             "debate_topic": forms.TextInput(attrs={"placeholder": "Choose a theme or write a topic", "maxlength": "180", "autocomplete": "off"}),
