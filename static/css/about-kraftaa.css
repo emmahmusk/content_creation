@@ -50,9 +50,9 @@
 }
 .founder-intro{grid-area:intro}
 .founder-intro h2{margin:16px 0 22px}
-.founder-intro .founder-lead{font-size:clamp(18px,1.65vw,21px);line-height:1.6;color:var(--text-primary);margin:0}
+.founder-intro .founder-lead{max-width:62ch;font-size:clamp(18px,1.65vw,21px);line-height:1.6;color:var(--text-primary);margin:0;text-align:justify;text-align-last:left;hyphens:none;word-break:normal;overflow-wrap:normal;text-wrap:wrap}
 .founder-prose{grid-area:prose}
-.founder-prose>p{color:var(--text-secondary);font-size:16px;line-height:1.75;margin:20px 0 0;text-wrap:pretty}
+.founder-prose>p{max-width:68ch;color:var(--text-secondary);font-size:16px;line-height:1.75;margin:20px 0 0;text-align:justify;text-align-last:left;hyphens:none;word-break:normal;overflow-wrap:normal;text-wrap:wrap}
 
 /* The illustration stays beside the dedication, then leaves with the chapter. */
 .founder-illustration{
@@ -90,7 +90,7 @@
 @media(max-height:510px){.founder-illustration{position:relative;top:auto;max-width:100%}}
 .founder-margin-note{border-left:2px solid var(--founder-accent);padding:8px 0 8px 24px;margin-top:30px}
 .founder-margin-note span{font-size:9px;letter-spacing:.15em;color:var(--founder-accent);font-weight:600}
-.founder-margin-note p{font-family:Sora,sans-serif;font-size:clamp(20px,2vw,25px);line-height:1.4;margin:12px 0 16px}
+.founder-margin-note p{font-family:Sora,sans-serif;font-size:clamp(20px,2vw,25px);line-height:1.4;margin:12px 0 16px;text-align:justify;text-align-last:left;hyphens:none;word-break:normal;overflow-wrap:normal;text-wrap:wrap}
 .founder-signature{font-size:15px;font-weight:600}
 .founder-margin-note small{color:var(--text-secondary);margin-left:8px;font-weight:400}
 .founder-belief{padding:55px clamp(24px,4vw,55px);background:var(--layer);color:var(--text-primary);border-radius:4px;scroll-margin-top:100px}.founder-belief .founder-eyebrow,.founder-belief h2 em{color:var(--accent)}.founder-belief-heading h2{margin-top:18px}.founder-belief-heading>p{color:var(--text-secondary);font-size:15px}.founder-principles{display:grid;grid-template-columns:repeat(3,1fr);gap:35px;margin:38px 0 26px}.founder-principles article{border-top:1px solid var(--rule);padding-top:20px}.founder-principles article>span{font-size:11px;color:var(--accent)}.founder-principles h3{font-size:21px;letter-spacing:-.04em;margin:15px 0 12px;color:var(--text-primary)}.founder-principles p{font-size:14px;line-height:1.8;color:var(--text-secondary);margin:0}.founder-text-link{display:inline-flex;gap:20px;padding:10px 0;border-bottom:1px solid var(--rule);font-size:12px;font-weight:600;color:var(--text-primary)}

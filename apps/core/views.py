@@ -839,8 +839,9 @@ def sitemap_xml(request):
         reverse("hub:regulatory-guide"),
         reverse("hub:partnership-agreement"),
         reverse("hub:partners"),
-        reverse("hub:support"),
     )
+    if settings.KRAFTAA_SUPPORT_VISIBLE:
+        urls += (reverse("hub:support"),)
     entries = "".join(
         f"<url><loc>{settings.KRAFTAA_PUBLIC_BASE_URL}{path}</loc></url>"
         for path in urls

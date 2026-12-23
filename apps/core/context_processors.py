@@ -30,6 +30,7 @@ def navigation(request):
     ).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
     context = {
         "public_base_url": settings.KRAFTAA_PUBLIC_BASE_URL,
+        "kraftaa_support_visible": settings.KRAFTAA_SUPPORT_VISIBLE,
         "kraftaa_social_links": social_links,
         "kraftaa_identity_schema": identity_schema,
         "collab_lab_available": True,
