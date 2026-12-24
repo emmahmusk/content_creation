@@ -457,6 +457,19 @@ def collaboration_idea(request):
                 data["second_profession"] = form.cleaned_data["second_profession"]
                 data["first_portrait"] = form.cleaned_data["first_portrait"]
                 data["second_portrait"] = form.cleaned_data["second_portrait"]
+                from .collaboration_images import CollaborationImageError, resolve_side_image
+                try:
+                    data["first_portrait"] = resolve_side_image(data, "first") or form.cleaned_data["first_portrait"]
+                    data["second_portrait"] = resolve_side_image(data, "second") or form.cleaned_data["second_portrait"]
+                except CollaborationImageError:
+                    form.add_error(None, "We found artwork for this pairing but could not save it safely. Please try again shortly.")
+                    data = None
+                if data is None:
+                    return render(request, "hub/collaboration_idea.html", {
+                        "form": form, "youtube_search_enabled": bool(os.getenv("YOUTUBE_DATA_API_KEY", "").strip()),
+                        "reason_groups": REASON_GROUPS, "debate_topic_groups": TOPIC_GROUPS,
+                        "selected_reasons": request.POST.getlist("reasons"), "duplicate_key": duplicate_key,
+                    }, status=503)
                 data["reason_keys"] = form.cleaned_data["reasons"]
                 data["idea_detail"] = form.cleaned_data["idea_detail"]
                 idea, _ = CollaborationIdea.objects.get_or_create(request_key=key, defaults={**data,
@@ -549,6 +562,8 @@ def collaboration_idea_received(request):
     show_artwork = ""
     show_source_url = ""
     if idea:
+        first_artwork = idea.first_portrait.get("url", "") if isinstance(idea.first_portrait, dict) else ""
+        show_artwork = idea.second_portrait.get("url", "") if isinstance(idea.second_portrait, dict) else ""
         if idea.first_portrait and idea.first_wikidata_id:
             portraits[idea.first_wikidata_id] = idea.first_portrait
         if idea.second_portrait and idea.second_wikidata_id:
@@ -565,7 +580,7 @@ def collaboration_idea_received(request):
         if idea.second_wikidata_id in portraits and not idea.second_portrait:
             idea.second_portrait = portraits[idea.second_wikidata_id]
             idea.save(update_fields=["second_portrait"])
-        if idea.first_source == "spotify":
+        if idea.first_source == "spotify" and not first_artwork:
             try:
                 exact = next((row for row in search_spotify(idea.first_name, "artist")
                               if row["name"].casefold() == idea.first_name.casefold()), None)
@@ -583,7 +598,7 @@ def collaboration_idea_received(request):
             except YouTubeUnavailable:
                 pass
         if idea.kind != CollaborationIdea.Kind.PODCAST:
-            if idea.second_source == "spotify":
+            if idea.second_source == "spotify" and not show_artwork:
                 try:
                     exact = next((row for row in search_spotify(idea.second_name, "artist")
                                   if row["name"].casefold() == idea.second_name.casefold()), None)
@@ -599,7 +614,6 @@ def collaboration_idea_received(request):
                 except YouTubeUnavailable:
                     pass
         if idea.kind == CollaborationIdea.Kind.PODCAST:
-            show_artwork = idea.second_portrait.get("url", "") if idea.second_portrait else ""
             try:
                 if not show_artwork and idea.is_twitch_stream and idea.twitch_channel_id:
                     show_artwork = lookup_twitch_channel_artwork(idea.twitch_channel_id)

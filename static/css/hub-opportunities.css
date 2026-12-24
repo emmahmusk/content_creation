@@ -7,7 +7,9 @@
 .hub-page .talent-search-intro h1{margin:0;color:var(--text-primary);font:600 clamp(35px,4.2vw,58px)/1.05 Sora,sans-serif;letter-spacing:-.055em}
 .talent-search-intro p:last-child{margin:10px 0 0;color:var(--text-secondary);font-size:clamp(13px,1.25vw,16px);line-height:1.5}
 .talent-search-intro>svg{flex:none;width:72px;height:72px;padding:18px;border:1px solid color-mix(in srgb,var(--accent) 38%,var(--rule));border-radius:22px;background:color-mix(in srgb,var(--accent) 10%,var(--canvas));color:var(--accent);box-shadow:0 15px 35px color-mix(in srgb,var(--accent) 12%,transparent)}
-.artist-discovery-path{display:grid;grid-template-columns:minmax(230px,.65fr) minmax(0,1.35fr);gap:clamp(20px,3vw,42px);align-items:center;margin-top:22px;padding:clamp(20px,2.7vw,32px);border:1px solid var(--rule);border-radius:22px;background:var(--layer)}
+.artist-opportunities-page{--discovery-section-gap:clamp(32px,3vw,44px)}
+.artist-discovery-path{display:grid;grid-template-columns:minmax(230px,.65fr) minmax(0,1.35fr);gap:clamp(20px,3vw,42px);align-items:center;margin-top:var(--discovery-section-gap);padding:clamp(20px,2.7vw,32px);border:1px solid var(--rule);border-radius:22px;background:var(--layer)}
+.artist-discovery-path+.hub-panel{margin-top:var(--discovery-section-gap)}
 .artist-discovery-path-heading .hub-kicker{margin:0 0 8px}
 .hub-page .artist-discovery-path-heading h2{margin:0;color:var(--text-primary);font:600 clamp(25px,2.65vw,36px)/1.1 Sora,sans-serif;letter-spacing:-.05em}
 .artist-discovery-path-heading>p:last-child{margin:10px 0 0;color:var(--text-secondary);font-size:13px;line-height:1.5}
