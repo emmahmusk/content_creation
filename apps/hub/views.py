@@ -19,7 +19,7 @@ from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
 
-from .forms import BrandBriefForm, BrandTalentInterestForm, CreatorProfileForm
+from .forms import BrandBriefForm, BrandTalentInterestForm, CreatorProfileForm, CreatorSocialHandleFormSet
 from .discovery import CATEGORIES, DiscoveryUnavailable, search_people, search_collaboration_entities, search_debate_places, wikidata_portrait
 from .models import ArtistOpportunity, BrandBrief, BrandTalentInterest, CreatorProfile, Industry
 from .services import community_settings
@@ -160,17 +160,46 @@ def creator_profile(request):
     profile = CreatorProfile.objects.filter(user=request.user).first()
     form = CreatorProfileForm(request.POST if request.method == "POST" else None, instance=profile,
         initial={"display_name": request.user.get_full_name() or request.user.get_username()})
-    if request.method == "POST" and form.is_valid():
-        profile = form.save(commit=False)
-        profile.user = request.user
-        profile.consented_at = timezone.now()
-        profile.status = CreatorProfile.Status.PENDING
-        profile.save()
-        messages.success(request, "Your creator profile is saved for review. We’ll assess relevant brand opportunities against your interests and audience.")
-        return redirect("hub:creators")
+    social_posted = request.method == "POST" and any(key.startswith("social-") for key in request.POST)
+    social_formset = CreatorSocialHandleFormSet(
+        request.POST if social_posted else None,
+        queryset=request.user.social_handles.all(),
+        prefix="social",
+    )
+    if request.method == "POST":
+        profile_valid = form.is_valid()
+        socials_valid = not social_posted or social_formset.is_valid()
+        if profile_valid and socials_valid:
+            active_socials = (
+                [row for row in social_formset.forms if row.cleaned_data and not row.cleaned_data.get("DELETE")]
+                if social_posted else list(request.user.social_handles.all())
+            )
+            if not form.cleaned_data["portfolio_url"] and not active_socials:
+                form.add_error("portfolio_url", "Add a portfolio link or at least one public social profile.")
+            else:
+                with transaction.atomic():
+                    profile = form.save(commit=False)
+                    profile.user = request.user
+                    profile.consented_at = timezone.now()
+                    profile.status = CreatorProfile.Status.PENDING
+                    profile.save()
+                    if social_posted:
+                        changed_handles = social_formset.save(commit=False)
+                        for item in social_formset.deleted_objects:
+                            item.delete()
+                        for item in changed_handles:
+                            item.user = request.user
+                            if item.pk:
+                                item.hub_verified = False
+                                item.hub_verified_at = None
+                                item.hub_verified_by = None
+                            item.save()
+                messages.success(request, "Your creator profile is saved for review. We’ll assess relevant brand opportunities against your interests and audience.")
+                return redirect("hub:creators")
     social_handles = request.user.social_handles.all()
     return render(request, "hub/creator_profile.html", {
         "form": form,
+        "social_formset": social_formset,
         "profile": profile,
         "social_handles": social_handles,
         "has_verified_social_profile": social_handles.filter(hub_verified=True).exists(),

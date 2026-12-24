@@ -3,7 +3,9 @@ from urllib.parse import urlsplit
 
 from django import forms
 from django.core import signing
+from django.forms import BaseModelFormSet, modelformset_factory
 
+from apps.accounts.models import SocialHandle
 from .models import BrandBrief, BrandTalentInterest, CreatorProfile, Industry
 
 
@@ -13,14 +15,63 @@ class InterestField(forms.MultipleChoiceField):
 
 
 class CreatorProfileForm(forms.ModelForm):
-    interests = InterestField(label="Your content interests")
+    interests = InterestField(label="Content interests")
     consent = forms.BooleanField(label="I want Kraftaa to consider my profile for relevant brand introductions and contact me about suitable briefs.")
 
     class Meta:
         model = CreatorProfile
         fields = ("display_name", "portfolio_url", "interests", "audience", "about", "accepting_briefs")
-        labels = {"portfolio_url": "Portfolio or creator profile URL", "audience": "Tell us about your audience", "about": "What do you create?"}
-        widgets = {"about": forms.Textarea(attrs={"rows": 4})}
+        labels = {
+            "display_name": "Creator name",
+            "portfolio_url": "Portfolio link (optional)",
+            "audience": "Who follows your work? (optional)",
+            "about": "What do you create?",
+            "accepting_briefs": "I’m open to relevant brand briefs",
+        }
+        widgets = {
+            "display_name": forms.TextInput(attrs={"autocomplete": "name", "placeholder": "The name people know you by"}),
+            "portfolio_url": forms.URLInput(attrs={"placeholder": "https://instagram.com/yourname", "inputmode": "url"}),
+            "audience": forms.TextInput(attrs={"placeholder": "e.g. Nigerian music fans, mostly in Lagos"}),
+            "about": forms.Textarea(attrs={"rows": 3, "placeholder": "A sentence or two about your content and style"}),
+        }
+
+
+class CreatorSocialHandleForm(forms.ModelForm):
+    class Meta:
+        model = SocialHandle
+        fields = ("platform", "handle")
+        labels = {"handle": "Handle or profile link"}
+        widgets = {"handle": forms.TextInput(attrs={"placeholder": "@yourhandle or profile URL", "autocomplete": "off"})}
+
+
+class BaseCreatorSocialHandleFormSet(BaseModelFormSet):
+    def add_fields(self, form, index):
+        super().add_fields(form, index)
+        form.fields[self.model._meta.pk.name].queryset = self.get_queryset()
+
+    def clean(self):
+        super().clean()
+        if any(self.errors):
+            return
+        seen = set()
+        for form in self.forms:
+            if not form.cleaned_data or form.cleaned_data.get("DELETE"):
+                continue
+            platform = form.cleaned_data.get("platform")
+            if platform in seen:
+                form.add_error("platform", "Choose each platform only once.")
+            seen.add(platform)
+
+
+CreatorSocialHandleFormSet = modelformset_factory(
+    SocialHandle,
+    form=CreatorSocialHandleForm,
+    formset=BaseCreatorSocialHandleFormSet,
+    extra=1,
+    can_delete=True,
+    max_num=len(SocialHandle.Platform.choices),
+    validate_max=True,
+)
 
 
 class BrandBriefForm(forms.ModelForm):

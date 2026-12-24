@@ -1,46 +1,108 @@
 {% extends 'hub/base.html' %}
 {% load static %}
-{% block title %}Your creator interest profile | Kraftaa{% endblock %}
-{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/hub-creator-profile.css' %}?v=1">{% endblock %}
+{% block title %}Your creator profile | Kraftaa{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/hub-creator-profile.css' %}?v=3">{% endblock %}
 {% block content %}
 <div class="hub-shell creator-profile-page">
   <section class="creator-profile-intro" aria-labelledby="creator-profile-title">
     <div class="creator-profile-intro-copy">
-      <p class="hub-kicker">YOUR CREATOR INTEREST PROFILE</p>
-      <h1 id="creator-profile-title">Help the right brands<br><em>find their fit.</em></h1>
-      <p>Tell us about your content, audience and work. Our team reviews profiles before including them in interest-based shortlists.</p>
+      <p class="hub-kicker">CREATOR PROFILE</p>
+      <h1 id="creator-profile-title">Show your work.<br><em>Make the right connection.</em></h1>
+      <p>A few details help us understand what you make and which brand opportunities might fit.</p>
       <a class="creator-profile-back" href="{% url 'hub:creators' %}">← Back to creator opportunities</a>
     </div>
     <aside class="creator-profile-verification">
       <span class="creator-profile-verification-icon" aria-hidden="true">✦</span>
       <div>
-        <strong>{% if has_verified_social_profile %}Social profile verified{% elif social_handles %}Social profile review needed{% else %}Add a social profile{% endif %}</strong>
-        <p>{% if has_verified_social_profile %}At least one of your public profiles is Kraftaa-verified and can qualify you for brand shortlists.{% elif social_handles %}You need at least one Kraftaa-verified public profile before we can recommend you to a brand.{% else %}Add a public TikTok, Instagram, X, YouTube or other social profile to your{% endif %}{% if not has_verified_social_profile %} <a href="{% url 'profile' %}">Kraftaa account profile</a>. Our team checks submitted profiles before marking them verified.{% endif %}</p>
+        <strong>{% if has_verified_social_profile %}Social profile verified{% elif social_handles %}Social profile awaiting review{% else %}Connect a public profile{% endif %}</strong>
+        <p>{% if has_verified_social_profile %}Your verified public profile can support relevant brand introductions.{% else %}<a href="#creator-social-profiles">Add your public profiles below</a> without leaving this page. We review them before recommending you to a brand.{% endif %}</p>
       </div>
     </aside>
   </section>
+
   <section class="creator-profile-form-section" aria-labelledby="creator-profile-form-title">
     <div class="creator-profile-form-heading">
-      <div><p class="hub-kicker">THE DETAILS</p><h2 id="creator-profile-form-title">Show us what you make.</h2></div>
-      <p>Only you and authorized Kraftaa staff can view this profile. We discuss any campaign introduction with you first.</p>
+      <div><p class="hub-kicker">YOUR DETAILS</p><h2 id="creator-profile-form-title">Create your introduction.</h2></div>
+      <p>Only you and the Kraftaa team can view this profile. We’ll speak with you before any introduction.</p>
     </div>
     <form class="creator-profile-form" method="post" novalidate>
-      {% csrf_token %}{{ form.non_field_errors }}
-      <div class="creator-profile-fields">
-        {% for field in form %}
-        <div class="creator-profile-field creator-profile-field--{{ field.name }}">
-          {% if field.name == 'interests' %}
-            <fieldset><legend>{{ field.label }}</legend><p class="creator-profile-field-hint">Choose the categories your work naturally fits.</p>{{ field }}</fieldset>{{ field.errors }}
-          {% elif field.name == 'consent' or field.name == 'accepting_briefs' %}
-            <div class="creator-profile-check">{{ field }}{{ field.label_tag }}</div>{{ field.errors }}
-          {% else %}
-            {{ field.label_tag }}{{ field }}{{ field.errors }}
-          {% endif %}
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+
+      <div class="creator-profile-step">
+        <div class="creator-profile-step-heading"><span class="creator-profile-step-number">01</span><div><h3>The essentials</h3><p>Your name and where people can see your work.</p></div></div>
+        <div class="creator-profile-grid">
+          <div class="creator-profile-field">
+            {{ form.display_name.label_tag }}{{ form.display_name }}{{ form.display_name.errors }}
+          </div>
+          <div class="creator-profile-field">
+            {{ form.portfolio_url.label_tag }}{{ form.portfolio_url }}
+            <p class="creator-profile-field-hint">Skip this if you add a social profile below.</p>
+            {{ form.portfolio_url.errors }}
+          </div>
         </div>
-        {% endfor %}
+        <div class="creator-profile-social" id="creator-social-profiles" data-max-profiles="{{ social_formset.max_num }}">
+          <div class="creator-profile-social-heading"><div><h4>Public profiles</h4><p>Instagram, YouTube, TikTok and other channels can each show your work. Add as many as you use.</p></div><span>NO PLATFORM SIGN-IN NEEDED</span></div>
+          {{ social_formset.management_form }}
+          {{ social_formset.non_form_errors }}
+          <div class="creator-profile-social-list" data-social-list>
+            {% for social in social_formset %}
+            <div class="creator-profile-social-row" data-social-row>
+              {{ social.id }}
+              <div class="creator-profile-field">{{ social.platform.label_tag }}{{ social.platform }}{{ social.platform.errors }}</div>
+              <div class="creator-profile-field">{{ social.handle.label_tag }}{{ social.handle }}{{ social.handle.errors }}</div>
+              <label class="creator-profile-social-remove">{{ social.DELETE }}<span>Remove</span></label>
+            </div>
+            {% endfor %}
+          </div>
+          <template id="creator-social-empty-row">
+            <div class="creator-profile-social-row" data-social-row>
+              {{ social_formset.empty_form.id }}
+              <div class="creator-profile-field">{{ social_formset.empty_form.platform.label_tag }}{{ social_formset.empty_form.platform }}</div>
+              <div class="creator-profile-field">{{ social_formset.empty_form.handle.label_tag }}{{ social_formset.empty_form.handle }}</div>
+              <label class="creator-profile-social-remove">{{ social_formset.empty_form.DELETE }}<span>Remove</span></label>
+            </div>
+          </template>
+          <button class="creator-profile-add-social" type="button" data-add-social>+ Add another profile</button>
+        </div>
       </div>
-      <div class="creator-profile-form-footer"><p>Review your details before sending them to Kraftaa.</p><button class="hub-button" type="submit">Save profile for review ↗</button></div>
+
+      <details class="creator-profile-interests" {% if form.interests.errors %}open{% endif %}>
+        <summary id="creator-profile-interests-heading">
+          <span class="creator-profile-step-number">02</span>
+          <span class="creator-profile-interests-title"><strong>Content interests</strong><small>Choose at least one space your work naturally fits.</small></span>
+          <span class="creator-profile-interests-toggle" aria-hidden="true"></span>
+        </summary>
+        <div class="creator-profile-interests-body">
+          <fieldset aria-labelledby="creator-profile-interests-heading">
+            <legend class="creator-profile-sr-only">Content interests</legend>
+            {{ form.interests }}
+          </fieldset>
+        </div>
+      </details>
+      {{ form.interests.errors }}
+
+      <div class="creator-profile-step creator-profile-step--last">
+        <div class="creator-profile-step-heading"><span class="creator-profile-step-number">03</span><div><h3>Your work, in a sentence</h3><p>Tell us what you make. You can add audience details later.</p></div></div>
+        <div class="creator-profile-grid creator-profile-grid--story">
+          <div class="creator-profile-field">
+            {{ form.audience.label_tag }}{{ form.audience }}
+            <p class="creator-profile-field-hint">Who they are or where they’re based, if you know.</p>
+            {{ form.audience.errors }}
+          </div>
+          <div class="creator-profile-field">
+            {{ form.about.label_tag }}{{ form.about }}{{ form.about.errors }}
+          </div>
+        </div>
+      </div>
+
+      <div class="creator-profile-permissions">
+        <div class="creator-profile-check">{{ form.accepting_briefs }}{{ form.accepting_briefs.label_tag }}</div>{{ form.accepting_briefs.errors }}
+        <div class="creator-profile-check creator-profile-check--consent">{{ form.consent }}{{ form.consent.label_tag }}</div>{{ form.consent.errors }}
+      </div>
+      <div class="creator-profile-form-footer"><p>You can update these details whenever your work changes.</p><button class="hub-button" type="submit">Save creator profile ↗</button></div>
     </form>
   </section>
 </div>
+<script src="{% static 'js/hub-creator-profile.js' %}?v=1" defer></script>
 {% endblock %}

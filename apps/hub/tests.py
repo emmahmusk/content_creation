@@ -184,7 +184,75 @@ class HubTests(TestCase):
         for extra in ({"interests": ["invented-industry"]}, {"interests": []}, {"portfolio_url": "javascript:alert(1)"}):
             response = self.client.post(reverse("hub:creator-profile"), self.creator_payload(**extra))
             self.assertEqual(response.status_code, 400)
+            if "interests" in extra:
+                self.assertContains(response, '<details class="creator-profile-interests" open>', status_code=400)
         self.assertFalse(CreatorProfile.objects.exists())
+
+    def test_creator_can_save_three_social_portfolios_without_standalone_link(self):
+        self.client.force_login(self.owner)
+        payload = self.creator_payload(portfolio_url="", audience="") | {
+            "social-TOTAL_FORMS": "3", "social-INITIAL_FORMS": "0",
+            "social-MIN_NUM_FORMS": "0", "social-MAX_NUM_FORMS": "7",
+            "social-0-platform": "instagram", "social-0-handle": "@motorstories",
+            "social-1-platform": "youtube", "social-1-handle": "https://youtube.com/@motorstories",
+            "social-2-platform": "tiktok", "social-2-handle": "@motorstories",
+        }
+        response = self.client.post(reverse("hub:creator-profile"), payload)
+        self.assertRedirects(response, reverse("hub:creators"))
+        self.assertEqual(CreatorProfile.objects.get(user=self.owner).portfolio_url, "")
+        self.assertEqual(CreatorProfile.objects.get(user=self.owner).audience, "")
+        self.assertEqual(self.owner.social_handles.count(), 3)
+        self.assertEqual(set(self.owner.social_handles.values_list("platform", flat=True)), {"instagram", "youtube", "tiktok"})
+
+    def test_creator_social_profiles_validate_together_and_editing_resets_verification(self):
+        social = SocialHandle.objects.create(user=self.owner, platform="instagram", handle="@old", hub_verified=True)
+        self.client.force_login(self.owner)
+        payload = self.creator_payload(portfolio_url="") | {
+            "social-TOTAL_FORMS": "2", "social-INITIAL_FORMS": "1",
+            "social-MIN_NUM_FORMS": "0", "social-MAX_NUM_FORMS": "7",
+            "social-0-id": str(social.pk), "social-0-platform": "instagram", "social-0-handle": "@new",
+            "social-1-platform": "instagram", "social-1-handle": "@duplicate",
+        }
+        response = self.client.post(reverse("hub:creator-profile"), payload)
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(CreatorProfile.objects.exists())
+        social.refresh_from_db()
+        self.assertEqual(social.handle, "@old")
+        payload["social-1-platform"] = "youtube"
+        response = self.client.post(reverse("hub:creator-profile"), payload)
+        self.assertRedirects(response, reverse("hub:creators"))
+        social.refresh_from_db()
+        self.assertEqual(social.handle, "@new")
+        self.assertFalse(social.hub_verified)
+        self.assertEqual(self.owner.social_handles.count(), 2)
+
+    def test_creator_needs_a_work_link_or_active_social_profile(self):
+        self.client.force_login(self.owner)
+        response = self.client.post(reverse("hub:creator-profile"), self.creator_payload(portfolio_url=""))
+        self.assertEqual(response.status_code, 400)
+        self.assertContains(response, "Add a portfolio link or at least one public social profile.", status_code=400)
+        self.assertFalse(CreatorProfile.objects.exists())
+
+    def test_creator_cannot_remove_last_work_link_or_edit_another_users_social(self):
+        own = SocialHandle.objects.create(user=self.owner, platform="instagram", handle="@own")
+        other = SocialHandle.objects.create(user=self.other, platform="youtube", handle="@other")
+        self.client.force_login(self.owner)
+        payload = self.creator_payload(portfolio_url="") | {
+            "social-TOTAL_FORMS": "1", "social-INITIAL_FORMS": "1",
+            "social-MIN_NUM_FORMS": "0", "social-MAX_NUM_FORMS": "7",
+            "social-0-id": str(own.pk), "social-0-platform": "instagram", "social-0-handle": "@own",
+            "social-0-DELETE": "on",
+        }
+        response = self.client.post(reverse("hub:creator-profile"), payload)
+        self.assertEqual(response.status_code, 400)
+        self.assertTrue(SocialHandle.objects.filter(pk=own.pk).exists())
+        payload["social-0-id"] = str(other.pk)
+        payload.pop("social-0-DELETE")
+        payload["social-0-handle"] = "@tampered"
+        response = self.client.post(reverse("hub:creator-profile"), payload)
+        self.assertEqual(response.status_code, 400)
+        other.refresh_from_db()
+        self.assertEqual(other.handle, "@other")
 
     def test_brand_brief_can_be_submitted_publicly_and_replayed_without_duplicates(self):
         payload = self.brief_payload()

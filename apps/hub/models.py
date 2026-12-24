@@ -144,9 +144,9 @@ class CreatorProfile(models.Model):
 
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="brand_hub_profile")
     display_name = models.CharField(max_length=120)
-    portfolio_url = models.URLField(max_length=500)
+    portfolio_url = models.URLField(max_length=500, blank=True)
     interests = models.JSONField(default=list, validators=[validate_interests])
-    audience = models.CharField(max_length=300, help_text="Who you reach, including relevant locations and languages.")
+    audience = models.CharField(max_length=300, blank=True, help_text="Who you reach, including relevant locations and languages.")
     about = models.TextField(max_length=1500)
     accepting_briefs = models.BooleanField(default=True)
     consented_at = models.DateTimeField()
