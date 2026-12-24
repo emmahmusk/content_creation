@@ -154,6 +154,24 @@ class CollaborationIdeaFlowTests(TestCase):
         self.assertTrue(idea.first_portrait["url"].endswith("first.jpg"))
         self.assertTrue(idea.second_portrait["url"].endswith("second.jpg"))
 
+    @patch("apps.hub.management.commands.backfill_collaboration_portraits.resolve_side_image")
+    def test_backfill_updates_older_board_idea_without_replacing_existing_art(self, resolve):
+        existing = {"url": "https://res.cloudinary.com/demo/image/upload/first.jpg", "public_id": "first"}
+        idea = CollaborationIdea.objects.create(
+            kind="fight", first_name="Anthony Joshua", second_name="Jake Paul",
+            second_source="youtube", second_youtube_channel_id="UC1234567890123456789012",
+            first_portrait=existing, idea="A fight", contact_name="A fan",
+            email="fan@example.com", consented_at=timezone.now(),
+            share_publicly=True, public_preview=True,
+        )
+        resolve.return_value = {"url": "https://res.cloudinary.com/demo/image/upload/second.jpg", "public_id": "second"}
+        call_command("backfill_collaboration_portraits")
+        idea.refresh_from_db()
+        self.assertEqual(idea.first_portrait, existing)
+        self.assertEqual(idea.second_portrait, resolve.return_value)
+        board = self.client.get(reverse("hub:public-collaboration-ideas"))
+        self.assertContains(board, "https://res.cloudinary.com/demo/image/upload/second.jpg")
+
     def test_brand_pairing_and_rate_limit(self):
         url = reverse("hub:collaboration-idea")
         self.assertEqual(self.client.post(url, self.payload(kind="brand", first_name="A brand")).status_code, 302)
