@@ -30,6 +30,8 @@ from apps.core.models import CollabMemberVote
 
 @require_GET
 def regulatory_guide(request):
+    from .usage_metrics import increment
+    increment("regulatory_guide")
     return render(request, "hub/regulatory_guide.html", {"regulatory_catalog": regulatory_catalog()})
 
 
@@ -432,6 +434,8 @@ def collaboration_idea(request):
     from .debate_topics import TOPIC_GROUPS
     from .models import CollaborationIdea
     from .public_collaborations import existing_public_pairing_key
+    from .usage_metrics import increment
+    increment("collaboration_pitches")
     requested_kind = request.GET.get("kind")
     initial = {"request_key": uuid.uuid4(), "kind": requested_kind if requested_kind in CollaborationIdea.Kind.values else CollaborationIdea.Kind.ARTISTS}
     if request.user.is_authenticated:
@@ -486,6 +490,20 @@ def collaboration_idea(request):
         "selected_reasons": request.POST.getlist("reasons") if request.method == "POST" else [],
         "duplicate_key": duplicate_key,
     }, status=409 if duplicate_key else 400 if request.method == "POST" else 200)
+
+
+@login_required
+@require_GET
+def usage_stats(request):
+    if not request.user.is_staff:
+        raise Http404
+    from django.contrib.auth import get_user_model
+    from .usage_metrics import total
+    return render(request, "hub/usage_stats.html", {
+        "pitch_hits": total("collaboration_pitches"),
+        "registrations": get_user_model().objects.count(),
+        "guide_visits": total("regulatory_guide"),
+    })
 
 
 @login_required

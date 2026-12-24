@@ -298,6 +298,20 @@ class PublicBoardCacheEntry(models.Model):
         db_table = "hub_public_board_cache"
 
 
+class HubUsageMetric(models.Model):
+    """Durable aggregate counters for the first internal usage dashboard."""
+
+    key = models.SlugField(max_length=48, unique=True)
+    count = models.PositiveBigIntegerField(default=0)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ("key",)
+
+    def __str__(self):
+        return f"{self.key}: {self.count}"
+
+
 class CollaborationShareVisit(models.Model):
     """One visit per browser and day from a public idea share link."""
 

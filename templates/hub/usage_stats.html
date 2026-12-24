@@ -1,0 +1,14 @@
+{% extends "hub/base.html" %}
+{% block title %}Kraftaa usage stats{% endblock %}
+{% block content %}
+<div class="hub-shell hub-page usage-stats-page">
+  <section class="hub-hero">
+    <div><p class="hub-kicker">INTERNAL DASHBOARD</p><h1>Usage <em>at a glance.</em></h1><p class="hub-lead">Basic platform activity totals.</p></div>
+  </section>
+  <section class="hub-benefit-grid" aria-label="Platform usage totals">
+    <article class="hub-panel"><p class="hub-kicker">COLLABORATION IDEAS</p><h2>{{ pitch_hits }}</h2><p>Requests to the collaboration pitch page, including page views and submissions.</p></article>
+    <article class="hub-panel"><p class="hub-kicker">REGISTERED USERS</p><h2>{{ registrations }}</h2><p>Total user accounts currently registered on Kraftaa.</p></article>
+    <article class="hub-panel"><p class="hub-kicker">REGULATORY GUIDE</p><h2>{{ guide_visits }}</h2><p>Visits to the Business Regulatory Guide page.</p></article>
+  </section>
+</div>
+{% endblock %}

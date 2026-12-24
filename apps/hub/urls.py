@@ -4,6 +4,7 @@ from . import views
 
 app_name = "hub"
 urlpatterns = [
+    path("internal/stats/", views.usage_stats, name="usage-stats"),
     path("brands/regulatory-guide/", views.regulatory_guide, name="regulatory-guide"),
     path("brands/regulatory-guide/map/", views.regulatory_guide_map, name="regulatory-guide-map"),
     path("brands/regulatory-guide/insight/", views.regulatory_guide_insight, name="regulatory-guide-insight"),
