@@ -13,6 +13,7 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument("--limit", type=int, default=None, help="Process at most this many incomplete ideas.")
+        parser.add_argument("--verbose", action="store_true", help="List unresolved idea IDs and source identifiers.")
 
     def handle(self, *args, **options):
         ideas = CollaborationIdea.objects.filter(Q(first_portrait={}) | Q(second_portrait={})).order_by("-created_at")
@@ -35,6 +36,13 @@ class Command(BaseCommand):
                     fields.append(f"{side}_portrait")
                 else:
                     unresolved += 1
+                    if options["verbose"]:
+                        source = idea.show_source if side == "second" and idea.kind == CollaborationIdea.Kind.PODCAST else getattr(idea, f"{side}_source")
+                        self.stdout.write(
+                            f"Unresolved idea {idea.pk}, {side}: source={source or 'wikidata'}, "
+                            f"wikidata_id={getattr(idea, f'{side}_wikidata_id') or '-'}, "
+                            f"youtube_id={getattr(idea, f'{side}_youtube_channel_id') or '-'}"
+                        )
             if fields:
                 idea.save(update_fields=fields)
                 updated += 1

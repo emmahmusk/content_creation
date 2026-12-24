@@ -172,6 +172,21 @@ class CollaborationIdeaFlowTests(TestCase):
         board = self.client.get(reverse("hub:public-collaboration-ideas"))
         self.assertContains(board, "https://res.cloudinary.com/demo/image/upload/second.jpg")
 
+    @patch("apps.hub.collaboration_images.store_collaboration_image", side_effect=lambda image, identity: image)
+    @patch("apps.hub.youtube_directory.search_youtube_channels")
+    @patch("apps.hub.discovery.search_collaboration_entities")
+    def test_legacy_name_only_pairing_resolves_only_unambiguous_exact_images(self, wikidata, youtube, store):
+        from .collaboration_images import resolve_side_image
+
+        wikidata.return_value = [{"name": "Anthony Joshua", "image": {"url": "https://upload.wikimedia.org/wikipedia/commons/a/aj.jpg"}}]
+        youtube.return_value = [{"name": "Jake Paul", "image": {"url": "https://yt3.googleusercontent.com/jake=s240"}}]
+        data = {"kind": "fight", "first_name": "Anthony Joshua", "first_source": "",
+                "second_name": "Jake Paul", "second_source": "youtube"}
+        self.assertIn("aj.jpg", resolve_side_image(data, "first")["url"])
+        self.assertIn("jake=s240", resolve_side_image(data, "second")["url"])
+        youtube.return_value.append({"name": "Jake Paul", "image": {"url": "https://yt3.googleusercontent.com/impostor=s240"}})
+        self.assertEqual(resolve_side_image(data, "second"), {})
+
     def test_brand_pairing_and_rate_limit(self):
         url = reverse("hub:collaboration-idea")
         self.assertEqual(self.client.post(url, self.payload(kind="brand", first_name="A brand")).status_code, 302)

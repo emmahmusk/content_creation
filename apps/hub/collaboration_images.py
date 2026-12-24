@@ -85,6 +85,11 @@ def _exact(rows, name):
     return next((row for row in rows if row.get("name", "").strip().casefold() == name.strip().casefold()), None)
 
 
+def _unique_exact(rows, name):
+    matches = [row for row in rows if row.get("name", "").strip().casefold() == name.strip().casefold()]
+    return matches[0] if len(matches) == 1 else None
+
+
 def resolve_side_image(data, side):
     """Resolve a person, brand, show or stream image from the selected provider."""
     name = data.get(f"{side}_name", "")
@@ -124,9 +129,23 @@ def resolve_side_image(data, side):
         elif source == "youtube" and data.get(f"{side}_youtube_channel_id"):
             from .youtube_directory import lookup_youtube_channel_artwork
             image = {"url": lookup_youtube_channel_artwork(data[f"{side}_youtube_channel_id"]), "source": "YouTube"}
+            if not image["url"] and name:
+                from .youtube_directory import search_youtube_channels
+                row = _unique_exact(search_youtube_channels(name), name) or {}
+                image = row.get("image") or {}
+        elif source == "youtube" and name:
+            # Older ideas may have saved the name/source but not the channel ID.
+            # Do not assign an image when multiple channels use the same name.
+            from .youtube_directory import search_youtube_channels
+            row = _unique_exact(search_youtube_channels(name), name) or {}
+            image = row.get("image") or {}
         elif data.get(f"{side}_wikidata_id"):
             from .discovery import wikidata_portrait
             image = wikidata_portrait(data[f"{side}_wikidata_id"]) or {}
+        elif source in {"", "wikidata"} and name:
+            from .discovery import search_collaboration_entities
+            row = _unique_exact(search_collaboration_entities(name), name) or {}
+            image = row.get("image") or {}
     except Exception:
         image = {}
     return store_collaboration_image(image, f"{side}:{name}") if image else {}
