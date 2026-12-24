@@ -216,13 +216,15 @@ class CollaborationIdeaForm(forms.ModelForm):
                 data[f"{side}_wikidata_id"] = ""
                 data[f"{side}_profession"] = ""
             data[f"{side}_portrait"] = {}
-            if data.get(source_key) == "apple" and data.get(f"{side}_portrait_token"):
+            if data.get(f"{side}_portrait_token"):
                 try:
-                    portrait_claim = signing.loads(data[f"{side}_portrait_token"], salt="hub-apple-artist-portrait", max_age=86400)
+                    from .collaboration_images import _trusted_image_url
+                    portrait_claim = signing.loads(data[f"{side}_portrait_token"], salt="hub-collaboration-selected-image", max_age=86400)
                     portrait = portrait_claim.get("image") or {}
+                    expected_source = (data.get("show_source") or "wikidata") if side == "second" and data.get("kind") == CollaborationIdea.Kind.PODCAST else (data.get(source_key) or "wikidata")
                     if (portrait_claim.get("name", "").casefold() == (data.get(f"{side}_name") or "").strip().casefold()
-                            and portrait.get("url", "").startswith("https://")
-                            and portrait.get("source_url", "").startswith("https://commons.wikimedia.org/")):
+                            and portrait_claim.get("source") == expected_source
+                            and _trusted_image_url(portrait.get("url", ""))):
                         data[f"{side}_portrait"] = portrait
                 except (signing.BadSignature, TypeError, ValueError, AttributeError):
                     pass

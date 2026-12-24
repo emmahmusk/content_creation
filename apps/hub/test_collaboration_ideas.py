@@ -115,6 +115,45 @@ class CollaborationIdeaFlowTests(TestCase):
         self.assertIsNone(CollaborationIdea.objects.get().submitted_by)
         self.assertEqual(BrandBrief.objects.count(), 0)
 
+    @patch("apps.hub.collaboration_images.store_collaboration_image")
+    def test_fight_keeps_selected_wikidata_and_youtube_images(self, store_image):
+        from .collaboration_images import with_portrait_tokens
+
+        wikidata = with_portrait_tokens([{"name": "Anthony Joshua", "image": {"url": "https://upload.wikimedia.org/wikipedia/commons/a/aj.jpg"}}], "wikidata")[0]
+        youtube = with_portrait_tokens([{"name": "Jake Paul", "image": {"url": "https://yt3.googleusercontent.com/jake=s240"}}], "youtube")[0]
+        store_image.side_effect = lambda image, identity: {"url": "https://res.cloudinary.com/demo/image/upload/" + ("aj.jpg" if "Anthony" in identity else "jake.jpg"), "public_id": identity}
+        response = self.client.post(reverse("hub:collaboration-idea"), self.payload(
+            kind="fight", first_name="Anthony Joshua", first_wikidata_id="Q123",
+            first_portrait_token=wikidata["portrait_token"], second_name="Jake Paul",
+            second_source="youtube", second_youtube_channel_id="UC1234567890123456789012",
+            second_portrait_token=youtube["portrait_token"], share_publicly="on",
+        ))
+        self.assertEqual(response.status_code, 302)
+        idea = CollaborationIdea.objects.get()
+        self.assertTrue(idea.first_portrait["url"].endswith("aj.jpg"))
+        self.assertTrue(idea.second_portrait["url"].endswith("jake.jpg"))
+        receipt = self.client.get(reverse("hub:collaboration-idea-received"))
+        self.assertContains(receipt, idea.first_portrait["url"])
+        self.assertContains(receipt, idea.second_portrait["url"])
+
+    @patch("apps.hub.collaboration_images.resolve_side_image")
+    def test_receipt_repairs_older_fight_without_saved_portraits(self, resolve):
+        idea = CollaborationIdea.objects.create(
+            kind="fight", first_name="Anthony Joshua", first_wikidata_id="Q123",
+            second_name="Jake Paul", second_source="youtube",
+            second_youtube_channel_id="UC1234567890123456789012", idea="A fight",
+            contact_name="A fan", email="fan@example.com", consented_at=timezone.now(),
+        )
+        session = self.client.session
+        session["hub_last_idea_key"] = str(idea.request_key)
+        session.save()
+        resolve.side_effect = lambda data, side: {"url": f"https://res.cloudinary.com/demo/image/upload/{side}.jpg", "public_id": side}
+        response = self.client.get(reverse("hub:collaboration-idea-received"))
+        self.assertEqual(response.status_code, 200)
+        idea.refresh_from_db()
+        self.assertTrue(idea.first_portrait["url"].endswith("first.jpg"))
+        self.assertTrue(idea.second_portrait["url"].endswith("second.jpg"))
+
     def test_brand_pairing_and_rate_limit(self):
         url = reverse("hub:collaboration-idea")
         self.assertEqual(self.client.post(url, self.payload(kind="brand", first_name="A brand")).status_code, 302)

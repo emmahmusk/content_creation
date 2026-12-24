@@ -309,7 +309,7 @@
             return;
           }
           const exact=data.results.find(match=>match.name.toLocaleLowerCase()===q.toLocaleLowerCase());
-          if(exact&&!isPodcast){selectedPeople[index]=exact;if(portraitTokens[index])portraitTokens[index].value=source==='apple'?exact.portrait_token||'':'';updateVision();}
+          if(exact&&!isPodcast){selectedPeople[index]=exact;if(portraitTokens[index])portraitTokens[index].value=exact.portrait_token||'';updateVision();}
           data.results.forEach((match)=>{
             const button=document.createElement('button');button.type='button';
             button.dataset.source=match.source||'';
@@ -328,10 +328,11 @@
                 if(match.source!=='Wikidata')identity.value='';
                 if(match.source==='Spotify'&&showSource)showSource.value='spotify';
                 if(professionTokens[index])professionTokens[index].value='';
+                if(portraitTokens[index])portraitTokens[index].value=match.portrait_token||'';
                 selectedPeople[index]={name:match.name,source:match.source,url:match.url,image:match.image||{url:match.artwork}};
               }else{
                 identity.value=match.source==='Wikidata'?match.id:'';
-                if(portraitTokens[index])portraitTokens[index].value=match.source==='Apple Music'?match.portrait_token||'':'';
+                if(portraitTokens[index])portraitTokens[index].value=match.portrait_token||'';
                 if(youtubePersonIds[index])youtubePersonIds[index].value=match.source==='YouTube'?match.id:'';
                 if(match.source==='Spotify'&&personSource(index))personSource(index).value='spotify';
                 if(professionTokens[index])professionTokens[index].value=match.source==='Wikidata'?match.profession_token||'':'';

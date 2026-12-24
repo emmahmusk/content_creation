@@ -5,10 +5,27 @@ import re
 from urllib.parse import urlsplit
 
 from django.core.cache import cache
+from django.core import signing
 
 
 class CollaborationImageError(RuntimeError):
     pass
+
+
+def with_portrait_tokens(rows, source):
+    """Bind search artwork to its displayed name and provider for submission."""
+    signed = []
+    for row in rows:
+        item = dict(row)
+        actual_source = {"Spotify": "spotify", "Wikidata": "wikidata", "YouTube": "youtube", "Apple Music": "apple", "Apple Podcasts": "apple", "Twitch": "twitch"}.get(item.get("source"), source)
+        image = item.get("image") or ({"url": item.get("artwork", "")} if item.get("artwork") else {})
+        if image and _trusted_image_url(image.get("url", "")):
+            item["portrait_token"] = signing.dumps(
+                {"name": item.get("name", ""), "source": actual_source, "image": image},
+                salt="hub-collaboration-selected-image",
+            )
+        signed.append(item)
+    return signed
 
 
 def _trusted_image_url(url):
@@ -20,7 +37,8 @@ def _trusted_image_url(url):
         return False
     allowed = (host in {"upload.wikimedia.org", "thumb.wikimedia.org", "i.scdn.co", "static-cdn.jtvnw.net"}
                or host.endswith(".mzstatic.com") or host == "mzstatic.com"
-               or host.endswith(".yt3.ggpht.com") or host == "yt3.ggpht.com")
+               or host.endswith(".yt3.ggpht.com") or host == "yt3.ggpht.com"
+               or host.endswith(".yt3.googleusercontent.com") or host == "yt3.googleusercontent.com")
     return parsed.scheme == "https" and allowed and port_ok and not parsed.username and not parsed.password
 
 

@@ -503,6 +503,7 @@ def usage_stats(request):
         "pitch_hits": total("collaboration_pitches"),
         "registrations": get_user_model().objects.count(),
         "guide_visits": total("regulatory_guide"),
+        "community_visits": total("community_ideas_visits"),
     })
 
 
@@ -580,8 +581,24 @@ def collaboration_idea_received(request):
     show_artwork = ""
     show_source_url = ""
     if idea:
+        # Repair pitches saved before selected preview artwork was persisted.
+        from .collaboration_images import CollaborationImageError, resolve_side_image
+        for side in ("first", "second"):
+            if getattr(idea, f"{side}_portrait"):
+                continue
+            try:
+                saved_image = resolve_side_image(vars(idea), side)
+            except CollaborationImageError:
+                saved_image = {}
+            if saved_image:
+                setattr(idea, f"{side}_portrait", saved_image)
+                idea.save(update_fields=[f"{side}_portrait"])
         first_artwork = idea.first_portrait.get("url", "") if isinstance(idea.first_portrait, dict) else ""
         show_artwork = idea.second_portrait.get("url", "") if isinstance(idea.second_portrait, dict) else ""
+        if idea.first_source == "youtube" and idea.first_youtube_channel_id:
+            first_source_url = f"https://www.youtube.com/channel/{idea.first_youtube_channel_id}"
+        if idea.second_source == "youtube" and idea.second_youtube_channel_id:
+            show_source_url = f"https://www.youtube.com/channel/{idea.second_youtube_channel_id}"
         if idea.first_portrait and idea.first_wikidata_id:
             portraits[idea.first_wikidata_id] = idea.first_portrait
         if idea.second_portrait and idea.second_wikidata_id:
@@ -609,7 +626,7 @@ def collaboration_idea_received(request):
                 pass
         elif idea.first_source == "apple":
             first_source_url = f"https://music.apple.com/search?term={quote(idea.first_name)}"
-        elif idea.first_source == "youtube" and idea.first_youtube_channel_id:
+        elif idea.first_source == "youtube" and idea.first_youtube_channel_id and not first_artwork:
             try:
                 first_artwork = lookup_youtube_channel_artwork(idea.first_youtube_channel_id)
                 first_source_url = f"https://www.youtube.com/channel/{idea.first_youtube_channel_id}"
@@ -625,7 +642,7 @@ def collaboration_idea_received(request):
                         show_source_url = exact.get("url", "")
                 except (OSError, ValueError, TimeoutError, SpotifyUnavailable):
                     pass
-            elif idea.second_source == "youtube" and idea.second_youtube_channel_id:
+            elif idea.second_source == "youtube" and idea.second_youtube_channel_id and not show_artwork:
                 try:
                     show_artwork = lookup_youtube_channel_artwork(idea.second_youtube_channel_id)
                     show_source_url = f"https://www.youtube.com/channel/{idea.second_youtube_channel_id}"
@@ -754,15 +771,18 @@ def collaboration_share_visit(request, idea_key):
 @require_GET
 def public_collaboration_ideas(request):
     from .public_collaborations import collaboration_board
+    from .usage_metrics import increment
     query = " ".join(request.GET.get("q", "").split())[:80]
     focus_key = request.GET.get("focus", "")
     if len(focus_key) != 64 or any(c not in "0123456789abcdef" for c in focus_key):
         focus_key = ""
-    return render(request, "hub/public_collaboration_ideas.html", {
+    response = render(request, "hub/public_collaboration_ideas.html", {
         "collaborations": collaboration_board(query=query, user=request.user, focus_key=focus_key),
         "search_query": query,
         "focus_key": focus_key,
     })
+    increment("community_ideas_visits")
+    return response
 
 
 @login_required
@@ -808,6 +828,7 @@ def public_collaboration_vote(request):
 
 @require_GET
 def podcast_search(request):
+    from .collaboration_images import with_portrait_tokens
     from .podcast_directory import search_podcasts
     from .discovery import search_wikidata_shows
     from .spotify_directory import SpotifyUnavailable, configured, search_spotify
@@ -819,7 +840,7 @@ def podcast_search(request):
         if not configured():
             return JsonResponse({"results": [], "error": "Spotify search is being set up. You can enter the show name yourself."}, status=503)
         try:
-            return JsonResponse({"results": search_spotify(query, "show")})
+            return JsonResponse({"results": with_portrait_tokens(search_spotify(query, "show"), "spotify")})
         except SpotifyUnavailable:
             return JsonResponse({"results": [], "error": "Spotify search is unavailable right now. You can enter the show name yourself."}, status=503)
     if source == "wikidata":
@@ -832,7 +853,7 @@ def podcast_search(request):
                 results = search_spotify(query, "show")
             except SpotifyUnavailable:
                 pass
-        return JsonResponse({"results": results})
+        return JsonResponse({"results": with_portrait_tokens(results, "wikidata")})
     if source != "apple":
         return JsonResponse({"results": []}, status=400)
     try:
@@ -844,17 +865,18 @@ def podcast_search(request):
             results = search_spotify(query, "show")
         except SpotifyUnavailable:
             pass
-    return JsonResponse({"results": results})
+    return JsonResponse({"results": with_portrait_tokens(results, "apple")})
 
 
 @require_GET
 def twitch_search(request):
     from .twitch_directory import TwitchUnavailable, search_twitch_channels
+    from .collaboration_images import with_portrait_tokens
     query = " ".join(request.GET.get("q", "").split())[:80]
     if len(query) < 2:
         return JsonResponse({"results": []})
     try:
-        return JsonResponse({"results": search_twitch_channels(query)})
+        return JsonResponse({"results": with_portrait_tokens(search_twitch_channels(query), "twitch")})
     except TwitchUnavailable as error:
         return JsonResponse({"results": [], "error": str(error)}, status=503)
 
@@ -862,12 +884,13 @@ def twitch_search(request):
 @require_GET
 def youtube_search(request):
     from .youtube_directory import YouTubeUnavailable, search_youtube_shows
+    from .collaboration_images import with_portrait_tokens
 
     query = " ".join(request.GET.get("q", "").split())[:80]
     if len(query) < 2:
         return JsonResponse({"results": []})
     try:
-        return JsonResponse({"results": search_youtube_shows(query)})
+        return JsonResponse({"results": with_portrait_tokens(search_youtube_shows(query), "youtube")})
     except YouTubeUnavailable as error:
         return JsonResponse({"results": [], "error": str(error)}, status=503)
 
@@ -890,6 +913,7 @@ def collaboration_search(request):
     from .apple_artist_directory import search_apple_artists
     from .spotify_directory import SpotifyUnavailable, search_spotify
     from .youtube_directory import YouTubeUnavailable, search_youtube_channels
+    from .collaboration_images import with_portrait_tokens
     query = " ".join(request.GET.get("q", "").split())[:80]
     if len(query) < 2:
         return JsonResponse({"results": []})
@@ -933,7 +957,7 @@ def collaboration_search(request):
         result["profession_token"] = signing.dumps({
             "id": result["id"], "name": result["name"], "profession": profession,
         }, salt="hub-collaboration-profession") if profession and result.get("id") else ""
-    return JsonResponse({"results": results})
+    return JsonResponse({"results": with_portrait_tokens(results, source)})
 
 
 @require_GET
