@@ -4,7 +4,7 @@
 {% block meta_description %}Explore artists in Kraftaa’s Fan Room, see who members are backing, and discover community ideas about collaborations and matchups.{% endblock %}
 {% block og_title %}Fan Room | Discover artists and fan-backed ideas | Kraftaa{% endblock %}
 {% block og_description %}Explore artists, see who members are backing and discover the ideas fans want to see happen.{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{% static 'css/collab-clash-lab.css' %}?v=20261220q">{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/collab-clash-lab.css' %}?v=20261220q"><link rel="stylesheet" href="{% static 'css/fan-room-ideas.css' %}?v=1">{% endblock %}
 {% block body_class %}collab-lab-page{% endblock %}
 {% block content %}
 <div class="clash-shell" data-sample="{{ sample_name }}" data-wordmark="{% static 'images/kraftaa-wordmark.png' %}" data-share-url="{{ captain_share_url|default:request.build_absolute_uri }}">

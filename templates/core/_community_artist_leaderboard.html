@@ -6,10 +6,11 @@
       <p>Backing a track shows what you love now. Suggesting a collaboration puts a new moment on the table for fans to vote on.</p>
     </div>
     <div class="clash-idea-bridge-actions">
-      <a class="clash-idea-bridge-primary" href="{% url 'hub:public-collaboration-ideas' %}">Explore fan ideas <span aria-hidden="true">↗</span></a>
+      <a class="clash-idea-bridge-primary" href="{% url 'hub:favorite-picks' %}">Favorite Creators/Brands of 2026 <span aria-hidden="true">↗</span></a>
       <a class="clash-idea-bridge-secondary" href="{% url 'hub:collaboration-idea' %}">Suggest a collaboration <span aria-hidden="true">↗</span></a>
     </div>
   </aside>
+  {% include 'core/_fan_room_collaborations.html' %}
   <div class="clash-community-board-head">
     <div class="clash-section-heading">
       <div><p class="clash-eyebrow"><span class="clash-community-signal" aria-hidden="true"><i></i><i></i><i></i></span>THE FAN ROOM · COMMUNITY CHART</p><h2 id="clash-community-artists-title">Who fans<br><em>back right now</em></h2></div>
