@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block extra_head %}<link rel="stylesheet" href="{% static 'css/new-project.css' %}?v=20261207b"><script defer src="{% static 'js/source-upload.js' %}?v=20261118b"></script>{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/new-project.css' %}?v=20261207c"><script defer src="{% static 'js/source-upload.js' %}?v=20261118b"></script>{% endblock %}
 
 {% block title %}New clip batch | Kraftaa{% endblock %}
 {% block body_class %}app-page create-page{% endblock %}
@@ -30,7 +30,7 @@
     {% endif %}
 
     <section class="creation-step">
-      <div class="step-aside"><span>01</span><i></i><b>SOURCE</b></div>
+      <div class="step-aside"><span aria-hidden="true">1</span><b>Recording</b></div>
       <div class="step-content">
         <h2>Add your recording.</h2>
         <p>Upload a video or audio file, or paste a public link to content you’re allowed to use.</p>
@@ -64,7 +64,7 @@
     </section>
 
     <section class="creation-step">
-      <div class="step-aside"><span>02</span><i></i><b>CLIPPING BRIEF</b></div>
+      <div class="step-aside"><span aria-hidden="true">2</span><b>Clip brief</b></div>
       <div class="step-content">
         <h2>Give your clips a direction.</h2>
         <p>A title and short brief are enough to get started. Write your own, or use the AI suggestion above and review it.</p>
