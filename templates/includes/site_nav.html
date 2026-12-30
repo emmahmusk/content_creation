@@ -1,7 +1,7 @@
 {% load static humanize %}
 <header class="site-header"><nav class="nav compact-nav" aria-label="Primary navigation">
   <a class="brand kraftaa-brand kraftaa-animated-logo" href="{% url 'home' %}" aria-label="Kraftaa home">{% include 'includes/animated_wordmark.html' %}</a>
-  <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="primary-menu"><i></i><i></i></button>
+  <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="primary-menu"><span class="nav-toggle-mark" aria-hidden="true"></span><span class="nav-toggle-lines" aria-hidden="true"><i></i><i></i></span></button>
   <div class="nav-links compact-nav-links" id="primary-menu">
     <a class="kf-nav-link" href="{% url 'fans' %}"{% if request.resolver_match.view_name == 'fans' %} aria-current="page"{% endif %}>For fans</a>
     <a class="kf-nav-link" href="{% url 'hub:creators' %}"{% if request.resolver_match.view_name == 'hub:creators' %} aria-current="page"{% endif %}>For creators</a>

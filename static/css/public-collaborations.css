@@ -104,8 +104,8 @@ body.public-collaborations-page .festive-sky{display:none}
   .collaboration-ideas .collaboration-board-link span:first-child{display:none}
 }
 @media(max-width:480px){
-  .public-collaborations-actions{align-items:stretch;flex-direction:column;width:100%}
-  .public-collaborations-actions .hub-button{width:100%;white-space:normal;text-align:center}
+  .public-collaborations-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;width:100%;min-width:0}
+  .public-collaborations-actions .hub-button,body .public-collaborations-actions a.nav-clash-pill{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:50px;margin:0;padding:10px 15px;border-radius:999px;white-space:normal;text-align:center}
   .hub-page .public-collaborations-header h1{font-size:clamp(34px,8.4vw,40px)}
   .public-collaboration-visual-label{top:16px;left:20px}
   .public-collaborations-grid--single .public-collaboration-visual-label{top:16px;left:20px}

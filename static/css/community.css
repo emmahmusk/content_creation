@@ -436,3 +436,79 @@ body .kf-shell .kf-belief-seal>img + p strong {color:var(--text-primary)}
 body .kf-home-photo a.nav-clash-pill:hover{background-color:color-mix(in srgb,var(--accent) 18%,var(--canvas))}
 .kf-initial-pair>span{overflow:hidden;flex:none;width:52px;height:52px}
 .kf-initial-pair>span>img{display:block;width:100%;height:100%;object-fit:cover}
+/* The supplied Kraftaa K animates alongside the menu-to-close mark. */
+@media(max-width:900px){
+  body .site-header .compact-nav .nav-toggle{box-sizing:border-box;display:flex;align-items:center;justify-content:center;flex-direction:row;gap:8px;flex:0 0 68px;width:68px;height:46px;min-width:68px;padding:0 8px;border:1px solid color-mix(in srgb,var(--accent) 48%,var(--rule));border-radius:16px;background:color-mix(in srgb,var(--accent) 12%,var(--canvas))!important;color:var(--accent)!important;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--text-primary) 9%,transparent),0 7px 22px color-mix(in srgb,var(--accent) 10%,transparent);transition:background-color .25s,border-color .25s,box-shadow .25s,transform .25s}
+  body .site-header .compact-nav .nav-toggle-mark{position:relative;display:block;flex:0 0 25px;width:25px;height:30px}
+  body .site-header .compact-nav .nav-toggle-mark::before{content:"";position:absolute;inset:0;background:currentColor;-webkit-mask:url('../images/kraftaa-symbol.png') center/contain no-repeat;mask:url('../images/kraftaa-symbol.png') center/contain no-repeat;transition:transform .38s cubic-bezier(.2,.8,.2,1),opacity .3s}
+  body .site-header .compact-nav .nav-toggle-lines{display:flex;align-items:flex-start;justify-content:center;flex-direction:column;gap:5px;width:17px;height:22px;transition:transform .38s cubic-bezier(.2,.8,.2,1)}
+  body .site-header .compact-nav .nav-toggle-lines i{display:block;flex:none;width:17px;height:2px;border-radius:999px;background:currentColor!important;transform-origin:center;transition:width .28s,transform .38s cubic-bezier(.2,.8,.2,1)}
+  body .site-header .compact-nav .nav-toggle-lines i:last-child{width:11px}
+  body .site-header .compact-nav .nav-toggle:is(:hover,:focus-visible){transform:translateY(-1px);background:color-mix(in srgb,var(--accent) 19%,var(--canvas))!important;border-color:var(--accent);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--text-primary) 12%,transparent),0 9px 25px color-mix(in srgb,var(--accent) 15%,transparent)}
+  body .site-header .compact-nav .nav-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  body .site-header .compact-nav .nav-toggle[aria-expanded="true"]{background:color-mix(in srgb,var(--accent) 21%,var(--canvas))!important;border-color:color-mix(in srgb,var(--accent) 75%,var(--rule));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 15%,transparent)}
+  body .site-header .compact-nav .nav-toggle[aria-expanded="true"] .nav-toggle-mark::before{transform:rotate(-22deg) scale(.82) translateX(2px)}
+  body .site-header .compact-nav .nav-toggle[aria-expanded="true"] .nav-toggle-lines{transform:translateX(-2px)}
+  body .site-header .compact-nav .nav-toggle[aria-expanded="true"] .nav-toggle-lines i:first-child{transform:translateY(3.5px) rotate(45deg)}
+  body .site-header .compact-nav .nav-toggle[aria-expanded="true"] .nav-toggle-lines i:last-child{width:17px;transform:translateY(-3.5px) rotate(-45deg)}
+}
+@media(prefers-reduced-motion:reduce){body .site-header .compact-nav .nav-toggle,body .site-header .compact-nav .nav-toggle-mark::before,body .site-header .compact-nav .nav-toggle-lines,body .site-header .compact-nav .nav-toggle-lines i{transition:none}}
+/* Keep the Fan Room welcome actions together on narrow screens. */
+@media(max-width:680px){
+  .kf-room-page .kf-room-share{display:grid;grid-template-columns:minmax(0,1fr);justify-items:stretch;align-content:start;gap:9px;box-sizing:border-box;width:100%;min-width:0;margin:16px 0 0;padding:11px;border:1px solid color-mix(in srgb,var(--accent) 23%,var(--rule));border-radius:18px;background:color-mix(in srgb,var(--accent) 5%,var(--canvas));box-shadow:inset 0 1px 0 color-mix(in srgb,var(--text-primary) 7%,transparent)}
+  .kf-room-page .kf-room-share>.kf-button,.kf-room-page .kf-room-share>[data-community-share-button]{box-sizing:border-box;width:100%;min-height:48px;justify-self:stretch;justify-content:center;margin:0;padding:11px 14px;border-radius:999px;white-space:normal;text-align:center}
+  .kf-room-page .kf-room-share .kf-share-status{grid-column:1/-1;width:100%;margin:0;text-align:left}
+  .kf-room-page .kf-room-share noscript{grid-column:1/-1}
+}
+@media(min-width:480px) and (max-width:680px){.kf-room-page .kf-room-share{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Give the Fans hero links the same calm action panel as the Fan Room. */
+@media(max-width:680px){
+  .kf-shell .kf-fan-hero-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;box-sizing:border-box;width:100%;margin-top:18px;padding:11px;border:1px solid color-mix(in srgb,var(--accent) 23%,var(--rule));border-radius:18px;background:color-mix(in srgb,var(--accent) 5%,var(--canvas));box-shadow:inset 0 1px 0 color-mix(in srgb,var(--text-primary) 7%,transparent)}
+  body .kf-fan-hero-actions a.nav-clash-pill,.kf-shell .kf-fan-hero-actions .kf-text-link{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin:0;padding:10px 13px;border-radius:999px;white-space:normal;text-align:center;font-size:13px}
+  .kf-shell .kf-fan-hero-actions .kf-text-link{border:1px solid var(--rule);background:color-mix(in srgb,var(--accent) 4%,var(--canvas));color:var(--text-primary)}
+  .kf-shell .kf-fan-hero-actions .kf-text-link:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--canvas))}
+}
+@media(min-width:480px) and (max-width:680px){.kf-shell .kf-fan-hero-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Creator hero: group the two creation paths while the profile link stays separate. */
+.kf-creator-primary-actions{display:contents}
+@media(max-width:680px){
+  .kf-shell .kf-creator-primary-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;box-sizing:border-box;width:100%;padding:11px;border:1px solid color-mix(in srgb,var(--accent) 23%,var(--rule));border-radius:18px;background:color-mix(in srgb,var(--accent) 5%,var(--canvas));box-shadow:inset 0 1px 0 color-mix(in srgb,var(--text-primary) 7%,transparent)}
+  .kf-shell .kf-creator-primary-actions .kf-button{box-sizing:border-box;width:100%;min-height:48px;margin:0;padding:10px 13px;border-radius:999px;white-space:normal;text-align:center;font-size:13px}
+}
+@media(min-width:480px) and (max-width:680px){.kf-shell .kf-creator-primary-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Brand hero: present the campaign and fan ideas paths as one mobile action group. */
+@media(max-width:680px){
+  .kf-shell .kf-brand-hero-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;box-sizing:border-box;width:100%;margin-top:18px;padding:11px;border:1px solid color-mix(in srgb,var(--accent) 23%,var(--rule));border-radius:18px;background:color-mix(in srgb,var(--accent) 5%,var(--canvas));box-shadow:inset 0 1px 0 color-mix(in srgb,var(--text-primary) 7%,transparent)}
+  .kf-shell .kf-brand-hero-actions .kf-button,.kf-shell .kf-brand-hero-actions .kf-text-link{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin:0;padding:10px 13px;border-radius:999px;white-space:normal;text-align:center;font-size:13px}
+  .kf-shell .kf-brand-hero-actions .kf-text-link{border:1px solid var(--rule);background:color-mix(in srgb,var(--accent) 4%,var(--canvas));color:var(--text-primary)}
+  .kf-shell .kf-brand-hero-actions .kf-text-link:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--canvas))}
+}
+@media(min-width:480px) and (max-width:680px){.kf-shell .kf-brand-hero-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Group the clipping entry points on narrow screens. */
+@media(max-width:680px){
+  .kf-shell .kf-clipping-hero-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;box-sizing:border-box;width:100%;margin-top:18px;padding:11px;border:1px solid color-mix(in srgb,var(--accent) 23%,var(--rule));border-radius:18px;background:color-mix(in srgb,var(--accent) 5%,var(--canvas));box-shadow:inset 0 1px 0 color-mix(in srgb,var(--text-primary) 7%,transparent)}
+  .kf-shell .kf-clipping-hero-actions .kf-button,.kf-shell .kf-clipping-hero-actions .kf-text-link{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin:0;padding:10px 13px;border-radius:999px;white-space:normal;text-align:center;font-size:13px}
+  .kf-shell .kf-clipping-hero-actions .kf-text-link{border:1px solid var(--rule);background:color-mix(in srgb,var(--accent) 4%,var(--canvas));color:var(--text-primary)}
+  .kf-shell .kf-clipping-hero-actions .kf-text-link:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--canvas))}
+}
+@media(min-width:480px) and (max-width:680px){.kf-shell .kf-clipping-hero-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Keep native dropdown controls consistent with the selected accent across forms. */
+body select:not([multiple]):not([size]){
+  --select-chevron:var(--accent);
+  appearance:none;
+  -webkit-appearance:none;
+  min-width:0;
+  padding-right:54px;
+  border-radius:15px;
+  background-image:linear-gradient(45deg,transparent 50%,var(--select-chevron) 50%),linear-gradient(135deg,var(--select-chevron) 50%,transparent 50%),linear-gradient(var(--rule),var(--rule));
+  background-position:calc(100% - 25px) center,calc(100% - 19px) center,calc(100% - 51px) center;
+  background-size:6px 6px,6px 6px,1px 22px;
+  background-repeat:no-repeat;
+  transition:border-color .18s ease,box-shadow .18s ease,background-color .18s ease;
+}
+body select:not([multiple]):not([size]):hover:not(:disabled){border-color:color-mix(in srgb,var(--accent) 55%,var(--rule))}
+body select:not([multiple]):not([size]):focus-visible{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+body select:not([multiple]):not([size]):disabled{--select-chevron:var(--text-secondary);cursor:not-allowed}
+body select:not([multiple]):not([size]) option{background:var(--layer);color:var(--text-primary)}
+@media(forced-colors:active){body select:not([multiple]):not([size]){appearance:auto;-webkit-appearance:auto;background-image:none}}
+@media(prefers-reduced-motion:reduce){body select:not([multiple]):not([size]){transition:none}}

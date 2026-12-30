@@ -26,7 +26,14 @@
 .hub-brands-page .hub-regulatory-entry .hub-kicker{margin-bottom:10px}
 .hub-brands-page .hub-regulatory-entry h2{font-size:clamp(24px,2.5vw,36px);margin:0 0 8px}
 .hub-brands-page .hub-regulatory-entry p:not(.hub-kicker){max-width:690px;margin:0;color:var(--brand-muted);font-size:14px}
-.hub-brands-page .hub-regulatory-entry .hub-button{flex:none}
+.hub-brands-page .hub-regulatory-entry .hub-button{flex:none}.hub-brands-page .kf-regulatory-try{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:12px;width:min(100%,610px);margin-top:17px;padding:12px 15px;border:1px solid color-mix(in srgb,var(--accent) 34%,var(--rule));border-radius:17px;background:color-mix(in srgb,var(--accent) 7%,var(--canvas));text-decoration:none;transition:border-color .18s ease,background-color .18s ease,transform .18s ease}
+.hub-brands-page .kf-regulatory-try:hover{transform:translateY(-1px);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 11%,var(--canvas))}
+.hub-brands-page .kf-regulatory-try-icon{display:grid;place-items:center;width:38px;height:38px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--rule));border-radius:13px;color:var(--accent);font-size:19px}
+.hub-brands-page .kf-regulatory-try-copy{display:grid;gap:4px;min-width:0}
+.hub-brands-page .kf-regulatory-try-copy strong{color:var(--text-primary);font-size:12px;font-weight:700}
+.hub-brands-page .kf-regulatory-try-copy small{color:var(--text-secondary);font-size:10px;line-height:1.5}
+.hub-brands-page .kf-regulatory-try-action{padding:9px 13px;border:1px solid color-mix(in srgb,var(--accent) 56%,var(--rule));border-radius:999px;background:color-mix(in srgb,var(--accent) 14%,var(--canvas));color:var(--accent);font-size:11px;font-weight:700;white-space:nowrap}
+.hub-brands-page .kf-regulatory-try:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
 .hub-brands-page .hub-fan-scout-attribution{grid-column:1/-1;margin:0;padding:14px 16px;border:1px solid color-mix(in srgb,var(--brand-coral) 45%,transparent);border-radius:12px;background:color-mix(in srgb,var(--brand-coral) 9%,transparent);color:var(--brand-ink);line-height:1.5}
 .hub-brands-page .creator-match-sprint{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,.8fr);gap:clamp(30px,5vw,70px);align-items:center;padding:clamp(34px,5vw,68px);border:1px solid color-mix(in srgb,var(--brand-coral) 30%,var(--brand-line));border-radius:28px;background:linear-gradient(125deg,color-mix(in srgb,var(--brand-coral) 10%,var(--brand-surface)),var(--brand-surface) 70%);scroll-margin-top:100px}
 .hub-brands-page .creator-match-sprint-copy>p:not(.hub-kicker){max-width:610px;color:var(--brand-muted);font-size:16px;margin:0 0 25px}
@@ -96,3 +103,5 @@
 .hub-brands-page .hub-shell h1{font-size:clamp(42px,4.4vw,72px);line-height:1.04}
 .hub-brands-page .hub-shell h2{font-size:clamp(28px,3vw,44px);line-height:1.12}
 @media(max-width:600px){.hub-brands-page .hub-shell h1{font-size:clamp(38px,9vw,52px)}.hub-brands-page .hub-shell h2{font-size:clamp(27px,7vw,38px)}}
+
+@media(max-width:600px){.hub-brands-page .kf-regulatory-try{grid-template-columns:36px minmax(0,1fr);gap:10px;padding:11px 12px}.hub-brands-page .kf-regulatory-try-icon{width:34px;height:34px}.hub-brands-page .kf-regulatory-try-action{grid-column:2;justify-self:start;margin-top:2px}}

@@ -9,7 +9,7 @@
 {% block body_class %}community-page clipping-page{% endblock %}
 {% block extra_head %}<link rel="stylesheet" href="{% static 'css/hub.css' %}"><link rel="stylesheet" href="{% static 'css/home-showcase.css' %}?v=5">{% endblock %}
 {% block content %}
-<div class="kf-shell"><section class="kf-editorial"><p class="kf-eyebrow">KRAFTAA VIDEO CLIPPING</p><h1>One recording.<br/><em>More moments to share.</em></h1><p>Bring your podcast, interview or stream. Review AI-suggested moments, choose the ones you want and export short clips for your audience.</p><div class="kf-actions"><a class="kf-button" href="{% url 'orders:create' %}">Start a clipping project ↗</a><a class="kf-text-link" href="{% url 'credits:pricing' %}">See clip credit plans →</a></div></section></div>
+<div class="kf-shell"><section class="kf-editorial"><p class="kf-eyebrow">KRAFTAA VIDEO CLIPPING</p><h1>One recording.<br/><em>More moments to share.</em></h1><p>Bring your podcast, interview or stream. Review AI-suggested moments, choose the ones you want and export short clips for your audience.</p><div class="kf-actions kf-clipping-hero-actions"><a class="kf-button" href="{% url 'orders:create' %}">Start a clipping project ↗</a><a class="kf-text-link" href="{% url 'credits:pricing' %}">See clip credit plans →</a></div></section></div>
 
 
 <section class="pipeline-overview" id="workflow">
