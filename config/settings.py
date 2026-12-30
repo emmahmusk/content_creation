@@ -22,9 +22,9 @@ SPOTIFY_CLIENT_ID = os.getenv("SPOTIFY_CLIENT_ID", "").strip()
 SPOTIFY_CLIENT_SECRET = os.getenv("SPOTIFY_CLIENT_SECRET", "").strip()
 # Replace these provisional profile URLs with Kraftaa's confirmed handles.
 KRAFTAA_SOCIAL_LINKS = {
-    "instagram": os.getenv("KRAFTAA_INSTAGRAM_URL", "https://www.instagram.com/kraftaa/").strip(),
-    "x": os.getenv("KRAFTAA_X_URL", "https://x.com/kraftaa").strip(),
-    "linkedin": os.getenv("KRAFTAA_LINKEDIN_URL", "https://www.linkedin.com/company/kraftaa/").strip(),
+    "instagram": os.getenv("KRAFTAA_INSTAGRAM_URL", "https://www.instagram.com/kraftaa_/").strip(),
+    "tiktok": os.getenv("KRAFTAA_TIKTOK_URL", "https://www.tiktok.com/@kraftaa_").strip(),
+    "linkedin": os.getenv("KRAFTAA_LINKEDIN_URL", "https://www.linkedin.com/company/kraftaa").strip(),
     "youtube": os.getenv("KRAFTAA_YOUTUBE_URL", "https://www.youtube.com/@kraftaa").strip(),
     "facebook": os.getenv("KRAFTAA_FACEBOOK_URL", "https://www.facebook.com/kraftaa/").strip(),
 }
