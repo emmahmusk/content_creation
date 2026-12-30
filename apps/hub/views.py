@@ -21,7 +21,7 @@ from django.views.decorators.http import require_GET, require_POST, require_http
 
 from .forms import BrandBriefForm, BrandTalentInterestForm, CreatorProfileForm, CreatorSocialHandleFormSet
 from .discovery import CATEGORIES, DiscoveryUnavailable, search_people, search_collaboration_entities, search_debate_places, wikidata_portrait
-from .models import ArtistOpportunity, BrandBrief, BrandTalentInterest, CreatorProfile, Industry
+from .models import ArtistOpportunity, BrandBrief, BrandTalentInterest, CreatorProfile, FanFavoritePick, Industry
 from .services import community_settings
 from .talent_images import TalentImageStorageError, store_wikimedia_portrait
 from .regulatory_guide import catalog as regulatory_catalog, selection as regulatory_selection, ai_context as regulatory_ai_context, answer_question as regulatory_answer_question
@@ -814,6 +814,46 @@ def public_collaboration_ideas(request):
     return response
 
 
+@never_cache
+@login_required
+@require_http_methods(["GET", "POST"])
+def favorite_picks(request):
+    from django.core import signing
+    from django.contrib.auth import get_user_model
+
+    if request.method == "POST":
+        if request.POST.get("action") == "remove":
+            pick_id = request.POST.get("pick_id", "")
+            if pick_id.isdecimal():
+                FanFavoritePick.objects.filter(user=request.user, year=2026, pk=pick_id).delete()
+        elif request.POST.get("action") == "add":
+            try:
+                selected = signing.loads(request.POST.get("token", ""), salt="hub-favorite-pick", max_age=3600)
+            except signing.BadSignature:
+                messages.error(request, "Choose a result from the search list.")
+            else:
+                if (not isinstance(selected, dict) or selected.get("source") not in {"wikidata", "spotify", "youtube", "apple"}
+                        or selected.get("category") not in {"creator", "brand"}
+                        or not selected.get("id") or not selected.get("name")):
+                    messages.error(request, "Choose a valid creator or brand.")
+                else:
+                    with transaction.atomic():
+                        get_user_model().objects.select_for_update().get(pk=request.user.pk)
+                        picks = FanFavoritePick.objects.filter(user=request.user, year=2026)
+                        if picks.filter(source=selected["source"], external_id=selected["id"]).exists():
+                            messages.info(request, "That name is already in your picks.")
+                        elif picks.count() >= 5:
+                            messages.info(request, "Your five picks are full. Remove one to add another.")
+                        else:
+                            FanFavoritePick.objects.create(
+                                user=request.user, year=2026, source=selected["source"],
+                                external_id=selected["id"], name=selected["name"], category=selected["category"],
+                            )
+        return redirect("hub:favorite-picks")
+    picks = list(FanFavoritePick.objects.filter(user=request.user, year=2026))
+    return render(request, "hub/favorite_picks.html", {"picks": picks, "slots_left": 5 - len(picks)})
+
+
 @login_required
 @require_POST
 def public_collaboration_vote(request):
@@ -847,6 +887,8 @@ def public_collaboration_vote(request):
         totals = dict(CollaborationIdeaVote.objects.filter(pairing_key=key).values_list("choice").annotate(total=Count("id")))
         member_vote = CollaborationIdeaVote.objects.filter(user=request.user, pairing_key=key).values_list("choice", flat=True).first() or 0
         return JsonResponse({"upvotes": totals.get(1, 0), "downvotes": totals.get(-1, 0), "member_vote": member_vote})
+    if request.POST.get("return_to") == "fan-room":
+        return redirect(f"{reverse('collab-clash-lab')}#fan-room-ideas")
     query = " ".join(request.POST.get("q", "").split())[:80]
     focus_key = request.POST.get("focus", "")
     target = reverse("hub:public-collaboration-ideas")
@@ -986,6 +1028,11 @@ def collaboration_search(request):
         result["profession_token"] = signing.dumps({
             "id": result["id"], "name": result["name"], "profession": profession,
         }, salt="hub-collaboration-profession") if profession and result.get("id") else ""
+        result["favorite_token"] = signing.dumps({
+            "id": str(result.get("id", ""))[:180], "name": str(result.get("name", ""))[:160],
+            "source": result.get("source") or source,
+            "category": "brand" if brand_search else "creator",
+        }, salt="hub-favorite-pick") if result.get("id") and result.get("name") else ""
     return JsonResponse({"results": with_portrait_tokens(results, source)})
 
 

@@ -602,7 +602,10 @@ def collab_clash_lab(request):
             )
     my_mobilized_count = fan_captain_campaign.referrals.values("voter_id").distinct().count() if fan_captain_campaign else 0
     starter_artists = ["Drake", "Burna Boy", "Kendrick Lamar", "Lil Wayne", "Rihanna"]
+    from apps.hub.public_collaborations import collaboration_board
+
     response = render(request, "core/collab_clash_lab.html", {
+        "fan_room_collaborations": collaboration_board(limit=24, user=request.user),
         "snapshot": snapshot,
         "debate": debate,
         "artist_error": artist_error,

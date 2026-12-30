@@ -39,7 +39,8 @@ class Command(BaseCommand):
                     if options["verbose"]:
                         source = idea.show_source if side == "second" and idea.kind == CollaborationIdea.Kind.PODCAST else getattr(idea, f"{side}_source")
                         self.stdout.write(
-                            f"Unresolved idea {idea.pk}, {side}: source={source or 'wikidata'}, "
+                            f"Unresolved idea {idea.pk}, {side}: name={getattr(idea, f'{side}_name')!r}, "
+                            f"source={source or 'wikidata'}, "
                             f"wikidata_id={getattr(idea, f'{side}_wikidata_id') or '-'}, "
                             f"youtube_id={getattr(idea, f'{side}_youtube_channel_id') or '-'}"
                         )

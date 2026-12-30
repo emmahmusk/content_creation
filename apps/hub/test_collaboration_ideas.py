@@ -43,9 +43,21 @@ class CollaborationIdeaFlowTests(TestCase):
         self.assertEqual(CollaborationShareVisit.objects.filter(idea=idea).count(), 2)
         board = other_browser.get(expected)
         self.assertContains(board, f'id="pairing-{key}"')
-        self.assertContains(board, "Log in to vote")
+        self.assertContains(board, "Log in to upvote")
+        self.assertNotContains(board, ">Log in to vote</a>")
         self.assertContains(board, "| Vote on Kraftaa")
+        fan_room = other_browser.get(reverse("collab-clash-lab"))
+        self.assertContains(fan_room, "Favorite Creators/Brands of 2026")
+        self.assertContains(fan_room, idea.first_name)
+        self.assertContains(fan_room, idea.second_name)
         self.assertEqual(CollaborationIdeaVote.objects.count(), 0)
+        voter = get_user_model().objects.create_user(username="fan-room-voter")
+        other_browser.force_login(voter)
+        vote = other_browser.post(reverse("hub:public-collaboration-vote"), {
+            "pairing_key": key, "choice": "up", "return_to": "fan-room",
+        })
+        self.assertRedirects(vote, reverse("collab-clash-lab") + "#fan-room-ideas", fetch_redirect_response=False)
+        self.assertEqual(CollaborationIdeaVote.objects.count(), 1)
 
     def test_private_idea_does_not_expose_a_share_link(self):
         response = self.client.post(reverse("hub:collaboration-idea"), self.payload())

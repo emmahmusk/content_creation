@@ -158,6 +158,20 @@ class CreatorProfile(models.Model):
         return self.display_name
 
 
+class FanFavoritePick(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="fan_favorite_picks")
+    year = models.PositiveSmallIntegerField(default=2026)
+    source = models.CharField(max_length=20)
+    external_id = models.CharField(max_length=180)
+    name = models.CharField(max_length=160)
+    category = models.CharField(max_length=20)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at", "id"]
+        constraints = [models.UniqueConstraint(fields=["user", "year", "source", "external_id"], name="unique_fan_favorite_pick")]
+
+
 class BrandBrief(models.Model):
     class Status(models.TextChoices):
         NEW = "new", "New enquiry"
