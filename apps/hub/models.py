@@ -287,6 +287,22 @@ class CollaborationIdeaVote(models.Model):
         constraints = [models.UniqueConstraint(fields=["user", "pairing_key"], name="unique_collaboration_vote_per_user")]
 
 
+class CollaborationIdeaComment(models.Model):
+    """A member's short, public take on a board-visible pairing."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    pairing_key = models.CharField(max_length=64)
+    body = models.TextField(max_length=300)
+    is_visible = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [models.UniqueConstraint(fields=["user", "pairing_key"], name="unique_collaboration_comment_per_user")]
+        indexes = [models.Index(fields=["pairing_key", "-created_at"], name="hub_comment_pair_created_idx")]
+
+
 class PublicBoardCacheEntry(models.Model):
     """Storage used by Django's shared cache for public pairing summaries."""
 

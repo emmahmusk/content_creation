@@ -171,7 +171,7 @@ class BrandTalentInterestAdmin(admin.ModelAdmin):
         return response
 
 
-from .models import CollaborationIdea, CollaborationIdeaVote
+from .models import CollaborationIdea, CollaborationIdeaComment, CollaborationIdeaVote
 from .pairing_keys import pairing_key
 from .idea_reasons import REASON_DETAILS
 
@@ -200,8 +200,11 @@ class CollaborationIdeaAdminForm(forms.ModelForm):
         if self.instance.pk and first and second:
             new_key = pairing_key(data.get("kind") or self.instance.kind, first, second,
                                   data.get("debate_platform") or "", data.get("debate_topic") or "")
-            if new_key != self.instance.pairing_key and CollaborationIdeaVote.objects.filter(pairing_key=self.instance.pairing_key).exists():
-                raise ValidationError("This pairing has votes. Its names, category, debate venue and topic cannot be changed without moving those votes.")
+            if new_key != self.instance.pairing_key and (
+                CollaborationIdeaVote.objects.filter(pairing_key=self.instance.pairing_key).exists()
+                or CollaborationIdeaComment.objects.filter(pairing_key=self.instance.pairing_key).exists()
+            ):
+                raise ValidationError("This pairing has votes or comments. Its names, category, debate venue and topic cannot be changed without moving that activity.")
         return data
 
 
@@ -255,6 +258,31 @@ class CollaborationIdeaAdmin(admin.ModelAdmin):
     @admin.display(description="Link visits total")
     def share_visits_total(self, obj):
         return obj._share_visits_total
+
+    def has_add_permission(self, request):
+        return False
+
+
+@admin.register(CollaborationIdeaComment)
+class CollaborationIdeaCommentAdmin(admin.ModelAdmin):
+    list_display = ("pairing_key", "user", "short_body", "is_visible", "created_at")
+    list_filter = ("is_visible", "created_at")
+    search_fields = ("body", "user__username", "pairing_key")
+    readonly_fields = ("user", "pairing_key", "body", "created_at", "updated_at")
+    fields = ("user", "pairing_key", "body", "is_visible", "created_at", "updated_at")
+    actions = ("hide_comments", "show_comments")
+
+    @admin.display(description="Comment")
+    def short_body(self, obj):
+        return obj.body[:90]
+
+    @admin.action(description="Hide selected comments")
+    def hide_comments(self, request, queryset):
+        queryset.update(is_visible=False)
+
+    @admin.action(description="Show selected comments")
+    def show_comments(self, request, queryset):
+        queryset.update(is_visible=True)
 
     def has_add_permission(self, request):
         return False

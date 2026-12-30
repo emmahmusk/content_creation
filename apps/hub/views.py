@@ -811,19 +811,58 @@ def collaboration_share_visit(request, idea_key):
 @never_cache
 @require_GET
 def public_collaboration_ideas(request):
+    from .models import CollaborationIdeaComment
     from .public_collaborations import collaboration_board
     from .usage_metrics import increment
     query = " ".join(request.GET.get("q", "").split())[:80]
     focus_key = request.GET.get("focus", "")
     if len(focus_key) != 64 or any(c not in "0123456789abcdef" for c in focus_key):
         focus_key = ""
+    collaborations = collaboration_board(query=query, user=request.user, focus_key=focus_key)
+    comments = []
+    own_comment = None
+    if focus_key and collaborations:
+        comments = list(CollaborationIdeaComment.objects.filter(pairing_key=focus_key, is_visible=True)
+                        .order_by("-created_at")[:30])
+        if request.user.is_authenticated:
+            own_comment = CollaborationIdeaComment.objects.filter(pairing_key=focus_key, user=request.user).first()
     response = render(request, "hub/public_collaboration_ideas.html", {
-        "collaborations": collaboration_board(query=query, user=request.user, focus_key=focus_key),
+        "collaborations": collaborations,
         "search_query": query,
         "focus_key": focus_key,
+        "comments": comments,
+        "own_comment": own_comment,
     })
     increment("community_ideas_visits")
     return response
+
+
+@login_required
+@require_POST
+def public_collaboration_comment(request):
+    from .models import CollaborationIdea, CollaborationIdeaComment
+
+    key = request.POST.get("pairing_key", "")
+    if len(key) != 64 or any(c not in "0123456789abcdef" for c in key):
+        return HttpResponse(status=400)
+    if not CollaborationIdea.objects.filter(pairing_key=key, share_publicly=True).filter(
+        Q(public_approved=True) | Q(public_preview=True)
+    ).exists():
+        return HttpResponse(status=404)
+    target = f"{reverse('hub:public-collaboration-ideas')}?{urlencode({'focus': key})}#community-comments"
+    body = " ".join(request.POST.get("body", "").split())
+    if not 3 <= len(body) <= 300:
+        messages.error(request, "Write a reaction between 3 and 300 characters.")
+        return redirect(target)
+    comment = CollaborationIdeaComment.objects.filter(user=request.user, pairing_key=key).first()
+    if comment and not comment.is_visible:
+        messages.error(request, "This reaction is hidden and cannot be edited.")
+        return redirect(target)
+    CollaborationIdeaComment.objects.update_or_create(
+        user=request.user, pairing_key=key, defaults={"body": body},
+    )
+    messages.success(request, "Your reaction is on the idea.")
+    return redirect(target)
 
 
 @login_required

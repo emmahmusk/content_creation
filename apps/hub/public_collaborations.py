@@ -5,7 +5,7 @@ from django.core.cache import caches
 
 from .idea_reasons import REASON_DETAILS
 from .debate_topics import CURATED_LABELS
-from .models import CollaborationIdea, CollaborationIdeaVote
+from .models import CollaborationIdea, CollaborationIdeaComment, CollaborationIdeaVote
 from .pairing_keys import pairing_key
 from .discovery import wikidata_portraits  # retained for existing tests; never called on board requests
 
@@ -115,6 +115,11 @@ def pairing_vote_totals(keys):
     return totals
 
 
+def pairing_comment_totals(keys):
+    return dict(CollaborationIdeaComment.objects.filter(pairing_key__in=keys, is_visible=True)
+                .values("pairing_key").annotate(total=Count("id")).values_list("pairing_key", "total"))
+
+
 def collaboration_board(limit=24, query="", user=None, include_portraits=True, focus_key=""):
     query = " ".join(query.split()).casefold()
     if not query and not focus_key and limit == 24:
@@ -135,6 +140,7 @@ def collaboration_board(limit=24, query="", user=None, include_portraits=True, f
     cards = [dict(card) for card in cards]
     keys = [card["key"] for card in cards]
     totals = pairing_vote_totals(keys)
+    comment_totals = pairing_comment_totals(keys)
     own_votes = {}
     if user is not None and user.is_authenticated:
         own_votes = dict(CollaborationIdeaVote.objects.filter(user=user, pairing_key__in=keys).values_list("pairing_key", "choice"))
@@ -142,5 +148,6 @@ def collaboration_board(limit=24, query="", user=None, include_portraits=True, f
         card["upvotes"] = totals[card["key"]][1]
         card["downvotes"] = totals[card["key"]][-1]
         card["member_vote"] = own_votes.get(card["key"], 0)
+        card["comment_count"] = comment_totals.get(card["key"], 0)
         card["representative_images"] = not card["first_image"] or not card["second_image"]
     return cards

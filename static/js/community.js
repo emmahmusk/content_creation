@@ -27,12 +27,16 @@
   });
 })();
 
-// A stable heading with a quiet second-line rotation.
+// Rotate complete two-line headlines together.
 (() => {
   const root = document.querySelector('[data-hero-rotation]');
   const button = document.querySelector('[data-hero-motion]');
   if (!root || !button) return;
+  const firstLine = document.querySelector('[data-hero-first]');
+  const firstLines = firstLine ? [...firstLine.children] : [];
+  const screenreaderLine = document.querySelector('[data-hero-screenreader]');
   const phrases = [...root.children];
+  const pidginIndex = phrases.length - 1;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let current = 0;
   let paused = false;
@@ -44,6 +48,8 @@
       phrases[current].classList.remove('is-current');
       current = (current + 1) % phrases.length;
       phrases[current].classList.add('is-current');
+      firstLines.forEach((line, i) => line.classList.toggle('is-current', i === Number(current === pidginIndex)));
+      if (screenreaderLine) screenreaderLine.textContent = `${firstLines[Number(current === pidginIndex)]?.textContent || ''} ${phrases[current].textContent}`;
       schedule();
     }, 4600);
   }
@@ -54,6 +60,8 @@
     if (reduced.matches) {
       phrases.forEach((phrase, i) => phrase.classList.toggle('is-current', i === 0));
       current = 0;
+      firstLines.forEach((line, i) => line.classList.toggle('is-current', i === 0));
+      if (screenreaderLine) screenreaderLine.textContent = `${firstLines[0]?.textContent || ''} ${phrases[0].textContent}`;
     }
     schedule();
   }

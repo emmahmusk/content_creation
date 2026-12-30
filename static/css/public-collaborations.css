@@ -208,3 +208,38 @@ body.public-collaborations-page .festive-sky{display:none}
 .public-collaborations-actions>.hub-button{border-radius:999px}
 .public-collaborations-actions>.hub-button{background:color-mix(in srgb,var(--accent) 15%,var(--canvas));border:1px solid color-mix(in srgb,var(--accent) 58%,var(--rule));color:var(--accent)!important}
 .public-collaborations-actions>.hub-button:hover{background:color-mix(in srgb,var(--accent) 23%,var(--canvas));border-color:var(--accent)}
+
+/* A card-corner entry point keeps the voting and sharing positions intact. */
+.public-collaboration-discuss{position:absolute;z-index:2;top:13px;right:16px;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:6px 9px;border:1px solid color-mix(in srgb,var(--accent) 35%,var(--rule));border-radius:999px;background:color-mix(in srgb,var(--layer) 88%,transparent);color:var(--text-primary);font-size:11px;font-weight:700;line-height:1;text-decoration:none;backdrop-filter:blur(10px);transition:border-color .18s,background-color .18s}
+.public-collaboration-discuss svg{width:16px;height:16px;color:var(--accent)}
+.public-collaboration-discuss b{display:grid;min-width:20px;height:20px;place-items:center;padding:0 4px;border-radius:999px;background:color-mix(in srgb,var(--accent) 13%,transparent);color:var(--accent);font-size:10px}
+.public-collaboration-discuss:hover,.public-collaboration-discuss:focus-visible{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--layer))}
+.public-collaboration-discuss:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+.public-collaboration-comments{margin-top:22px;padding:clamp(22px,3vw,36px);border:1px solid var(--rule);border-radius:24px;background:var(--layer);scroll-margin-top:100px}
+.public-collaboration-comments-head{display:flex;align-items:end;justify-content:space-between;gap:20px;padding-bottom:20px;border-bottom:1px solid var(--rule)}
+.public-collaboration-comments-head .hub-kicker{margin:0 0 7px;color:var(--accent);font-size:10px;letter-spacing:.14em}
+.hub-page .public-collaboration-comments h2{margin:0;font-size:clamp(25px,2.5vw,34px);line-height:1.15;letter-spacing:-.04em}
+.public-collaboration-comments-head p:not(.hub-kicker){margin:8px 0 0;color:var(--text-secondary);font-size:13px;line-height:1.5}
+.public-collaboration-comments-head>span{flex:none;color:var(--accent);font-size:12px;font-weight:700}
+.public-collaboration-comments-layout{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(22px,4vw,54px);padding-top:24px}
+.public-collaboration-comment-compose{min-width:0}
+.public-collaboration-comment-compose form{display:grid;gap:11px}
+.public-collaboration-comment-compose label{color:var(--text-primary);font-size:12px;font-weight:700}
+.public-collaboration-comment-compose textarea{display:block;box-sizing:border-box;width:100%;min-height:110px;padding:13px 14px;border:1px solid var(--rule);border-radius:13px;background:var(--canvas);color:var(--text-primary);font:500 13px/1.55 Sora,sans-serif;resize:vertical}
+.public-collaboration-comment-compose textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.public-collaboration-comment-compose form>div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.public-collaboration-comment-compose small,.public-collaboration-comment-compose>p{color:var(--text-secondary);font-size:11px;line-height:1.5}
+.public-collaboration-comment-compose button,.public-collaboration-comment-compose>a{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 16px;border:1px solid color-mix(in srgb,var(--accent) 55%,var(--rule));border-radius:999px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);font:700 12px Sora,sans-serif;text-decoration:none;cursor:pointer}
+.public-collaboration-comment-compose button:hover,.public-collaboration-comment-compose>a:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 22%,transparent)}
+.public-collaboration-comment-compose button:focus-visible,.public-collaboration-comment-compose>a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.public-collaboration-comment-list{display:grid;align-content:start;gap:0;min-width:0;max-height:400px;overflow:auto}
+.public-collaboration-comment-list article{padding:13px 0;border-bottom:1px solid var(--rule)}
+.public-collaboration-comment-list article:first-child{padding-top:0}
+.public-collaboration-comment-list article>div{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.public-collaboration-comment-list strong{color:var(--text-primary);font-size:12px}
+.public-collaboration-comment-list time{color:var(--text-secondary);font-size:10px;white-space:nowrap}
+.public-collaboration-comment-list article p{margin:7px 0 0;color:var(--text-secondary);font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+.public-collaboration-comment-empty{margin:0;color:var(--text-secondary);font-size:13px;line-height:1.5}
+@media(max-width:700px){.public-collaboration-comments-layout{grid-template-columns:1fr;gap:24px}.public-collaboration-comments-head{align-items:start;flex-direction:column;gap:10px}.public-collaboration-comment-list{max-height:340px}}
+@media(max-width:480px){.public-collaboration-discuss{top:11px;right:12px;padding:6px}.public-collaboration-discuss span{display:none}.public-collaboration-comments{padding:20px 18px}}
