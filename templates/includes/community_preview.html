@@ -4,7 +4,7 @@
   {% if community_ideas %}<div class="kf-idea-grid">
     {% for idea in community_ideas %}<a class="kf-idea-card" href="{% url 'hub:public-collaboration-ideas' %}?focus={{ idea.key }}#pairing-{{ idea.key }}">
       <span class="kf-idea-category">{% if idea.kind == 'podcast' %}Guest idea{% elif idea.kind == 'brand' or idea.kind == 'brands' %}Brand collaboration{% elif idea.kind == 'debate' %}A conversation{% elif idea.kind == 'fight' %}Fan matchup{% else %}Artist collaboration{% endif %}<span aria-hidden="true">↗</span></span>
-      <div class="kf-initial-pair" aria-hidden="true"><span>{{ idea.first_name|slice:':1'|upper }}</span><i>×</i><span>{{ idea.second_name|slice:':1'|upper }}</span></div><h3>{{ idea.first_name }} <em>×</em> {{ idea.second_name }}</h3>
+      <div class="kf-initial-pair" aria-hidden="true"><span>{% if idea.first_image.url %}<img src="{{ idea.first_image.url }}" alt="" loading="lazy" decoding="async">{% else %}{{ idea.first_name|slice:':1'|upper }}{% endif %}</span><i>×</i><span>{% if idea.second_image.url %}<img src="{{ idea.second_image.url }}" alt="" loading="lazy" decoding="async">{% else %}{{ idea.second_name|slice:':1'|upper }}{% endif %}</span></div><h3>{{ idea.first_name }} <em>×</em> {{ idea.second_name }}</h3>
       <p>{{ idea.count }} fan{{ idea.count|pluralize }} suggested this · {{ idea.upvotes }} upvote{{ idea.upvotes|pluralize }}</p><strong>See the idea &amp; add your voice <span aria-hidden="true">→</span></strong>
     </a>{% endfor %}</div><p class="kf-note">These are community proposals. The people involved decide whether to take them forward.</p>
   {% else %}<div class="kf-idea-grid">
