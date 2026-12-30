@@ -61,3 +61,13 @@
 @media(max-width:850px){.hub-page .hub-hero,.hub-page .hub-section-heading,.hub-page .hub-celebrity,.hub-page .hub-growth{grid-template-columns:1fr}.hub-page .hub-product-links{grid-template-columns:1fr}.hub-page .hub-hero{padding:18px 0 42px}.hub-page .hub-connection{grid-template-columns:1fr;max-width:580px;margin:auto}.hub-page .hub-connector{transform:rotate(90deg)}}
 @media(max-width:600px){.hub-page .hub-shell{width:min(100% - 32px,1320px);padding-top:12px}.hub-page .hub-shell h1{font-size:clamp(38px,9vw,52px)}.hub-page .hub-shell h2{font-size:clamp(27px,7vw,38px)}.hub-page .hub-actions{flex-direction:column}.hub-page .hub-actions .hub-button{width:100%}.hub-page .hub-benefit-grid,.hub-page .hub-example-grid{grid-template-columns:1fr}.hub-page .hub-community-numbers strong{font-size:42px}}
 @media(prefers-reduced-motion:reduce){.hub-page .hub-button{transition:none}}
+
+/* The internal dashboard has a single heading and a compact grid of totals. */
+.hub-page .usage-stats-page .hub-hero {display:block;padding:10px 0 0}
+.hub-page .usage-stats-page .hub-hero .hub-kicker {margin:0 0 10px}
+.hub-page .usage-stats-page .hub-hero h1 {margin:0 0 12px}
+.hub-page .usage-stats-page .hub-hero .hub-lead {margin:0}
+.hub-page .usage-stats-page .hub-benefit-grid {margin:clamp(22px,2vw,32px) 0 0}
+.hub-page .usage-stats-page .hub-panel {min-height:0;padding:clamp(18px,2vw,28px)}
+.hub-page .usage-stats-page .hub-panel h2 {margin:12px 0}
+.hub-page .usage-stats-page .hub-panel p {margin:0}

@@ -214,6 +214,15 @@ def brands(request):
                "fan_scout_talent": request.session.get("fan_scout_talent", "")}
     if request.user.is_authenticated:
         initial.update({"email": request.user.email, "contact_name": request.user.get_full_name() or request.user.get_username()})
+    suggested_pair = ""
+    key = request.GET.get("idea", "")
+    if request.method == "GET" and not request.session.get("fan_scout_active") and re.fullmatch(r"[0-9a-f]{64}", key):
+        from .public_collaborations import collaboration_board
+
+        cards = collaboration_board(focus_key=key)
+        if cards and cards[0]["kind"] != "fight":
+            suggested_pair = f'{cards[0]["first_name"]} × {cards[0]["second_name"]}'
+            initial["objective"] = f"We’d like to explore a campaign around the fan suggestion of {suggested_pair}. "
     form = BrandBriefForm(request.POST if request.method == "POST" else None, initial=initial)
     if request.method == "POST" and form.is_valid():
         if form.cleaned_data["website_confirmation"]:
@@ -239,7 +248,7 @@ def brands(request):
             request.session.pop("fan_scout_active", None)
             request.session["hub_last_brief"] = timezone.now().timestamp()
             return redirect("hub:brief-received")
-    return render(request, "hub/brands.html", {"form": form, "community": community_settings()},
+    return render(request, "hub/brands.html", {"form": form, "suggested_pair": suggested_pair, "community": community_settings()},
                   status=400 if request.method == "POST" else 200)
 
 
@@ -490,19 +499,10 @@ def collaboration_idea(request):
                 data["second_profession"] = form.cleaned_data["second_profession"]
                 data["first_portrait"] = form.cleaned_data["first_portrait"]
                 data["second_portrait"] = form.cleaned_data["second_portrait"]
-                from .collaboration_images import CollaborationImageError, resolve_side_image
-                try:
-                    data["first_portrait"] = resolve_side_image(data, "first") or form.cleaned_data["first_portrait"]
-                    data["second_portrait"] = resolve_side_image(data, "second") or form.cleaned_data["second_portrait"]
-                except CollaborationImageError:
-                    form.add_error(None, "We found artwork for this pairing but could not save it safely. Please try again shortly.")
-                    data = None
-                if data is None:
-                    return render(request, "hub/collaboration_idea.html", {
-                        "form": form, "youtube_search_enabled": bool(os.getenv("YOUTUBE_DATA_API_KEY", "").strip()),
-                        "reason_groups": REASON_GROUPS, "debate_topic_groups": TOPIC_GROUPS,
-                        "selected_reasons": request.POST.getlist("reasons"), "duplicate_key": duplicate_key,
-                    }, status=503)
+                from .collaboration_images import submission_portrait
+
+                for side in ("first", "second"):
+                    data[f"{side}_portrait"] = submission_portrait(data, side)
                 data["reason_keys"] = form.cleaned_data["reasons"]
                 data["idea_detail"] = form.cleaned_data["idea_detail"]
                 idea, _ = CollaborationIdea.objects.get_or_create(request_key=key, defaults={**data,
@@ -544,8 +544,13 @@ def my_collaboration_ideas(request):
     from .debate_topics import CURATED_LABELS
     from .idea_reasons import REASON_DETAILS
 
-    ideas = CollaborationIdea.objects.filter(submitted_by=request.user).order_by("-created_at", "-pk")
+    from .public_collaborations import pairing_vote_totals
+
+    ideas = CollaborationIdea.objects.filter(submitted_by=request.user).annotate(
+        visits=Count("share_visits")
+    ).order_by("-created_at", "-pk")
     page = Paginator(ideas, 12).get_page(request.GET.get("page"))
+    votes = pairing_vote_totals([idea.pairing_key for idea in page.object_list])
     cards = []
     for idea in page.object_list:
         visible_on_board = idea.share_publicly and (
@@ -566,6 +571,12 @@ def my_collaboration_ideas(request):
             "debate_platform": idea.debate_platform, "debate_topic": idea.debate_topic,
             "idea": idea.idea_detail or ("" if reasons else idea.idea), "reasons": reasons,
             "status": idea.get_status_display(), "created_at": idea.created_at,
+            "visits": idea.visits,
+            "upvotes": votes[idea.pairing_key][1],
+            "downvotes": votes[idea.pairing_key][-1],
+            "share_url": request.build_absolute_uri(
+                reverse("hub:collaboration-share-visit", args=[idea.request_key])
+            ) if visible_on_board else "",
             "visible_on_board": visible_on_board, "public_approved": idea.public_approved,
             "share_publicly": idea.share_publicly, "pairing_key": idea.pairing_key,
         })
@@ -612,8 +623,9 @@ def collaboration_idea_received(request):
     if idea:
         # Repair pitches saved before selected preview artwork was persisted.
         from .collaboration_images import CollaborationImageError, resolve_side_image
+        fresh_submission = request.session.get("hub_last_idea") == idea.consented_at.timestamp()
         for side in ("first", "second"):
-            if getattr(idea, f"{side}_portrait"):
+            if fresh_submission or getattr(idea, f"{side}_portrait"):
                 continue
             try:
                 saved_image = resolve_side_image(vars(idea), side)

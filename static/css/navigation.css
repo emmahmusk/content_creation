@@ -33,16 +33,75 @@ body .compact-nav .compact-nav-links{position:fixed;inset:0;z-index:170;height:1
 body.nav-open .compact-nav .compact-nav-links{visibility:visible;opacity:1;pointer-events:auto}body .compact-nav .nav-dropdown>summary{font-size:16px;padding:13px 10px}body .compact-nav .nav-dropdown-panel{position:static;max-height:none;width:100%;margin-top:5px;box-shadow:none;border-radius:12px}body .compact-nav .nav-hub-panel{grid-template-columns:1fr 1fr}body .compact-nav .nav-account-word{display:inline}body .compact-nav .nav-account-dropdown>summary{gap:9px}body .compact-nav .nav-support-link,body .compact-nav .nav-login-link{font-size:16px!important;padding:13px 10px!important}body .compact-nav .theme-control{align-self:flex-start;width:auto;padding:0;border:0}body .compact-nav .theme-trigger{flex:0 0 42px;width:42px;min-width:42px;height:42px;min-height:42px;aspect-ratio:1/1;padding:0;justify-content:center;border-radius:50%}body .compact-nav .theme-label{display:none}body .compact-nav .theme-menu{position:fixed;inset:auto 16px 16px;width:auto}body .compact-nav .nav-cta{align-self:stretch;min-height:48px;margin-top:8px;font-size:14px!important}}
 @media(max-width:420px){body .compact-nav .nav-hub-panel{grid-template-columns:1fr}body .compact-nav .nav-hub-overview{grid-column:1}.compact-nav .nav-dropdown-panel a{padding-block:10px}}
 @media(prefers-reduced-motion:reduce){.compact-nav *{scroll-behavior:auto;transition:none!important}}
-/* The private music lab is a deliberately distinct invitation in local navigation. */
-body .compact-nav .nav-clash-pill{position:relative!important;display:inline-flex;align-items:center;gap:8px;flex:none;padding:7px 10px!important;border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);border-radius:999px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:inherit!important;font-size:11px!important;font-weight:600;letter-spacing:.01em;line-height:1;white-space:nowrap;box-shadow:inset 0 1px 0 #ffffff18;transition:transform .2s ease,background .2s ease,border-color .2s ease}
-body .compact-nav .nav-clash-pill:hover,body .compact-nav .nav-clash-pill[aria-current=page]{transform:translateY(-2px);background:color-mix(in srgb,var(--accent) 24%,transparent);border-color:var(--accent)}
-body .compact-nav .nav-clash-pill:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-body .compact-nav .nav-clash-disc{display:grid;place-items:center;flex:0 0 21px;width:21px;height:21px;border:3px solid var(--accent);border-radius:50%;background:repeating-radial-gradient(circle,color-mix(in srgb,var(--accent) 25%,transparent) 0 1px,transparent 2px 3px)}
-body .compact-nav .nav-clash-disc:after{content:"";width:4px;height:4px;border-radius:50%;background:var(--accent)}
-body .compact-nav .nav-clash-pill small{margin-left:2px;color:var(--accent);font-size:10px}
-body .compact-nav .nav-clash-arrow{color:var(--accent);font-size:13px}
-@media(min-width:901px) and (max-width:1100px){body .compact-nav .nav-clash-pill{gap:5px;padding:6px 7px!important;font-size:10px!important}body .compact-nav .nav-clash-disc{flex-basis:17px;width:17px;height:17px}}
-@media(max-width:900px){body .compact-nav .nav-clash-pill{align-self:stretch;justify-content:flex-start;min-height:48px;margin:3px 0;padding:10px 15px!important;font-size:15px!important}body .compact-nav .nav-clash-arrow{margin-left:auto;font-size:18px}}
+/* The same record, label and arrow lead into the Fan Room from every surface. */
+body a.nav-clash-pill {
+  --disc-ink: var(--accent);\n  background-color: color-mix(in srgb,var(--accent) 12%,transparent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: 10px;
+  white-space: nowrap;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 46px;
+  padding: 9px 15px 9px 11px;
+  border: 1px solid color-mix(in srgb, var(--disc-ink) 55%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--disc-ink) 14%, transparent);
+  color: var(--text-primary);
+  font: 600 14px/1.3 Sora, sans-serif;
+  letter-spacing: -.015em;
+  text-decoration: none;
+  box-shadow: inset 0 1px 0 #ffffff18;
+  transition: background-color .2s, border-color .2s, box-shadow .2s;
+}
+.nav-clash-pill .nav-clash-disc {
+  display: grid;
+  place-items: center;
+  flex: 0 0 25px;
+  width: 25px;
+  height: 25px;
+  box-sizing: border-box;
+  border: 3px solid var(--disc-ink);
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle, color-mix(in srgb,var(--disc-ink) 32%, transparent) 0 1px, transparent 2px 3px);
+}
+.nav-clash-disc::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--disc-ink);
+}
+.nav-clash-pill .nav-clash-arrow {color:var(--disc-ink); font-size:17px; line-height:1}
+body a.nav-clash-pill:is(:hover,[aria-current=page]) {
+  background-color: color-mix(in srgb, var(--disc-ink) 24%, transparent);
+  border-color: var(--disc-ink);
+  box-shadow: inset 0 1px 0 #ffffff20, 0 4px 15px color-mix(in srgb, var(--disc-ink) 12%,transparent);
+}
+body a.nav-clash-pill:focus-visible {outline: 3px solid var(--disc-ink); outline-offset: 4px}
+body :is(.kf-cta-band,.site-footer .site-story-band,.kf-home-photo) a.nav-clash-pill {
+  --disc-ink: color-mix(in srgb, var(--accent) 45%, white);
+  color: white;
+}
+body .site-header .compact-nav a.nav-clash-pill {
+  display:inline-flex;
+  align-items:center;
+  opacity:1;
+  padding: 8px 13px 8px 10px;
+  font-size: 14px;
+  color: var(--text-primary);
+}
+@media(max-width:900px) {
+  body .site-header .compact-nav a.nav-clash-pill {margin-top:8px; align-self:flex-start}
+  body .site-header .compact-nav .theme-control.is-open {display:block; width:100%;height:auto}
+  body .site-header .compact-nav .theme-control.is-open .theme-menu {position:static; margin:6px 0; width:100%}
+}
+@media(max-width:680px) {
+  body a.nav-clash-pill {font-size:13px; gap:8px; padding:9px 12px 9px 10px}
+  .kf-cta-band .nav-clash-pill {margin-top:22px}
+}
 .footer-social-links{display:flex;align-items:center;gap:10px;margin-top:18px}
 .footer-social-links a{display:grid;place-items:center;width:38px;height:38px;border:1px solid #ffffff24;border-radius:50%;color:inherit;transition:background-color .18s ease,border-color .18s ease,transform .18s ease}
 .footer-social-links a:hover,.footer-social-links a:focus-visible{background:#ffffff12;border-color:currentColor;transform:translateY(-2px)}

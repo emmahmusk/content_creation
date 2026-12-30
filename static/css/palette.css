@@ -33,3 +33,13 @@
 .site-footer .footer-links span{color:#969d99}
 .site-footer .footer-links a{color:#d1d5d2}
 .site-footer .footer-bottom{color:#a7ada9}
+
+/* Restore selected accents after earlier page-specific palette declarations. */
+:root[data-palette="cobalt"]{--accent:#315eea;--accent-soft:#e5ebff;--lime:#315eea;--lime-2:#a9bbff;--forest:#315eea;--accent-ink:#fff}
+:root[data-palette="copper"]{--accent:#b5522d;--accent-soft:#f7e8df;--lime:#b5522d;--lime-2:#efb699;--forest:#9b4325;--accent-ink:#fff}
+:root[data-palette="teal"]{--accent:#087f78;--accent-soft:#dcefeb;--lime:#087f78;--lime-2:#8ed5ce;--forest:#08716b;--accent-ink:#fff}
+:root[data-palette="mono"]{--accent:#292a2d;--accent-soft:#e8e8e6;--lime:#292a2d;--lime-2:#d0d0cd;--forest:#292a2d;--accent-ink:#fff}
+:root[data-color-mode="dark"][data-palette="cobalt"]{--accent:#7194ff;--accent-soft:#202b49;--lime:#7194ff;--lime-2:#b7c7ff;--forest:#7194ff;--accent-ink:#10131b}
+:root[data-color-mode="dark"][data-palette="copper"]{--accent:#e48a62;--accent-soft:#342018;--lime:#e48a62;--lime-2:#f2bda4;--forest:#e48a62;--accent-ink:#1b100c}
+:root[data-color-mode="dark"][data-palette="teal"]{--accent:#58c8be;--accent-soft:#142c29;--lime:#58c8be;--lime-2:#9ce0da;--forest:#58c8be;--accent-ink:#081513}
+:root[data-color-mode="dark"][data-palette="mono"]{--accent:#e7e7e4;--accent-soft:#29292c;--lime:#e7e7e4;--lime-2:#f1f1ef;--forest:#e7e7e4;--accent-ink:#151518}

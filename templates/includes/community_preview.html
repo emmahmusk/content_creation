@@ -1,0 +1,15 @@
+{% load static %}
+<section class="kf-section kf-ideas" id="community-ideas" aria-labelledby="community-ideas-title">
+  <div class="kf-section-head"><div><p class="kf-eyebrow">THE COMMUNITY HAS IDEAS</p><h2 id="community-ideas-title">See what fans want next.</h2></div><a class="kf-text-link" href="{% url 'hub:public-collaboration-ideas' %}">Explore all ideas <span aria-hidden="true">↗</span></a></div>
+  {% if community_ideas %}<div class="kf-idea-grid">
+    {% for idea in community_ideas %}<a class="kf-idea-card" href="{% url 'hub:public-collaboration-ideas' %}?focus={{ idea.key }}#pairing-{{ idea.key }}">
+      <span class="kf-idea-category">{% if idea.kind == 'podcast' %}Guest idea{% elif idea.kind == 'brand' or idea.kind == 'brands' %}Brand collaboration{% elif idea.kind == 'debate' %}A conversation{% elif idea.kind == 'fight' %}Fan matchup{% else %}Artist collaboration{% endif %}<span aria-hidden="true">↗</span></span>
+      <div class="kf-initial-pair" aria-hidden="true"><span>{{ idea.first_name|slice:':1'|upper }}</span><i>×</i><span>{{ idea.second_name|slice:':1'|upper }}</span></div><h3>{{ idea.first_name }} <em>×</em> {{ idea.second_name }}</h3>
+      <p>{{ idea.count }} fan{{ idea.count|pluralize }} suggested this · {{ idea.upvotes }} upvote{{ idea.upvotes|pluralize }}</p><strong>See the idea &amp; add your voice <span aria-hidden="true">→</span></strong>
+    </a>{% endfor %}</div><p class="kf-note">These are community proposals. The people involved decide whether to take them forward.</p>
+  {% else %}<div class="kf-idea-grid">
+    <a class="kf-idea-card" href="{% url 'hub:collaboration-idea' %}?kind=artists#idea-form"><span class="kf-idea-category">Music <span aria-hidden="true">↗</span></span><svg class="kf-topic-icon" aria-hidden="true"><use href="{% static 'images/idea-types.svg' %}#artists"></use></svg><h3>Two artists.<br/>One dream collaboration.</h3><p>Who would you bring together?</p><strong>Suggest the pairing <span aria-hidden="true">→</span></strong></a>
+    <a class="kf-idea-card" href="{% url 'hub:collaboration-idea' %}?kind=podcast#idea-form"><span class="kf-idea-category">Podcasts &amp; shows <span aria-hidden="true">↗</span></span><svg class="kf-topic-icon" aria-hidden="true"><use href="{% static 'images/idea-types.svg' %}#podcast"></use></svg><h3>The guest you<br/>would tune in for.</h3><p>Bring a name and a conversation.</p><strong>Suggest a guest <span aria-hidden="true">→</span></strong></a>
+    <a class="kf-idea-card" href="{% url 'hub:collaboration-idea' %}?kind=brand#idea-form"><span class="kf-idea-category">Brands &amp; creators <span aria-hidden="true">↗</span></span><svg class="kf-topic-icon" aria-hidden="true"><use href="{% static 'images/idea-types.svg' %}#brand"></use></svg><h3>A partnership<br/>that just makes sense.</h3><p>Which brand fits your favourite creator?</p><strong>Put the idea forward <span aria-hidden="true">→</span></strong></a>
+  </div><p class="kf-note">A few places to start. Add an idea for the community to consider.</p>{% endif %}
+</section>

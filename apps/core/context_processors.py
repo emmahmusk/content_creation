@@ -2,6 +2,7 @@ import json
 
 from apps.orders.models import ContentOrder
 from django.conf import settings
+from django.utils import timezone
 
 
 def navigation(request):
@@ -28,7 +29,9 @@ def navigation(request):
         {"@context": "https://schema.org", "@graph": [organization, website]},
         ensure_ascii=False,
     ).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+    today = timezone.localdate()
     context = {
+        "kraftaa_festive_season": today.month == 12 or (today.month == 1 and today.day <= 6),
         "public_base_url": settings.KRAFTAA_PUBLIC_BASE_URL,
         "kraftaa_support_visible": settings.KRAFTAA_SUPPORT_VISIBLE,
         "kraftaa_social_links": social_links,

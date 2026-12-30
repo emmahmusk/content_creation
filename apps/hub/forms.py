@@ -85,7 +85,11 @@ class BrandBriefForm(forms.ModelForm):
         ("local", "Local communities"))]
     audience = forms.MultipleChoiceField(choices=AUDIENCES, widget=forms.CheckboxSelectMultiple,
                                          label="Who do you want to reach?")
-    budget_currency = forms.ChoiceField(choices=[("NGN", "NGN · ₦"), ("USD", "USD · $"),
+    budget_currency = forms.ChoiceField(choices=[("NGN", "NGN · ₦"), ("GHS", "GHS · GH₵"),
+                                                 ("KES", "KES · KSh"), ("ZAR", "ZAR · R"),
+                                                 ("UGX", "UGX"), ("TZS", "TZS"), ("RWF", "RWF"),
+                                                 ("XOF", "XOF"), ("XAF", "XAF"), ("MAD", "MAD"),
+                                                 ("EGP", "EGP"), ("ETB", "ETB"), ("USD", "USD · $"),
                                                  ("GBP", "GBP · £"), ("EUR", "EUR · €")], required=False,
                                         initial="NGN", label="Currency")
     budget_amount = forms.CharField(required=False, max_length=20, label="Budget amount",

@@ -1,32 +1,32 @@
-{% extends 'hub/base.html' %}{% load humanize static %}
-{% block title %}Creator ↔ Brand Hub | Kraftaa{% endblock %}
-{% block meta_description %}Connect with creators who fit your campaign. Before recommending anyone, Kraftaa reviews their identity, audience fit and documented public brand-safety context.{% endblock %}
-{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/hub-home-spotlight.css' %}?v=1">{% endblock %}
-{% block content %}
-<div class="hub-shell">
-  <section class="hub-hero hub-spotlight-stage" aria-labelledby="hub-spotlight-title">
-    <div class="hub-spotlight-heading"><div><p class="hub-kicker">CREATOR ↔ BRAND HUB · KRAFTAA SPOTLIGHT</p><h1 id="hub-spotlight-title">The names moving <em>Kraftaa.</em></h1><p>Explore who members back and the talent Kraftaa has selected to feature.</p></div><div class="hub-actions"><a class="hub-button" href="{% url 'hub:artist-opportunities' %}">Explore talent ↗</a><a class="hub-button hub-button-secondary" href="{% url 'hub:collaboration-idea' %}">Share a collaboration idea ↗</a></div></div>
-    {% if spotlight_people %}
-      <div class="hub-spotlight-list">
-        {% for person in spotlight_people %}
-          <a class="hub-spotlight-card" href="{{ person.href }}" aria-label="Explore {{ person.name }}">
-            <span class="hub-spotlight-avatar">{% if person.image_url %}<img src="{{ person.image_url }}" alt="" width="320" height="380" loading="lazy" decoding="async">{% else %}<span aria-hidden="true">{{ person.name|slice:':1'|upper }}</span>{% endif %}</span>
-            <span class="hub-spotlight-copy"><small>{% if person.source == 'fan' %}MEMBER BACKED{% else %}KRAFTAA CURATED{% endif %}</small><strong>{{ person.name }}</strong><span>{{ person.label }}</span></span>
-            <span class="hub-spotlight-arrow" aria-hidden="true">↗</span>
-          </a>
-        {% endfor %}
-      </div>
-      <p class="hub-spotlight-note">Member picks reflect Fan Room activity. Curated profiles are selected by Kraftaa; featuring someone does not confirm availability. <a href="{% url 'hub:public-collaboration-ideas' %}">Explore community collaboration ideas ↗</a></p>
-    {% else %}
-      <div class="hub-spotlight-empty"><p><strong>The spotlight is getting ready.</strong> Explore talent or share a name you believe belongs here.</p><a href="{% url 'hub:artist-opportunities' %}#talent-search">Search names ↗</a></div>
-    {% endif %}
+{% extends 'hub/base.html' %}{% load static humanize %}
+{% block title %}Fans, creators and brands | Build around what people want | Kraftaa{% endblock %}
+{% block meta_description %}Explore how fan ideas connect creators and brands on Kraftaa. Discover community interest, present your work or submit a clear campaign brief.{% endblock %}
+{% block body_class %}app-page hub-page community-page{% endblock %}
+{% block content %}<div class="kf-shell">
+  <section class="kf-editorial kf-hub-intro"><p class="kf-eyebrow">FANS · CREATORS · BRANDS</p><h1>Good work starts<br/>with <em>the people.</em></h1><p>Fans know what they want to see. Creators know what they want to make. Brands have something to bring. Kraftaa gives those conversations a place to begin.</p><a class="kf-button" href="{% url 'hub:public-collaboration-ideas' %}">See what fans are suggesting ↗</a>
   </section>
-  <section class="hub-section" id="how-matching-works"><div class="hub-section-heading"><div><p class="hub-kicker">HOW WE CONNECT</p><h2>One shared brief.<br>Value on both sides.</h2></div><p>Matching starts with interests. Our team then reviews audience relevance, creative style, budget and availability before making an introduction.</p></div>{% include 'hub/_connection_diagram.html' %}</section>
-  <section class="hub-trust-section" aria-labelledby="trust-framework-title"><div class="hub-trust-heading"><p class="hub-kicker">THE KRAFTAA TRUST FRAMEWORK</p><h2 id="trust-framework-title">Clear checks.<br>Agreed value.</h2><p>Trust grows through visible steps. Before recommending a creator, we review identity, audience fit and documented public brand-safety context. We share the review date and relevant context so a brand can make its own decision.</p></div><ol class="hub-trust-grid"><li><span>01</span><h3>Verify creator identity</h3><p>At least one public social profile must be reviewed and marked Kraftaa-verified before a creator can be recommended.</p></li><li><span>02</span><h3>Review campaign fit</h3><p>We consider the creator’s audience, content, campaign goals and publicly documented brand-safety concerns in context.</p></li><li><span>03</span><h3>Share review context</h3><p>We provide the review date and relevant context so the brand can make its own informed decision before an introduction.</p></li><li><span>04</span><h3>Agree the work first</h3><p>Brand and creator align on deliverables, creative approvals, usage rights, fees and timing before production starts.</p></li></ol><p class="hub-trust-note">This is a human review of public information available at the time, not a platform-issued badge or a guarantee of future conduct, audience or performance. Both sides make the final decision and confirm their own terms.</p></section>
-  <section class="hub-benefit-grid"><article class="hub-panel"><p class="hub-kicker">FOR BRANDS</p><h2>Relevance comes first.</h2><p>Find creators whose content connects with your category and the people you want to reach. Shape a focused brief and review a shortlist built around your interests.</p><a href="{% url 'hub:brands' %}">Tell us who you need →</a></article><article class="hub-panel"><p class="hub-kicker">FOR CREATORS</p><h2>Turn your interests into opportunity.</h2><p>Show what you create and who you reach. Be considered for relevant brand work, with scope, creative expectations and compensation agreed before delivery.</p><a href="{% url 'hub:creators' %}">Build your creator profile →</a></article></section>
-  <section class="hub-section"><p class="hub-kicker">FIND YOUR SHARED GROUND</p><h2>From Automobile to FMCG.<br>Built around your category.</h2><div class="hub-category-grid">{% for value,label in industries %}<span>{{ label }}</span>{% endfor %}</div></section>
-  <section class="hub-panel hub-celebrity"><div><p class="hub-kicker">CELEBRITY & ESTABLISHED TALENT</p><h2>A relevant introduction.<br>A conversation worth having.</h2><p>Looking for a particular celebrity or public figure? We can explore introductions through our celebrity networks, guided by your brand interests and campaign brief.</p><p class="hub-note">Talent participation depends on representation, availability, brand fit, fees and an agreed scope. Each introduction is confirmed individually.</p></div><a class="hub-button" href="{% url 'hub:brands' %}#brand-brief">Explore a talent introduction ↗</a></section>
-  <section class="hub-panel hub-growth"><div><p class="hub-kicker">OUR NEXT CHAPTER</p><h2>More brands.<br>More meaningful opportunities.</h2><p>We’re working towards {{ community.brand_goal|intcomma }} brands and {{ community.creator_goal|intcomma }} creators. Growing brand participation creates more room for funded, well-matched campaigns.</p><p class="hub-note">These are growth targets. Every campaign still depends on a suitable brief, budget and agreement.</p></div><div class="hub-targets"><div><strong>{{ community.brand_goal|intcomma }}</strong><span>brand goal</span></div><div><strong>{{ community.creator_goal|intcomma }}</strong><span>creator goal</span></div></div></section>
-  <div class="hub-bottom-links"><a href="{% url 'creator-partnerships' %}">Creator partnerships →</a><a href="{% url 'hub:partners' %}">Our partner vision →</a><a href="{% url 'referrals:home' %}">Earn with Kraftaa →</a>{% if kraftaa_support_visible %}<a href="{% url 'hub:support' %}">Support the build →</a>{% endif %}</div>
-</div>
-{% endblock %}
+  <section class="kf-section" id="how-matching-works">
+    <div class="kf-section-head"><div><p class="kf-eyebrow">ONE COMMUNITY. THREE WAYS IN.</p><h2>Start with your role.</h2></div></div>
+    <div class="kf-persona-grid">
+      <a class="kf-persona-card kf-persona-card-fans" href="{% url 'fans' %}"><span>FANS / THE KRAFTAANS</span><h3>Show what<br/>you believe in.</h3><p>Back artists and put creative ideas in front of the community.</p><strong>Find your Fan Room ↗</strong></a>
+      <a class="kf-persona-card" href="{% url 'hub:creators' %}"><span>CREATORS</span><h3>Let your audience<br/>into the process.</h3><p>Share your idea, invite fans and present your work for relevant opportunities.</p><strong>Explore the creator path ↗</strong></a>
+      <a class="kf-persona-card" href="{% url 'hub:brands' %}"><span>BRANDS</span><h3>Understand the room.<br/>Then join it.</h3><p>Explore fan interests and start a campaign with a clear brief.</p><strong>Explore the brand path ↗</strong></a></div>
+  </section>
+  {% if spotlight_people %}<section class="kf-section">
+    <div class="kf-section-head"><div><p class="kf-eyebrow">PEOPLE TO EXPLORE</p><h2>Names in the conversation.</h2></div><a class="kf-text-link" href="{% url 'hub:artist-opportunities' %}">Explore talent ↗</a></div><div class="kf-spotlight-grid">{% for person in spotlight_people %}<a href="{{ person.href }}"><div>{% if person.image_url %}<img src="{{ person.image_url }}" alt="" width="240" height="260" loading="lazy" decoding="async">{% else %}<span>{{ person.name|slice:':1'|upper }}</span>{% endif %}</div><small>{% if person.source == 'fan' %}MEMBER PICK{% else %}KRAFTAA CURATED{% endif %}</small><h3>{{ person.name }}</h3><p>{{ person.label }}</p></a>{% endfor %}</div><p class="kf-note">Featuring someone does not confirm their availability or a partnership.</p>
+  </section>{% endif %}
+  <section class="kf-split-section"><div><p class="kf-eyebrow">WHEN AN IDEA BECOMES REAL WORK</p><h2>Clear expectations.<br/>Better conversations.</h2><p>Kraftaa reviews creator identity, audience fit and relevant public context before recommending a match. Both sides decide if it is right.</p><a class="kf-text-link" href="{% url 'hub:partnership-agreement' %}">See how campaign terms work →</a></div>
+    <div class="kf-principles">
+      <article><h3>Start with the goal</h3><p>Agree who the work is for and what it should achieve.</p></article>
+      <article><h3>Agree what happens next</h3><p>Set deliverables, fees, rights, approvals and deadlines before production.</p></article>
+      <article><h3>Keep the audience in mind</h3><p>Fan interest informs a decision. It does not guarantee sales, participation or performance.</p></article></div>
+  </section>
+  <section class="kf-faq">
+    <div><p class="kf-eyebrow">INSIDE KRAFTAA</p><h2>How we work together.</h2></div>
+    <div>
+      <details><summary>How does a match become a campaign?</summary><p>We check at least one public social profile before recommending a creator. Both sides agree the brief, fee, timeline and rights before the work starts.</p></details>
+      <details><summary>Which industries can participate?</summary><p>{% for key, label in industries %}{{ label }}{% if not forloop.last %} · {% endif %}{% endfor %}</p></details>
+      <details><summary>Who has joined so far?</summary><p>As of {{ community.snapshot_date|date:"j F Y" }}, Kraftaa had onboarded {{ community.creators_onboarded|intcomma }} creators and {{ community.brands_onboarded|intcomma }} brands. Our growth targets are {{ community.creator_goal|intcomma }} creators and {{ community.brand_goal|intcomma }} brands.</p></details>
+    </div>
+  </section>
+</div>{% endblock %}

@@ -16,7 +16,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import urlencode
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_GET, require_POST
 from django.views.decorators.cache import never_cache
 from django.core import signing
 
@@ -37,8 +37,21 @@ from .youtube import youtube_video_id
 logger = logging.getLogger(__name__)
 
 def home(request):
-    from apps.hub.services import community_settings
-    return render(request, "home.html", {"community": community_settings()})
+    from apps.hub.public_collaborations import collaboration_board
+    return render(request, "home.html", {
+        "community_ideas": collaboration_board(user=request.user)[:3],
+    })
+
+
+@require_GET
+def fans(request):
+    return render(request, "community/fans.html")
+
+
+@require_GET
+def video_clipping(request):
+    return render(request, "core/video_clipping.html")
+
 
 def health(request):
     return JsonResponse({"status": "ok"})
@@ -316,7 +329,7 @@ def collab_clash_lab(request):
                 "page": params.get("page", ""),
                 "captain_token": captain_token,
             }
-            messages.info(request, "Create or log in to a free Kraftaa profile to save your Current favorite. You’ll return to this ballot after sign-in.")
+            messages.info(request, "Log in or create a free account to save your favourite. You’ll come back to this vote.")
             return_url = f"{reverse('collab-clash-lab')}?continue_vote=1"
             return redirect(f"{reverse('login')}?{urlencode({'next': return_url})}")
         if not _save_collab_favorite(
@@ -410,7 +423,7 @@ def collab_clash_lab(request):
                         pending.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2), encoding="utf-8")
                         pending.replace(target)
                 CollabArtistSnapshot.objects.update_or_create(slug=target_name, defaults={"data": snapshot})
-                return redirect(f"{reverse('collab-clash-lab')}?sample={target_name}")
+                return redirect(f"{reverse('collab-clash-lab')}?sample={target_name}#matchups")
             except StopIteration:
                 pass
             except requests.RequestException:
@@ -601,8 +614,10 @@ def collab_clash_lab(request):
                 f"{reverse('collab-clash-lab')}?{urlencode({'sample': captain_sample, 'captain': link_token})}"
             )
     my_mobilized_count = fan_captain_campaign.referrals.values("voter_id").distinct().count() if fan_captain_campaign else 0
-    starter_artists = ["Drake", "Burna Boy", "Kendrick Lamar", "Lil Wayne", "Rihanna"]
+    starter_artists = ["Burna Boy", "Tems", "Black Coffee", "Sauti Sol", "Wizkid"]
+    from apps.hub.public_collaborations import collaboration_board
     response = render(request, "core/collab_clash_lab.html", {
+        "community_ideas": collaboration_board(user=request.user)[:3],
         "snapshot": snapshot,
         "debate": debate,
         "artist_error": artist_error,
@@ -632,7 +647,8 @@ def collab_clash_lab(request):
         "my_mobilized_count": my_mobilized_count,
         "captain_referral_token": referral_token,
     })
-    response["X-Robots-Tag"] = "noindex, nofollow"
+    if request.GET or request.user.is_authenticated or request.META.get("REMOTE_ADDR") in {"127.0.0.1", "::1"}:
+        response["X-Robots-Tag"] = "noindex, nofollow"
     response["Cache-Control"] = "no-store"
     return response
 
@@ -799,6 +815,8 @@ Fans can propose artist pairings, show guests, debates, celebrity matchups and b
 - [Home]({settings.KRAFTAA_PUBLIC_BASE_URL}/): Overview of community ideas, creator–brand connections and video clipping.
 - [Community pitches]({settings.KRAFTAA_PUBLIC_BASE_URL}{reverse('hub:public-collaboration-ideas')}): Public, member-suggested collaborations and matchups with member backing.
 - [Suggest an idea]({settings.KRAFTAA_PUBLIC_BASE_URL}{reverse('hub:collaboration-idea')}): Propose an artist pairing, show guest, debate, celebrity fight or brand–creator idea.
+- [For fans]({settings.KRAFTAA_PUBLIC_BASE_URL}{reverse('fans')}): Meet the Kraftaans and suggest what should happen next.
+- [Video clipping]({settings.KRAFTAA_PUBLIC_BASE_URL}{reverse('video-clipping')}): Review and export short clips from recordings.
 - [Fan Room]({settings.KRAFTAA_PUBLIC_BASE_URL}{reverse('collab-clash-lab')}): Explore artists and what members are backing.
 - [Creator and Brand Hub]({settings.KRAFTAA_PUBLIC_BASE_URL}{reverse('hub:home')}): How introductions, briefs and agreed terms work.
 - [For creators]({settings.KRAFTAA_PUBLIC_BASE_URL}{reverse('hub:creators')}): Creator profiles and brand opportunities.
@@ -822,6 +840,8 @@ For support or business enquiries, email {settings.KRAFTAA_SUPPORT_EMAIL}.
 def sitemap_xml(request):
     urls = (
         "/",
+        reverse("fans"),
+        reverse("video-clipping"),
         reverse("credits:pricing"),
         reverse("api-docs"),
         reverse("about-kraftaa"),

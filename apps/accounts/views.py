@@ -5,6 +5,7 @@ from urllib.parse import urlencode
 
 from django.conf import settings
 from django.contrib.auth import login
+from django.contrib.auth.views import LoginView
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.http import FileResponse, HttpResponse, StreamingHttpResponse
@@ -27,18 +28,40 @@ from .models import SocialHandle, TikTokAccount, YouTubeAccount
 from .services.youtube import YOUTUBE_SCOPES, decrypt_token, encrypt_token, google_oauth_client_config
 from .services import tiktok as tiktok_service
 
+
+COMMUNITY_DESTINATIONS = {
+    "fan": "collab-clash-lab",
+    "creator": "hub:creator-profile",
+    "brand": "hub:brands",
+}
+
+
+def account_home(user):
+    role = getattr(getattr(user, "customer_profile", None), "audience_type", "")
+    return reverse(COMMUNITY_DESTINATIONS.get(role, "orders:dashboard"))
+
+
+class CommunityLoginView(LoginView):
+    def get_default_redirect_url(self):
+        return account_home(self.request.user)
+
+
 def register(request):
+    next_url = request.POST.get("next", request.GET.get("next", ""))
+    if not url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+        next_url = ""
     if request.user.is_authenticated:
-        return redirect("orders:dashboard")
+        return redirect(next_url or account_home(request.user))
     from apps.referrals.services import COOKIE_NAME, attribute_signup, cookie_code
     invitation_code = cookie_code(request)
     registration_data = request.POST.copy() if request.method == "POST" else None
     if registration_data is not None and "referral_code" not in registration_data and invitation_code:
         registration_data["referral_code"] = invitation_code
-    form = RegistrationForm(registration_data, initial={"referral_code": invitation_code})
-    next_url = request.POST.get("next", request.GET.get("next", ""))
-    if not url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
-        next_url = ""
+    role = request.GET.get("role", "")
+    initial = {"referral_code": invitation_code}
+    if role in COMMUNITY_DESTINATIONS:
+        initial["audience_type"] = role
+    form = RegistrationForm(registration_data, initial=initial)
     social_formset = RegistrationSocialHandleFormSet(request.POST or None, prefix="social")
     referral_value = form["referral_code"].value()
     referral_invite_applied = bool(referral_value)
@@ -67,7 +90,7 @@ def register(request):
                 attribute_signup(user, form.cleaned_data["referral_code"])
         login(request, user)
         request.session["welcome_credits_celebration"] = True
-        response = redirect(next_url or reverse("orders:dashboard"))
+        response = redirect(next_url or account_home(user))
         response.delete_cookie(COOKIE_NAME, samesite="Lax")
         return response
     return render(request, "account/register.html", {

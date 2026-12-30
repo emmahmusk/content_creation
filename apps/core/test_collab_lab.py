@@ -6,7 +6,7 @@ from unittest.mock import Mock, patch
 
 from django.contrib.auth.models import AnonymousUser
 from django.test import RequestFactory, SimpleTestCase, TestCase, override_settings
-from django.urls import path
+from django.urls import path, reverse
 
 from .collab_lab import build_snapshot, credited_artists, is_in_period
 from .collab_analysis import song_debate, song_title_key
@@ -250,12 +250,13 @@ class CollabLabViewTests(TestCase):
         response = self.client.get("/fan-room/", REMOTE_ADDR="127.0.0.1")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response["X-Robots-Tag"], "noindex, nofollow")
-        self.assertIn(b"Got a favorite?", response.content)
-        self.assertIn(b'class="nav-clash-pill"', response.content)
+        self.assertContains(response, "Welcome to the <em>Fan Room.</em>")
+        self.assertContains(response, f'class="nav-clash-pill" href="{reverse("collab-clash-lab")}"')
 
     def test_remote_address_can_open_public_fan_room(self):
         response = self.client.get("/fan-room/", REMOTE_ADDR="192.0.2.1")
         self.assertEqual(response.status_code, 200)
+        self.assertNotIn("X-Robots-Tag", response)
 
     def test_invalid_sample_name_is_denied(self):
         response = collab_clash_lab(RequestFactory().get("/labs/collab-clash/?sample=../secrets", REMOTE_ADDR="127.0.0.1"))

@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Video clipping for creators and podcasts | Kraftaa{% endblock %}
+{% block meta_description %}Turn podcasts, streams and interviews into short videos. Review suggested moments, choose the clips you want and export them on Kraftaa.{% endblock %}
+{% block og_title %}Video clipping for creators and podcasts | Kraftaa{% endblock %}
+{% block og_description %}Turn podcasts, streams and interviews into short videos. Review suggested moments, choose the clips you want and export them on Kraftaa.{% endblock %}
+{% block twitter_title %}Video clipping for creators and podcasts | Kraftaa{% endblock %}
+{% block twitter_description %}Turn podcasts, streams and interviews into short videos. Review suggested moments, choose the clips you want and export them on Kraftaa.{% endblock %}
+{% block body_class %}community-page clipping-page{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/hub.css' %}"><link rel="stylesheet" href="{% static 'css/home-showcase.css' %}?v=5">{% endblock %}
+{% block content %}
+<div class="kf-shell"><section class="kf-editorial"><p class="kf-eyebrow">KRAFTAA VIDEO CLIPPING</p><h1>One recording.<br/><em>More moments to share.</em></h1><p>Bring your podcast, interview or stream. Review AI-suggested moments, choose the ones you want and export short clips for your audience.</p><div class="kf-actions"><a class="kf-button" href="{% url 'orders:create' %}">Start a clipping project ↗</a><a class="kf-text-link" href="{% url 'credits:pricing' %}">See clip credit plans →</a></div></section></div>
+
+
+<section class="pipeline-overview" id="workflow">
+  <span class="workflow-anchor" id="platform" aria-hidden="true"></span>
+  <header class="pipeline-overview-head">
+    <div><span>HOW VIDEO CLIPPING WORKS</span><h2>From long recording to short clips.</h2></div>
+    <p>AI suggests moments. You choose what gets made.</p>
+  </header>
+
+  <div class="pipeline-map" aria-label="Long-form source moves through AI discovery, human selection, finishing, and export">
+    <article class="pipeline-node node-source">
+      <header><span>01</span><b>Source</b></header>
+      <div class="source-pulse" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <strong>Long-form in</strong><small>Upload or link</small>
+    </article>
+    <span class="pipeline-arrow" aria-hidden="true">→</span>
+    <article class="pipeline-node node-discover">
+      <header><span>02</span><b>Discover</b></header>
+      <div class="moment-stack" aria-hidden="true"><i><b>92</b></i><i><b>88</b></i><i><b>84</b></i></div>
+      <strong>Moments ranked</strong><small>With reasons</small>
+    </article>
+    <span class="pipeline-arrow" aria-hidden="true">→</span>
+    <article class="pipeline-node node-select">
+      <header><span>03</span><b>Choose</b></header>
+      <div class="choice-board" aria-hidden="true"><i class="is-kept">✓</i><i>×</i><i class="is-kept">✓</i><i>×</i></div>
+      <strong>Human decision</strong><small>Keep only the best</small>
+    </article>
+    <div class="approval-gate" aria-label="Production begins after approval"><span>APPROVAL</span><i></i><small>Spend starts here</small></div>
+    <article class="pipeline-node node-finish">
+      <header><span>04</span><b>Finish</b></header>
+      <div class="finish-grid" aria-hidden="true"><i>B-roll</i><i>CC</i><i>Hook</i><i>9:16</i></div>
+      <strong>Selected clips</strong><small>Edited automatically</small>
+    </article>
+    <span class="pipeline-arrow" aria-hidden="true">→</span>
+    <article class="pipeline-node node-export">
+      <header><span>05</span><b>Export</b></header>
+      <div class="export-stack" aria-hidden="true"><i>MP4</i><i>SRT</i><i>ZIP</i></div>
+      <strong>Batch ready</strong><small>Publish anywhere</small>
+    </article>
+  </div>
+
+  <footer class="pipeline-key" aria-label="Pipeline legend"><span><i></i>AI discovery</span><span><i></i>Human choice</span><span><i></i>Selective production</span></footer>
+</section>
+
+<section class="product-showcase" id="product-showcase">
+  <div class="showcase-intro"><span>SEE WHY A MOMENT WORKS</span><p>One score. One explanation. One clear decision.</p></div>
+  <div class="product-stage"><div class="stage-halo"></div><div class="product-window"><header><div class="window-dots"><i></i><i></i><i></i></div><span>Clip Decision Report</span><b>Illustrative preview</b></header><div class="window-body"><aside><div class="mock-video"><span>9:16</span><div class="mock-person"></div><div class="mock-captions">Approve the idea<br>your audience remembers.</div></div><div class="mock-wave">{% for i in '1234567890123456789012345678901234567890' %}<i></i>{% endfor %}</div></aside><section><div class="mock-kicker">CLIP POTENTIAL</div><div class="mock-score"><strong>92</strong><div><h3>Exceptional audience fit</h3><p>A clear, memorable insight with a strong opening and conversation potential.</p></div></div><div class="mock-metrics"><div><span>Retention</span><b>87%</b></div><div><span>Originality</span><b>91%</b></div><div><span>Authority</span><b>89%</b></div></div><div class="mock-platform"><span>Ready for team approval</span><div><i>in</i><i>◎</i><i>▶</i><i>𝕏</i></div></div></section></div></div></div>
+</section>
+
+<section class="kf-shell kf-cta-band">
+  <div><p class="kf-eyebrow">AFTER YOU SHARE YOUR CLIP</p><h2>Ask your fans who to feature next.</h2></div>
+  <a class="kf-button kf-button-light" href="{% url 'hub:creators' %}">Bring your fans in ↗</a>
+</section>
+{% endblock %}

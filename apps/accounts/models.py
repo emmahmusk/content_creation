@@ -3,6 +3,9 @@ from django.db import models
 
 class CustomerProfile(models.Model):
     class Audience(models.TextChoices):
+        FAN = "fan", "Fan / Kraftaan"
+        CREATOR = "creator", "Creator, artist or podcaster"
+        BRAND = "brand", "Brand or event team"
         CLIPPING_AGENCY = "clipping_agency", "Clipping agency"
         HIGH_VOLUME_CLIPPER = "high_volume_clipper", "High-volume clipper"
         PODCAST_AGENCY = "podcast_agency", "Podcast clipping agency"

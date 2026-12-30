@@ -5,13 +5,26 @@ from unittest.mock import Mock
 from unittest.mock import patch
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
-from django.test import Client, TestCase
+from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from .models import CollaborationIdea, CollaborationIdeaVote, CollaborationShareVisit, BrandBrief
 
 
 class CollaborationIdeaFlowTests(TestCase):
+    @patch("apps.hub.collaboration_images.resolve_side_image")
+    @override_settings(CLOUDINARY_CLOUD_NAME="demo", CLOUDINARY_API_KEY="test", CLOUDINARY_API_SECRET="test")
+    def test_failed_artwork_storage_does_not_drop_an_idea(self, resolve):
+        from .collaboration_images import CollaborationImageError
+
+        resolve.side_effect = [CollaborationImageError(), {"url": "https://res.cloudinary.com/demo/second.jpg"}]
+        response = self.client.post(reverse("hub:collaboration-idea"), self.payload(share_publicly="on"))
+        self.assertEqual(response.status_code, 302)
+        idea = CollaborationIdea.objects.get()
+        self.assertEqual(idea.first_portrait, {})
+        self.assertEqual(idea.second_portrait["url"], "https://res.cloudinary.com/demo/second.jpg")
+
+
     @patch("apps.hub.public_collaborations.wikidata_portraits", return_value={})
     def test_public_idea_share_link_opens_focused_vote_card_and_counts_daily_visitors(self, portraits):
         from .public_collaborations import pairing_key
@@ -440,6 +453,7 @@ class CollaborationIdeaFlowTests(TestCase):
                 session.save()
 
     @patch("apps.hub.apple_artist_directory.search_apple_artists")
+    @override_settings(CLOUDINARY_CLOUD_NAME="")
     def test_apple_artist_portrait_is_saved_for_receipt_and_download(self, search):
         portrait = {"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/t/Tems.jpg/420px-Tems.jpg",
                     "source_url": "https://commons.wikimedia.org/wiki/File:Tems.jpg",
@@ -477,6 +491,7 @@ class CollaborationIdeaFlowTests(TestCase):
         self.assertEqual(CollaborationIdea.objects.get().first_portrait, {})
 
     @patch("apps.hub.apple_artist_directory.search_apple_artists")
+    @override_settings(CLOUDINARY_CLOUD_NAME="")
     def test_second_apple_artist_portrait_is_saved(self, search):
         portrait = {"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/r/Rihanna.jpg/420px-Rihanna.jpg",
                     "source_url": "https://commons.wikimedia.org/wiki/File:Rihanna.jpg",
@@ -494,6 +509,7 @@ class CollaborationIdeaFlowTests(TestCase):
         self.assertContains(receipt, reverse("hub:collaboration-share-portrait", args=[idea.request_key, "second"]))
 
     @patch("apps.hub.spotify_directory.search_spotify")
+    @override_settings(CLOUDINARY_CLOUD_NAME="")
     def test_spotify_artist_receipt_displays_temporary_portrait(self, spotify):
         spotify.return_value = [{"name": "Tems", "image": {"url": "https://i.scdn.co/image/artist"},
                                  "url": "https://open.spotify.com/artist/example"}]
@@ -507,6 +523,7 @@ class CollaborationIdeaFlowTests(TestCase):
         self.assertEqual(CollaborationIdea.objects.get().first_portrait, {})
 
     @patch("apps.hub.spotify_directory.search_spotify")
+    @override_settings(CLOUDINARY_CLOUD_NAME="")
     def test_spotify_artist_share_preview_reuses_artwork_without_exporting_it(self, spotify):
         spotify.return_value = [{"name": "Double Gee2x", "image": {"url": "https://i.scdn.co/image/artist"},
                                  "url": "https://open.spotify.com/artist/1rHgBi9laQFZlR4hhjeU4C"}]
@@ -525,6 +542,7 @@ class CollaborationIdeaFlowTests(TestCase):
 
     @patch("apps.hub.podcast_directory.search_podcasts")
     @patch("apps.hub.spotify_directory.search_spotify")
+    @override_settings(CLOUDINARY_CLOUD_NAME="")
     def test_spotify_receipt_uses_temporary_artwork_without_saving_it(self, spotify, apple):
         spotify.return_value = [{"name": "A Spotify show", "artwork": "https://i.scdn.co/image/example",
                                  "url": "https://open.spotify.com/show/example"}]
@@ -619,7 +637,7 @@ class CollaborationIdeaFlowTests(TestCase):
         page = self.client.get(reverse("hub:collaboration-idea"), {"kind": "brands"})
         self.assertContains(page, 'id="id_first_source"')
         self.assertContains(page, 'id="id_second_source"')
-        self.assertContains(page, '<option value="youtube">YouTube</option>', count=3)
+        self.assertContains(page, '<option value="youtube">YouTube</option>', count=4)
         saved = self.client.post(reverse("hub:collaboration-idea"), self.payload(
             kind="brands", first_name="A brand", second_name="Another brand",
             first_source="youtube", first_youtube_channel_id=first_id,
@@ -650,6 +668,7 @@ class CollaborationIdeaFlowTests(TestCase):
         spotify.assert_not_called()
 
     @patch("apps.hub.youtube_directory.lookup_youtube_channel_artwork")
+    @override_settings(CLOUDINARY_CLOUD_NAME="")
     def test_youtube_person_receipt_uses_selected_channel_without_saving_thumbnail(self, artwork):
         artwork.return_value = "https://yt3.ggpht.com/creator"
         channel_id = "UC" + "c" * 22
@@ -850,6 +869,7 @@ class CollaborationIdeaFlowTests(TestCase):
 
     @patch("apps.hub.podcast_directory.lookup_podcast_artwork", return_value="https://example.com/show-cover.jpg")
     @patch("apps.hub.discovery.wikidata_portraits", return_value={})
+    @override_settings(CLOUDINARY_CLOUD_NAME="")
     def test_receipt_resolves_selected_show_cover(self, portraits, artwork):
         data = self.payload(kind="podcast", second_name="The HonestBunch Podcast", second_wikidata_id="", show_directory_id="123")
         self.client.post(reverse("hub:collaboration-idea"), data)

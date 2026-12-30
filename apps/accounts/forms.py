@@ -71,7 +71,7 @@ class RegistrationForm(UserCreationForm):
         self.label_suffix = ""
         self.fields["username"].widget.attrs.update({"autocomplete": "username", "placeholder": "Choose a username"})
         self.fields["organization"].label = "Organization (optional)"
-        self.fields["audience_type"].label = "Which option best describes your work?"
+        self.fields["audience_type"].label = "What brings you to Kraftaa?"
         self.fields["audience_type"].choices = [("", "Choose what fits you"), *CustomerProfile.Audience.choices]
     def save(self, commit=True):
         user = super().save(commit)

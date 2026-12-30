@@ -1,0 +1,23 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}For fans | Meet the Kraftaans | Kraftaa{% endblock %}
+{% block meta_description %}Join fans across Africa and beyond backing artists, suggesting guests and shaping collaboration ideas. Find your people in the Kraftaa Fan Room.{% endblock %}
+{% block og_title %}Your favourite deserves your voice | Kraftaa{% endblock %}
+{% block og_description %}Back an artist. Suggest a collaboration. Bring your people into the Fan Room.{% endblock %}
+{% block body_class %}community-page{% endblock %}
+{% block content %}<div class="kf-shell">
+  <section class="kf-persona-hero"><div><p class="kf-eyebrow">FOR FANS · MEET THE KRAFTAANS</p><h1>You know what<br/>you want to see.<br/><em>Put it out there.</em></h1><p class="kf-lead">We call our fans Kraftaans. Pick a song you’d defend in the group chat, suggest a guest for your favourite show or back someone else’s idea.</p>
+    <div class="kf-actions">{% include "includes/fan_room_cta.html" with label="Enter the Fan Room" only %}<a class="kf-text-link" href="{% url 'hub:public-collaboration-ideas' %}">Explore fan ideas →</a></div><p class="kf-note">{% if user.is_authenticated %}<a href="{% url 'hub:my-collaboration-ideas' %}">See your ideas and votes →</a>{% else %}Look around first. <a href="{% url 'register' %}?role=fan">Join free</a> when you’re ready to vote.{% endif %}</p></div>
+    <figure class="kf-photo"><img src="{% static 'images/community-fan.webp' %}" width="1122" height="1402" fetchpriority="high" alt="Two friends at a concert"><figcaption class="kf-photo-quote">“Which two artists belong on one track?”</figcaption></figure>
+  </section>
+  <section class="kf-section">
+    <div class="kf-section-head"><div><p class="kf-eyebrow">START WHERE YOU FEEL IT</p><h2>Your voice has somewhere to go.</h2></div></div>
+    <div class="kf-three-steps">
+      <article><span>01</span><h3>Back your favourite</h3><p>Find an artist in the Fan Room, choose a track and see what other members are backing.</p>{% include "includes/fan_room_cta.html" with label="Find your artist" fragment="#artist-catalog" only %}</article>
+      <article><span>02</span><h3>Put an idea forward</h3><p>Suggest a guest, pairing or brand collaboration. Or support an idea already on the board.</p><a href="{% url 'hub:collaboration-idea' %}">Suggest an idea →</a></article>
+      <article><span>03</span><h3>Bring your people</h3><p>Share your published idea or fan card in the group chat. Invite people to come back and add their voice.</p><a href="{% url 'hub:public-collaboration-ideas' %}">See community ideas →</a></article></div>
+  </section>
+  <section class="kf-editorial"><p class="kf-eyebrow">WHY IT MATTERS</p><h2>The people who show up<br/>should help shape what’s next.</h2><p>Imagine a podcaster in Nairobi asking which artist from Accra should join the next episode. Your suggestion could put a new name on the shortlist. Votes show the host who fans want to hear from. The host and guest decide whether to make it happen.</p>
+  </section>
+  <section class="kf-cta-band"><div><p class="kf-eyebrow">YOUR PEOPLE ARE PART OF THE STORY</p><h2>Come through. Find your room.</h2></div>{% include "includes/fan_room_cta.html" with label="Enter the Fan Room" only %}
+  </section>
+</div>{% endblock %}

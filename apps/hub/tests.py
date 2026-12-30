@@ -30,7 +30,7 @@ class HubTests(TestCase):
     def brief_payload(self, **extra):
         return {"request_key": str(uuid.uuid4()), "brand_name": "Example Motors", "contact_name": "Brand Team",
             "email": "brand@example.com", "interests": [Industry.AUTOMOBILE], "objective": "Show how our new vehicle suits daily commuting.",
-            "audience": "Nigerian drivers", "budget": "NGN 500,000", "talent": BrandBrief.Talent.OPEN,
+            "audience": ["local"], "budget_currency": "NGN", "budget_amount": "500,000", "talent": BrandBrief.Talent.OPEN,
             "requested_talent": "", "consent": "on", **extra}
 
     def profile(self, user, interests, status=CreatorProfile.Status.APPROVED, **extra):
@@ -41,6 +41,8 @@ class HubTests(TestCase):
     def brief(self, interests=None):
         payload = self.brief_payload(interests=interests or [Industry.AUTOMOBILE])
         payload.pop("consent")
+        payload["audience"] = "Local communities"
+        payload["budget"] = payload.pop("budget_currency") + " " + payload.pop("budget_amount")
         from django.utils import timezone
         return BrandBrief.objects.create(**payload, consented_at=timezone.now())
 
@@ -59,22 +61,25 @@ class HubTests(TestCase):
         self.assertContains(response, f'data-project-cta href="{reverse("orders:dashboard")}"><span>My projects</span>')
         self.assertNotContains(response, 'data-project-cta href="/orders/new/')
 
+    @override_settings(KRAFTAA_SUPPORT_VISIBLE=True)
     def test_public_nav_groups_creator_and_brand_products_and_keeps_all_routes(self):
         response = self.client.get(reverse("home"))
-        self.assertContains(response, "Fans · Creators · Brands")
+        for route in ("fans", "hub:creators", "video-clipping", "collab-clash-lab"):
+            self.assertContains(response, f'href="{reverse(route)}"')
         self.assertContains(response, 'data-nav-dropdown')
         self.assertContains(response, reverse("hub:home"))
         self.assertContains(response, reverse("hub:brands"))
         self.assertContains(response, f'href="{reverse("hub:artist-opportunities")}#talent-search"')
-        self.assertContains(response, "Show interest ↗")
+        self.assertContains(response, ">Show interest</a>")
         self.assertContains(response, reverse("hub:support"))
         self.assertContains(response, reverse("creator-partnerships"))
         self.assertContains(response, reverse("referrals:home"))
-        self.assertContains(response, "Start creating")
+        self.assertContains(response, "Enter the Fan Room")
         self.assertContains(response, 'class="site-header"', count=1)
         self.assertContains(response, 'class="theme-control"', count=1)
         self.assertContains(response, 'class="mode-options"', count=1)
-        self.assertContains(response, 'class="nav-cta"', count=1)
+        self.assertContains(response, 'class="nav-clash-pill"', count=6)
+        self.assertContains(response, 'class="nav-clash-disc"', count=6)
         self.assertNotContains(response, "Try for free</span>")
 
     def test_brand_can_find_an_organization_and_continue_to_interest_form(self):
@@ -140,7 +145,7 @@ class HubTests(TestCase):
         self.assertContains(response, "over 200 users")
         self.assertContains(response, "Crowdr handles your donation")
         self.assertContains(response, "Verified donors qualify for almost unlimited Kraftaa credits")
-        self.assertContains(response, "More processing capacity")
+        self.assertContains(response, "Room for more voices")
         self.assertNotContains(response, "raised so far")
         self.assertNotContains(response, "tax-deductible")
 
@@ -254,12 +259,62 @@ class HubTests(TestCase):
         other.refresh_from_db()
         self.assertEqual(other.handle, "@other")
 
+    def test_only_public_pairings_can_start_a_brand_brief(self):
+        from django.utils import timezone
+        from .models import CollaborationIdea
+
+        idea = CollaborationIdea.objects.create(
+            kind="artists", first_name="Accra Band", second_name="Nairobi Voices",
+            idea="Unpublished text", consented_at=timezone.now(), share_publicly=False,
+        )
+        url = reverse("hub:brands")
+        for key in (idea.pairing_key, "invalid"):
+            self.assertNotContains(self.client.get(url, {"idea": key}), "Accra Band")
+        idea.share_publicly = idea.public_preview = True
+        idea.save()
+        response = self.client.get(url, {"idea": idea.pairing_key})
+        self.assertContains(response, "Accra Band")
+        self.assertNotContains(response, idea.idea)
+        response = self.client.post(url, self.brief_payload(budget_currency="KES"))
+        self.assertRedirects(response, reverse("hub:brief-received"))
+        self.assertEqual(BrandBrief.objects.get().budget, "KES 500,000")
+
+    def test_creator_can_see_link_visits_and_pairing_votes_only_for_public_ideas(self):
+        from django.utils import timezone
+        from .models import CollaborationIdea, CollaborationIdeaVote
+
+        self.client.force_login(self.owner)
+        ideas = [
+            CollaborationIdea.objects.create(
+                kind="artists", first_name=name, second_name="Accra Band", idea="Session",
+                submitted_by=self.owner, consented_at=timezone.now(), share_publicly=public,
+                public_approved=public,
+            ) for name, public in [("Nairobi Voices", True), ("Private Voices", False)]
+        ]
+        public, private = ideas
+        public_link, private_link = [
+            reverse("hub:collaboration-share-visit", args=[idea.request_key]) for idea in ideas
+        ]
+        visitor = Client()
+        self.assertEqual(visitor.get(private_link).status_code, 404)
+        for _ in range(2):
+            response = visitor.get(public_link, follow=True)
+            self.assertContains(response, f'?idea={public.pairing_key}#brand-brief')
+            self.assertNotContains(response, private.first_name)
+        CollaborationIdeaVote.objects.create(user=self.owner, pairing_key=public.pairing_key, choice=1)
+        response = self.client.get(reverse("hub:my-collaboration-ideas"))
+        self.assertContains(response, public_link)
+        self.assertNotContains(response, private_link)
+        self.assertContains(response, "1 up · 0 down")
+        self.assertContains(response, "1 visit via your link")
+
     def test_brand_brief_can_be_submitted_publicly_and_replayed_without_duplicates(self):
         payload = self.brief_payload()
         response = self.client.post(reverse("hub:brands"), payload)
         self.assertRedirects(response, reverse("hub:brief-received"))
         brief = BrandBrief.objects.get()
         self.assertEqual(brief.brand_name, payload["brand_name"])
+        self.assertEqual(brief.budget, "NGN 500,000")
         self.assertEqual(brief.interests, [Industry.AUTOMOBILE])
         self.assertIsNone(brief.submitted_by)
         self.assertEqual(brief.status, BrandBrief.Status.NEW)
@@ -269,7 +324,7 @@ class HubTests(TestCase):
     def test_authenticated_brand_submission_records_owner_and_requires_explicit_contact_consent(self):
         self.client.force_login(self.owner)
         self.assertEqual(self.client.post(reverse("hub:brands"), self.brief_payload(consent="")).status_code, 400)
-        self.client.post(reverse("hub:brands"), self.brief_payload(talent=BrandBrief.Talent.CELEBRITY, requested_talent="A suitable public figure"))
+        self.client.post(reverse("hub:brands"), self.brief_payload(talent=BrandBrief.Talent.CELEBRITY, requested_talent="A suitable public figure", requested_talent_id="Q123"))
         self.assertEqual(BrandBrief.objects.get().submitted_by, self.owner)
 
     def test_invalid_or_honeypot_submissions_are_not_saved_and_repeat_new_enquiries_are_throttled(self):

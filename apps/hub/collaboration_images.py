@@ -1,9 +1,11 @@
 """Resolve collaboration artwork once and persist it in Cloudinary."""
 
 import hashlib
+import logging
 import re
 from urllib.parse import urlsplit
 
+from django.conf import settings
 from django.core.cache import cache
 from django.core import signing
 
@@ -55,7 +57,6 @@ def store_collaboration_image(image, identity):
     if stored and stored.get("url") and stored.get("public_id"):
         return {**stored, "source_url": source_url, "source": image.get("source", "")}
     try:
-        from django.conf import settings
         from apps.processing.services.cloudinary_media import _configure
         if not all((settings.CLOUDINARY_CLOUD_NAME, settings.CLOUDINARY_API_KEY, settings.CLOUDINARY_API_SECRET)):
             raise CollaborationImageError("Cloudinary is not configured for collaboration artwork.")
@@ -88,6 +89,24 @@ def _exact(rows, name):
 def _unique_exact(rows, name):
     matches = [row for row in rows if row.get("name", "").strip().casefold() == name.strip().casefold()]
     return matches[0] if len(matches) == 1 else None
+
+
+def submission_portrait(data, side):
+    """A failed optional artwork upload must not discard a fan's proposal."""
+    selected = data.get(f"{side}_portrait") or {}
+    configured = all((settings.CLOUDINARY_CLOUD_NAME, settings.CLOUDINARY_API_KEY, settings.CLOUDINARY_API_SECRET))
+    if configured or selected:
+        try:
+            return resolve_side_image(data, side) or {}
+        except CollaborationImageError:
+            logging.getLogger(__name__).warning("Collaboration artwork unavailable for %s side", side)
+
+    # Retain only a form-verified Wikimedia selection with its original credits.
+    # Other providers can still supply temporary previews on the receipt.
+    url = selected.get("url", "")
+    if _trusted_image_url(url) and urlsplit(url).hostname in {"upload.wikimedia.org", "thumb.wikimedia.org"}:
+        return selected
+    return {}
 
 
 def resolve_side_image(data, side):

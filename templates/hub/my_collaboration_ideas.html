@@ -2,7 +2,7 @@
 {% block title %}My ideas | Kraftaa{% endblock %}
 {% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/public-collaborations.css' %}?v=instant-vote-1"><link rel="stylesheet" href="{% static 'css/my-collaboration-ideas.css' %}?v=2">{% endblock %}
 {% block content %}
-<main class="hub-shell my-ideas">
+<div class="hub-shell my-ideas">
   <header class="my-ideas-hero">
     <div><p class="my-ideas-eyebrow">YOUR CONTRIBUTIONS</p><h1>My ideas<span>.</span></h1><p>Every pairing and possibility you’ve shared while signed in, all in one place.</p></div>
     <a class="hub-button" href="{% url 'hub:collaboration-idea' %}">Share another idea <span aria-hidden="true">↗</span></a>
@@ -32,7 +32,17 @@
           {% if card.reasons %}<div class="public-collaboration-reasons" aria-label="Your selected reasons">{% for reason in card.reasons %}<span class="public-collaboration-reason"><svg aria-hidden="true"><use href="{% static 'images/idea-types.svg' %}#{{ reason.icon }}"></use></svg>{{ reason.label }}</span>{% endfor %}</div>{% endif %}
         </div>
         <p class="my-idea-state"><strong>{{ card.status }}</strong><span aria-hidden="true"> · </span>{% if card.visible_on_board %}{% if card.public_approved %}Published to the community{% else %}Pairing visible · written idea in review{% endif %}{% elif card.share_publicly %}Waiting to appear on the board{% else %}Private suggestion{% endif %}</p>
-        {% if card.visible_on_board %}<a class="my-idea-public-link" href="{% url 'hub:public-collaboration-ideas' %}?focus={{ card.pairing_key }}">View on the board <span aria-hidden="true">↗</span></a>{% endif %}
+        {% if card.visible_on_board %}
+        <div class="kf-invite" data-community-share data-message="Would you like to see {{ card.first_name }} × {{ card.second_name }}? Vote on Kraftaa.">
+          <p><strong>{{ card.upvotes }} up · {{ card.downvotes }} down</strong> on this pairing<br>{{ card.visits }} visit{{ card.visits|pluralize }} via your link</p>
+          <div class="kf-invite-actions">
+            <button type="button" data-community-share-button hidden>Share link ↗</button>
+            <a href="https://wa.me/?text={{ card.share_url|urlencode }}" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a>
+          </div>
+          <input aria-label="Link to your public idea" data-community-share-link value="{{ card.share_url }}" readonly hidden>
+          <p role="status" data-community-share-status></p>
+        </div>
+        <a class="my-idea-public-link" href="{% url 'hub:public-collaboration-ideas' %}?focus={{ card.pairing_key }}">View on the board <span aria-hidden="true">↗</span></a>{% endif %}
         {% if card.first_image.source_url or card.second_image.source_url %}<details class="my-idea-credits"><summary>Portrait credits</summary><p>{% if card.first_image.source_url %}<a href="{{ card.first_image.source_url }}" target="_blank" rel="noopener noreferrer">{{ card.first_image.author }} · {{ card.first_image.license }}</a>{% endif %}{% if card.first_image.source_url and card.second_image.source_url %} / {% endif %}{% if card.second_image.source_url %}<a href="{{ card.second_image.source_url }}" target="_blank" rel="noopener noreferrer">{{ card.second_image.author }} · {{ card.second_image.license }}</a>{% endif %}</p></details>{% endif %}
       </div>
     </article>
@@ -42,6 +52,6 @@
   {% else %}
   <section class="my-ideas-empty"><p class="my-ideas-eyebrow">THE FIRST MOVE</p><h2>What would you love to see?</h2><p>Pair two names, imagine the moment, and let the community weigh in.</p><a class="hub-button" href="{% url 'hub:collaboration-idea' %}">Share your first idea <span aria-hidden="true">↗</span></a></section>
   {% endif %}
-  <p class="my-ideas-note">This list includes ideas sent while you were signed in. Ideas submitted as a guest are not linked to an account automatically.</p>
-</main>
+  <p class="my-ideas-note">Votes include everyone who voted on the same pairing. Link visits count once per session each day. This list includes ideas sent while you were signed in. Ideas submitted as a guest are not linked to an account automatically.</p>
+</div>
 {% endblock %}

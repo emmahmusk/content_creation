@@ -6,12 +6,13 @@ from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 from django.views.generic import RedirectView, TemplateView
 
-from apps.core.views import home, health, api_docs, creator_partnerships, creator_partnership_upload_signature, clipper_marketplace, edit_distribution_brief, approve_distribution_brief, revoke_distribution_brief, distribution_post, robots_txt, sitemap_xml, llms_txt, collab_clash_lab
+from apps.core.views import home, fans, video_clipping, health, api_docs, creator_partnerships, creator_partnership_upload_signature, clipper_marketplace, edit_distribution_brief, approve_distribution_brief, revoke_distribution_brief, distribution_post, robots_txt, sitemap_xml, llms_txt, collab_clash_lab
 from apps.orders.api import ContentOrderViewSet, SourceAssetViewSet
 from apps.deliverables.api import DeliverableViewSet
 from apps.processing.api import ClipViewSet, ContentIntelligenceViewSet, LearningSignalViewSet, PipelineRunViewSet, PublicationJobViewSet, RepurposeAssetViewSet, TranscriptViewSet
 from apps.accounts.api import SocialHandleViewSet
 from apps.accounts.forms import WorkspaceAuthenticationForm
+from apps.accounts.views import CommunityLoginView
 from apps.music.api import AfroStudioProjectViewSet
 
 admin.site.site_header = "Kraftaa Administration"
@@ -39,6 +40,8 @@ urlpatterns = [
     path("admin/creator-partnerships/upload-signature/", creator_partnership_upload_signature, name="creator-partnership-upload-signature"),
     path("admin/", admin.site.urls), path("", home, name="home"), path("health/", health, name="health"),
     path("developers/api/", api_docs, name="api-docs"),
+    path("fans/", fans, name="fans"),
+    path("video-clipping/", video_clipping, name="video-clipping"),
     path("about/the-mind-behind-kraftaa/", TemplateView.as_view(template_name="core/about_kraftaa.html"), name="about-kraftaa"),
     path("privacy/", TemplateView.as_view(template_name="core/privacy.html", extra_context=policy_context), name="privacy-policy"),
     path("terms/", TemplateView.as_view(template_name="core/terms.html", extra_context=policy_context), name="terms-of-service"),
@@ -53,7 +56,7 @@ urlpatterns = [
     path("credits/", include("apps.credits.urls")),
     path("referrals/", include("apps.referrals.urls")),
     path("creators-brands/", include("apps.hub.urls")),
-    path("accounts/login/", auth_views.LoginView.as_view(template_name="account/login.html", authentication_form=WorkspaceAuthenticationForm), name="login"),
+    path("accounts/login/", CommunityLoginView.as_view(template_name="account/login.html", authentication_form=WorkspaceAuthenticationForm), name="login"),
     path("accounts/logout/", auth_views.LogoutView.as_view(), name="logout"),
     path("accounts/", include("apps.accounts.urls")), path("orders/", include("apps.orders.urls")), path("intelligence/",include("apps.processing.urls")), path("music/", include("apps.music.urls")),
     path("api/v1/", include((router.urls, "api"), namespace="v1")), path("api-auth/", include("rest_framework.urls")),

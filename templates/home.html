@@ -1,71 +1,50 @@
-{% extends 'base.html' %}
-{% load static %}
-{% block title %}Kraftaa | Pitch ideas, back creators and make clips{% endblock %}
-{% block meta_description %}Pitch collaborations, debates and celebrity matchups. Back ideas in the Fan Room, explore creator and brand connections, or turn long videos into short clips.{% endblock %}
-{% block og_title %}Kraftaa | Fans, creators, brands and stories worth sharing{% endblock %}
-{% block og_description %}Pitch a pairing, back community ideas, discover talent, bring a brand to an artist or turn long videos into clips on Kraftaa.{% endblock %}
-{% block twitter_title %}Kraftaa | Fans, creators, brands and stories worth sharing{% endblock %}
-{% block twitter_description %}Pitch a pairing, back community ideas, discover talent, bring a brand to an artist or turn long videos into clips on Kraftaa.{% endblock %}
-{% block body_class %}landing-page{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{% static 'css/hub.css' %}"><link rel="stylesheet" href="{% static 'css/seo-content.css' %}"><link rel="stylesheet" href="{% static 'css/home-showcase.css' %}?v=4"><link rel="stylesheet" href="{% static 'css/home-offerings.css' %}?v=2">{% endblock %}
-{% block content %}
-{% include 'includes/movement_home.html' %}
+{% extends 'base.html' %}{% load static %}
+{% block title %}Kraftaa | Fans at the heart of what happens next{% endblock %}
+{% block meta_description %}Find your people in the Kraftaa Fan Room. Back artists, suggest collaborations and help creators and brands see what fans across Africa want next.{% endblock %}
+{% block og_title %}Fans at the heart of what happens next | Kraftaa{% endblock %}
+{% block og_description %}Your favourites. Your ideas. Your people. Enter the Kraftaa Fan Room and add your voice.{% endblock %}
+{% block twitter_title %}Fans at the heart of what happens next | Kraftaa{% endblock %}
+{% block twitter_description %}Back artists, suggest collaborations and bring your people into the Fan Room.{% endblock %}
+{% block body_class %}community-page kf-home{% endblock %}
+{% block content %}<div class="kf-shell">
+  <section class="kf-home-hero" aria-labelledby="kf-home-title">
+    <div class="kf-home-copy"><p class="kf-eyebrow">AFRICAN MUSIC, SHOWS &amp; COLLABORATIONS</p><h1 id="kf-home-title">Culture moves.<br/><em class="kf-rotating-line" data-hero-rotation aria-hidden="true"><span class="is-current">Fans move it.</span><span>Fans shape it.</span><span>Fans start it.</span></em><span class="kf-visually-hidden">Fans move it.</span></h1><p class="kf-lead">Pick your favourite track. Suggest a podcast guest or a dream collaboration. Show creators and brands what you’d love to see next.</p>
+    <button class="kf-hero-motion" type="button" data-hero-motion aria-pressed="false" hidden><span aria-hidden="true">Ⅱ</span> Pause headline</button>
+    <div class="kf-actions"><a class="kf-button" href="{% url 'hub:collaboration-idea' %}">Suggest ↗</a><a class="kf-text-link" href="#how-it-works">See how it works <span aria-hidden="true">↓</span></a></div><a href="{% url 'fans' %}" class="kf-home-proof"><span class="kf-mini-symbol"><img src="{% static 'images/kraftaa-symbol.png' %}" width="22" height="26" alt=""></span><p>Meet the <strong>Kraftaans.</strong><br/><small>Fans across Africa and beyond.</small></p></a></div>
+    <div class="kf-photo kf-home-photo">
+      <img src="{% static 'images/community-fan.webp' %}" width="1122" height="1402" fetchpriority="high" alt="Two fans singing along at a concert">
+      <span class="kf-photo-label">Kraftaa &nbsp; / &nbsp; Fan Room</span>
+      {% include "includes/fan_room_cta.html" with label="Who are you backing?" only %}
+    </div>
+  </section>
+  {% include 'includes/community_preview.html' %}
+  <section class="kf-section" id="how-it-works">
+    <div class="kf-section-head"><div><p class="kf-eyebrow">FROM THE GROUP CHAT TO THE FAN ROOM</p><h2>How the Fan Room works</h2></div><p>What starts in a group chat can become an idea that creators and brands can see.</p></div>
+    <div class="kf-three-steps">
+      <article><span>01 / FIND YOUR PEOPLE</span><h3>Back what you love.</h3><p>Explore artists, choose your favourite tracks and see what the community is backing.</p>{% include "includes/fan_room_cta.html" with label="Find your room" only %}</article>
+      <article><span>02 / ADD YOUR VOICE</span><h3>Say what should happen.</h3><p>Suggest a guest, dream collaboration or brand pairing. Support an idea that already feels right.</p><a href="{% url 'hub:public-collaboration-ideas' %}">Explore fan ideas →</a></article>
+      <article><span>03 / BRING YOUR PEOPLE</span><h3>Keep it moving.</h3><p>Share your idea or fan card. Invite the group chat in, then come back to see how the room responds.</p><a href="{% url 'hub:collaboration-idea' %}">Start an idea →</a></article></div>
+  </section>
 
-
-<section class="pipeline-overview" id="workflow">
-  <span class="workflow-anchor" id="platform" aria-hidden="true"></span>
-  <header class="pipeline-overview-head">
-    <div><span>HOW VIDEO CLIPPING WORKS</span><h2>From long recording to short clips.</h2></div>
-    <p>AI suggests moments. You choose what gets made.</p>
-  </header>
-
-  <div class="pipeline-map" aria-label="Long-form source moves through AI discovery, human selection, finishing, and export">
-    <article class="pipeline-node node-source">
-      <header><span>01</span><b>Source</b></header>
-      <div class="source-pulse" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      <strong>Long-form in</strong><small>Upload or link</small>
-    </article>
-    <span class="pipeline-arrow" aria-hidden="true">→</span>
-    <article class="pipeline-node node-discover">
-      <header><span>02</span><b>Discover</b></header>
-      <div class="moment-stack" aria-hidden="true"><i><b>92</b></i><i><b>88</b></i><i><b>84</b></i></div>
-      <strong>Moments ranked</strong><small>With reasons</small>
-    </article>
-    <span class="pipeline-arrow" aria-hidden="true">→</span>
-    <article class="pipeline-node node-select">
-      <header><span>03</span><b>Choose</b></header>
-      <div class="choice-board" aria-hidden="true"><i class="is-kept">✓</i><i>×</i><i class="is-kept">✓</i><i>×</i></div>
-      <strong>Human decision</strong><small>Keep only the best</small>
-    </article>
-    <div class="approval-gate" aria-label="Production begins after approval"><span>APPROVAL</span><i></i><small>Spend starts here</small></div>
-    <article class="pipeline-node node-finish">
-      <header><span>04</span><b>Finish</b></header>
-      <div class="finish-grid" aria-hidden="true"><i>B-roll</i><i>CC</i><i>Hook</i><i>9:16</i></div>
-      <strong>Selected clips</strong><small>Edited automatically</small>
-    </article>
-    <span class="pipeline-arrow" aria-hidden="true">→</span>
-    <article class="pipeline-node node-export">
-      <header><span>05</span><b>Export</b></header>
-      <div class="export-stack" aria-hidden="true"><i>MP4</i><i>SRT</i><i>ZIP</i></div>
-      <strong>Batch ready</strong><small>Publish anywhere</small>
-    </article>
-  </div>
-
-  <footer class="pipeline-key" aria-label="Pipeline legend"><span><i></i>AI discovery</span><span><i></i>Human choice</span><span><i></i>Selective production</span></footer>
-</section>
-
-<section class="product-showcase" id="product-showcase">
-  <div class="showcase-intro"><span>SEE WHY A MOMENT WORKS</span><p>One score. One explanation. One clear decision.</p></div>
-  <div class="product-stage"><div class="stage-halo"></div><div class="product-window"><header><div class="window-dots"><i></i><i></i><i></i></div><span>Clip Decision Report</span><b>Illustrative preview</b></header><div class="window-body"><aside><div class="mock-video"><span>9:16</span><div class="mock-person"></div><div class="mock-captions">Approve the idea<br>your audience remembers.</div></div><div class="mock-wave">{% for i in '1234567890123456789012345678901234567890' %}<i></i>{% endfor %}</div></aside><section><div class="mock-kicker">CLIP POTENTIAL</div><div class="mock-score"><strong>92</strong><div><h3>Exceptional audience fit</h3><p>A clear, memorable insight with a strong opening and conversation potential.</p></div></div><div class="mock-metrics"><div><span>Retention</span><b>87%</b></div><div><span>Originality</span><b>91%</b></div><div><span>Authority</span><b>89%</b></div></div><div class="mock-platform"><span>Ready for team approval</span><div><i>in</i><i>◎</i><i>▶</i><i>𝕏</i></div></div></section></div></div></div>
-</section>
-
-<section class="seo-content-section" aria-labelledby="seo-content-heading">
-  <div class="seo-content-intro"><p class="hub-kicker">HOW KRAFTAA WORKS</p><h2 id="seo-content-heading">A place for the ideas, people and stories worth bringing together.</h2><p>Kraftaa is a community and creator platform for fans, artists, streamers and brands. Start with a fan idea, a clear campaign brief or a long recording. Explore what people back, agree on the work and choose what to make next.</p></div>
-  <div class="seo-content-grid">
-    <article><span>01</span><h3>For fans and Fan Scouts</h3><p><a href="{% url 'hub:collaboration-idea' %}">Pitch a collaboration idea with fans</a>, from an artist pairing to a show guest, debate or celebrity matchup. See and back public ideas in the <a href="{% url 'hub:public-collaboration-ideas' %}">community board</a>. Fan Scouts can also introduce a brand opportunity to an artist they support.</p></article>
-    <article><span>02</span><h3>For creators and brands</h3><p><a href="{% url 'hub:creators' %}">Creators</a> can show their work and explore opportunities. <a href="{% url 'hub:brands' %}">Brands</a> can share a goal, audience and budget. Kraftaa reviews fit and helps the parties agree on deliverables, fees and usage rights before work starts.</p></article>
-    <article><span>03</span><h3>For streamers and video teams</h3><p>Turn streams, podcasts, interviews and other long recordings into short vertical clips. AI-assisted analysis suggests moments; people choose, review and approve the clips before export.</p></article>
-  </div>
-  <p class="seo-content-note">Community ideas are proposals, not confirmed collaborations or events. The clipping tool does not promise audience growth, views or earnings. Only upload or link recordings you are entitled to use.</p>
-</section>
-{% endblock %}
+  <section class="kf-audience-section" id="your-place">
+    <div class="kf-section-head"><div><p class="kf-eyebrow">THE KRAFTAA CONNECTION</p><h2>Everyone has a part.<br/>It starts with the fans.</h2></div></div>
+    <div class="kf-belief" aria-label="What brings us together">
+      <p><strong>Fans</strong> shape the demand.<br/><strong>Creators</strong> bring it to life.<br/><strong>Brands</strong> make it possible.</p>
+      <div class="kf-belief-seal"><img src="{% static 'images/kraftaa-symbol.png' %}" alt="" width="35" height="44"><p><strong>Kraftaa</strong><br/>connects them all.</p></div>
+    </div>
+    <div class="kf-persona-grid">
+      <a class="kf-persona-card kf-persona-card-fans" href="{% url 'fans' %}"><img class="kf-card-photo" src="{% static 'images/community-creator-referral.webp' %}" alt="" loading="lazy"><span>FOR FANS</span><h3>Your favourites.<br/>Your voice.</h3><p>Back the people and ideas you want to see more of.</p><strong>Meet the Kraftaans ↗</strong></a>
+      <a class="kf-persona-card" href="{% url 'hub:creators' %}"><img class="kf-card-photo" src="{% static 'images/community-streamer.webp' %}" alt="" loading="lazy"><span>FOR CREATORS</span><h3>Bring your fans.<br/>Build your next idea.</h3><p>Give your community a place to help shape what comes next.</p><strong>Build with your audience ↗</strong></a>
+      <a class="kf-persona-card" href="{% url 'hub:brands' %}"><img class="kf-card-photo" src="{% static 'images/community-brand-event.webp' %}" alt="" loading="lazy"><span>FOR BRANDS</span><h3>Start with people.<br/>Make it relevant.</h3><p>Explore fan interests, find creator fit and share a clear brief.</p><strong>Find your audience fit ↗</strong></a></div>
+  </section>
+  <section class="kf-tool-strip" id="workflow"><div id="platform"><p class="kf-eyebrow">ALREADY MAKING SOMETHING?</p><h2>Give your recordings more life.</h2><p>Turn a podcast, interview or stream into short clips. You choose the moments worth sharing.</p></div><a class="kf-text-link" href="{% url 'video-clipping' %}">Explore video clipping ↗</a>
+  </section>
+  <section class="kf-faq"><div><p class="kf-eyebrow">A FEW THINGS TO KNOW</p><h2>Before you come in.</h2></div><div>
+    <details><summary>What is Kraftaa?</summary><p>Kraftaa brings fans, creators and brands together around the people and ideas fans care about. Start in the Fan Room, suggest a collaboration or explore creator and brand opportunities.</p></details>
+    <details><summary>Do I need an account to look around?</summary><p>You can browse the Fan Room and community ideas first. Create a free account to vote and keep your participation connected to you.</p></details>
+    <details><summary>Will a popular idea definitely happen?</summary><p>Support shows audience interest. Creators, guests and brands still choose whether to take part and agree the work themselves.</p></details>
+    <details><summary>Is Kraftaa only for people in Africa?</summary><p>Our community starts with the energy and creativity of African audiences. Fans, creators and brands from anywhere are welcome.</p></details></div>
+  </section>
+  <section class="kf-cta-band"><div><p class="kf-eyebrow">THE NEXT CONVERSATION NEEDS YOU</p><h2>Find your people.<br/>Make your voice count.</h2></div>{% include "includes/fan_room_cta.html" with label="Enter the Fan Room" only %}
+  </section>
+</div>{% endblock %}

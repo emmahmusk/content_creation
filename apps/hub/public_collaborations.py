@@ -108,6 +108,13 @@ def _public_cards(limit=None, focus_key=""):
     return cards[:limit] if limit is not None else cards
 
 
+def pairing_vote_totals(keys):
+    totals = {key: {1: 0, -1: 0} for key in keys}
+    for row in CollaborationIdeaVote.objects.filter(pairing_key__in=keys).values("pairing_key", "choice").annotate(total=Count("id")):
+        totals[row["pairing_key"]][row["choice"]] = row["total"]
+    return totals
+
+
 def collaboration_board(limit=24, query="", user=None, include_portraits=True, focus_key=""):
     query = " ".join(query.split()).casefold()
     if not query and not focus_key and limit == 24:
@@ -127,9 +134,7 @@ def collaboration_board(limit=24, query="", user=None, include_portraits=True, f
         cards = cards[:limit]
     cards = [dict(card) for card in cards]
     keys = [card["key"] for card in cards]
-    totals = {key: {1: 0, -1: 0} for key in keys}
-    for row in CollaborationIdeaVote.objects.filter(pairing_key__in=keys).values("pairing_key", "choice").annotate(total=Count("id")):
-        totals[row["pairing_key"]][row["choice"]] = row["total"]
+    totals = pairing_vote_totals(keys)
     own_votes = {}
     if user is not None and user.is_authenticated:
         own_votes = dict(CollaborationIdeaVote.objects.filter(user=user, pairing_key__in=keys).values_list("pairing_key", "choice"))

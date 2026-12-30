@@ -99,7 +99,7 @@
     ctx.fillText('POLL SHARE', 560, metricsTop);
     ctx.fillStyle = '#f7f7f8';
     ctx.font = '800 78px Arial, sans-serif';
-    ctx.fillText(rank ? `#${String(rank).padStart(2, '0')}` : '—', 80, metricsTop + 91);
+    ctx.fillText(rank ? `#${String(rank).padStart(2, '0')}` : 'N/A', 80, metricsTop + 91);
     ctx.font = '800 47px Arial, sans-serif';
     ctx.fillText(share, 558, metricsTop + 88);
 

@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 {% load static %}
-{% block title %}Create your workspace | Kraftaa{% endblock %}
+{% block title %}Join the Kraftaans | Create your Kraftaa account{% endblock %}
 {% block meta_robots %}noindex,follow{% endblock %}
 {% block body_class %}auth-page{% endblock %}
 {% block extra_head %}<link rel="stylesheet" href="{% static 'css/auth-art.css' %}?v=20261206c">{% endblock %}
@@ -8,13 +8,13 @@
 <section class="auth-shell register-shell">
   <div class="auth-story">
     <div class="auth-story-inner">
-      <div class="auth-kicker">A simple start for every creator</div>
-      <h1 class="calm-display"><span>Start with a video.</span><em>Leave with clips.</em></h1>
-      <p>Find the moments worth sharing, shape them into polished clips, and grow from the content you already make.</p>
+      <div class="auth-kicker">FANS. CREATORS. BRANDS. YOUR PEOPLE.</div>
+      <h1 class="calm-display"><span>Find your people.</span><em>Add your voice.</em></h1>
+      <p>Join a community where fans help shape the ideas creators and brands explore next.</p>
       <ul class="auth-benefits">
-        <li><i>01</i><div><strong>Bring a video</strong><span>Start with a recording or link you already have.</span></div></li>
-        <li><i>02</i><div><strong>Choose your moments</strong><span>Review suggestions and keep the clips you like.</span></div></li>
-        <li><i>03</i><div><strong>Share with confidence</strong><span>Export polished clips with captions, ready to post.</span></div></li>
+        <li><i>01</i><div><strong>Back what you love</strong><span>Find your artist and add your vote.</span></div></li>
+        <li><i>02</i><div><strong>Put ideas in the room</strong><span>Suggest the collaboration or guest you want to see.</span></div></li>
+        <li><i>03</i><div><strong>Bring your people</strong><span>Share the ideas you care about and keep the conversation going.</span></div></li>
       </ul>
     </div>
   </div>
@@ -28,7 +28,7 @@
 
       <div class="eyebrow">CREATE YOUR ACCOUNT</div>
       <h2>Let’s get you started.</h2>
-      <p class="register-intro">Create your account in a few simple steps. Your first 4 clip credits are on us.</p>
+      <p class="register-intro">Create a free account to vote, share ideas and explore opportunities. Choose the role that fits you.</p>
 
       <form method="post" class="register-form" novalidate>
         {% csrf_token %}
@@ -110,10 +110,10 @@
           {% if form.password1.help_text %}<div class="password-guidance">{{ form.password1.help_text|safe }}</div>{% endif %}
         </section>
 
-        <button class="btn btn-block register-submit" type="submit" data-loading-text="Creating your workspace…"><span>Create my account</span><b aria-hidden="true">→</b></button>
+        <button class="btn btn-block register-submit" type="submit" data-loading-text="Creating your account…"><span>Create my account</span><b aria-hidden="true">→</b></button>
         <p class="policy-notice">Read our <a href="{% url 'privacy-policy' %}">Privacy Policy</a> and <a href="{% url 'terms-of-service' %}">Terms of Service</a> before creating your account.</p>
       </form>
-      <p class="form-foot">Already have a workspace? <a href="{% url 'login' %}">Log in</a></p>
+      <p class="form-foot">Already have an account? <a href="{% url 'login' %}{% if registration_next %}?next={{ registration_next|urlencode }}{% endif %}">Log in</a></p>
     </div>
   </div>
 </section>

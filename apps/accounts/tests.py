@@ -19,6 +19,22 @@ class CustomerProfileTests(TestCase):
             "social-1-platform":"instagram","social-1-handle":"@creator.ig",
         }
 
+    def test_role_landing_and_safe_return_to_voting(self):
+        for role, route in (("fan", "collab-clash-lab"), ("brand", "hub:brands"), ("creator", "hub:creator-profile")):
+            with self.subTest(role=role):
+                payload = self.registration_payload(role)
+                payload.update(email=f"{role}@example.org", audience_type=role, next="https://example.org/")
+                payload["social-TOTAL_FORMS"] = "0"
+                response = self.client.post(reverse("register"), payload)
+                self.assertRedirects(response, reverse(route), fetch_redirect_response=False)
+                self.client.logout()
+                for target in ("", reverse("hub:public-collaboration-ideas") + "?focus=" + "a" * 64):
+                    response = self.client.post(reverse("login"), {
+                        "username": role, "password": payload["password1"], "next": target,
+                    })
+                    self.assertRedirects(response, target or reverse(route), fetch_redirect_response=False)
+                    self.client.logout()
+
     def test_registration_captures_multiple_social_profiles_end_to_end(self):
         response=self.client.post(reverse("register"),self.registration_payload())
         self.assertEqual(response.status_code,302)

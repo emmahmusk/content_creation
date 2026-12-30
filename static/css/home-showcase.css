@@ -49,7 +49,7 @@
 .home-showcase-controls button{display:grid;place-items:center;min-width:36px;height:32px;padding:0 10px;border:1px solid var(--rule);border-radius:9px;background:var(--layer);color:var(--text-primary);cursor:pointer;font:600 12px/1 Sora,sans-serif}
 .home-showcase-controls button:hover{border-color:var(--accent)}
 .home-showcase-pagination button{min-width:36px;padding:0}
-.home-showcase-pagination button span{display:block;width:8px;height:8px;border-radius:50%;background:var(--text-secondary)}
+.home-showcase-pagination button span{display:block;width:18px;height:4px;border-radius:3px;background:var(--text-secondary)}
 .home-showcase-pagination button.is-active{width:54px;border-color:color-mix(in srgb,var(--accent) 55%,var(--rule));background:color-mix(in srgb,var(--accent) 10%,var(--layer))}
 .home-showcase-pagination button.is-active span{width:27px;height:4px;border-radius:3px;background:var(--accent)}
 @media(max-width:850px){.home-showcase-slide{grid-template-columns:minmax(0,1fr) minmax(240px,.75fr);min-height:390px}.home-showcase-art{min-height:390px}.home-showcase-copy{padding:34px}.home-showcase-copy h3{font-size:clamp(28px,4.3vw,42px)}}
