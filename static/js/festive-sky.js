@@ -1,6 +1,6 @@
 (() => {
   const sky = document.querySelector('[data-festive-sky]');
-  if (!sky) return;
+  if (!sky || getComputedStyle(sky).display === 'none') return;
   const toggle = document.querySelector('[data-festive-toggle]');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const compact = matchMedia('(max-width: 720px)');

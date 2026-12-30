@@ -1,6 +1,12 @@
 document.querySelectorAll('.public-collaboration-avatar img').forEach(image=>{
-  const useFallback=()=>image.remove();
-  image.addEventListener('error',useFallback,{once:true});
+  const useFallback=()=>{
+    const original=image.dataset.fallbackSrc;
+    if(original){
+      delete image.dataset.fallbackSrc;
+      image.src=original;
+    }else image.remove();
+  };
+  image.addEventListener('error',useFallback);
   if(image.complete&&!image.naturalWidth)useFallback();
 });
 
@@ -123,3 +129,61 @@ document.querySelectorAll('[data-instant-vote]').forEach(votes=>{
     save();
   }));
 });
+
+// Open comments over the board. Direct links retain an in-page fallback.
+(()=>{
+  if(!window.HTMLDialogElement||!HTMLDialogElement.prototype.showModal)return;
+  let currentSection=document.querySelector('#community-comments');
+  const dialog=document.createElement('dialog');
+  dialog.className='public-collaboration-comments-dialog';
+  dialog.setAttribute('aria-labelledby','community-comments-title');
+  const closeButton=document.createElement('button');
+  closeButton.type='button';
+  closeButton.className='public-collaboration-comments-close';
+  closeButton.setAttribute('aria-label','Close comments');
+  closeButton.textContent='×';
+  document.body.append(dialog);
+  let opener=null;
+  const open=section=>{
+    currentSection=section;
+    dialog.replaceChildren(closeButton,section);
+    if(!dialog.open)dialog.showModal();
+    else closeButton.focus();
+  };
+  const load=async url=>{
+    const response=await fetch(url,{credentials:'same-origin',headers:{Accept:'text/html'}});
+    if(!response.ok)throw new Error('Comments could not be loaded');
+    const page=new DOMParser().parseFromString(await response.text(),'text/html');
+    const section=page.querySelector('#community-comments');
+    if(!section)throw new Error('Comments were not found');
+    return section;
+  };
+  document.querySelectorAll('.public-collaboration-discuss').forEach(link=>{
+    link.addEventListener('click',async event=>{
+      event.preventDefault();
+      opener=link;
+      if(link.getAttribute('href')==='#community-comments'&&currentSection){open(currentSection);return;}
+      link.setAttribute('aria-busy','true');
+      try{open(await load(link.href));}
+      catch{location.assign(link.href);}
+      finally{link.removeAttribute('aria-busy');}
+    });
+  });
+  closeButton.addEventListener('click',()=>dialog.close());
+  dialog.addEventListener('click',async event=>{
+    if(event.target===dialog){dialog.close();return;}
+    const pageLink=event.target.closest('.public-collaboration-comment-pages a');
+    if(!pageLink)return;
+    event.preventDefault();
+    try{open(await load(pageLink.href));dialog.scrollTop=0;}
+    catch{location.assign(pageLink.href);}
+  });
+  dialog.addEventListener('close',()=>{
+    if(location.hash==='#community-comments')history.replaceState(null,'',location.pathname+location.search);
+    (opener||document.querySelector('.public-collaboration-discuss'))?.focus({preventScroll:true});
+  });
+  if(location.hash==='#community-comments'&&currentSection){
+    opener=document.querySelector('.public-collaboration-discuss');
+    requestAnimationFrame(()=>{window.scrollTo(0,0);open(currentSection);});
+  }
+})();

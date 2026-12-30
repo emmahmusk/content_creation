@@ -28,12 +28,30 @@ class CollaborationCommentTests(TestCase):
     def test_card_links_to_focused_discussion_without_changing_vote_controls(self):
         response = self.client.get(self.board_url)
         self.assertContains(response, f"?focus={self.idea.pairing_key}#community-comments")
-        self.assertContains(response, "Discuss")
+        self.assertContains(response, "Read comments")
         self.assertContains(response, "Log in to vote")
+        self.assertLess(response.content.index(b"Log in to vote"), response.content.index(b"Read comments"))
 
         focused = self.client.get(self.board_url, {"focus": self.idea.pairing_key})
         self.assertContains(focused, 'id="community-comments"')
         self.assertContains(focused, "Log in to comment")
+
+    def test_older_comments_remain_readable(self):
+        user_model = get_user_model()
+        members = user_model.objects.bulk_create([
+            user_model(username=f"comment-reader-{index}", email=f"reader-{index}@example.com")
+            for index in range(31)
+        ])
+        CollaborationIdeaComment.objects.bulk_create([
+            CollaborationIdeaComment(user=member, pairing_key=self.idea.pairing_key, body=f"Comment {index}")
+            for index, member in enumerate(members)
+        ])
+        first = self.client.get(self.board_url, {"focus": self.idea.pairing_key})
+        self.assertEqual(len(first.context["comments"]), 30)
+        self.assertContains(first, "Older →")
+        second = self.client.get(self.board_url, {"focus": self.idea.pairing_key, "comments_page": 2})
+        self.assertEqual(len(second.context["comments"]), 1)
+        self.assertContains(second, "Newer")
 
     def test_member_can_add_and_update_one_reaction(self):
         self.client.force_login(self.member)
@@ -46,7 +64,7 @@ class CollaborationCommentTests(TestCase):
         self.assertEqual(CollaborationIdeaComment.objects.count(), 1)
         focused = self.client.get(self.board_url, {"focus": self.idea.pairing_key})
         self.assertContains(focused, "love to hear them together.")
-        self.assertContains(focused, "1 reaction")
+        self.assertContains(focused, "1 comment")
 
         self.client.post(self.comment_url, {**payload, "body": "This would be brilliant live."})
         self.assertEqual(CollaborationIdeaComment.objects.count(), 1)
@@ -75,7 +93,7 @@ class CollaborationCommentTests(TestCase):
         self.client.force_login(self.member)
         focused = self.client.get(self.board_url, {"focus": self.idea.pairing_key})
         self.assertNotContains(focused, "Hidden reaction")
-        self.assertContains(focused, "0 reactions")
+        self.assertContains(focused, "0 comments")
         self.assertContains(focused, "currently hidden")
         self.client.post(self.comment_url, {"pairing_key": self.idea.pairing_key, "body": "Changed reaction"})
         comment.refresh_from_db()

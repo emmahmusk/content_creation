@@ -1,4 +1,7 @@
 """Public, consented collaboration suggestions grouped by pairing."""
+import re
+from urllib.parse import urlsplit, urlunsplit
+
 from django.db.models import Case, CharField, Count, Max, Q, Value, When
 from django.db.models.functions import Cast, Concat, Lower, Trim
 from django.core.cache import caches
@@ -8,6 +11,28 @@ from .debate_topics import CURATED_LABELS
 from .models import CollaborationIdea, CollaborationIdeaComment, CollaborationIdeaVote
 from .pairing_keys import pairing_key
 from .discovery import wikidata_portraits  # retained for existing tests; never called on board requests
+
+
+def portrait_display_url(image):
+    """Request a card-sized image from known image CDNs; keep the saved URL intact."""
+    original = image.get("url", "") if isinstance(image, dict) else ""
+    if not original:
+        return ""
+    parsed = urlsplit(original)
+    host = (parsed.hostname or "").lower()
+    path = parsed.path
+    if host.endswith(".cloudinary.com") and re.search(r"/image/upload/v\d+/", path):
+        path = path.replace("/image/upload/", "/image/upload/f_auto,q_auto,w_240,h_240,c_limit/", 1)
+    elif host == "thumb.wikimedia.org":
+        path = re.sub(r"/\d+px-([^/]+\.(?:jpe?g|png|webp))$", r"/240px-\1", path, flags=re.IGNORECASE)
+    elif host == "upload.wikimedia.org":
+        match = re.fullmatch(r"/wikipedia/commons/([0-9a-f])/([0-9a-f]{2})/([^/]+\.(?:jpe?g|png|webp))", path, re.IGNORECASE)
+        if match:
+            path = f"/wikipedia/commons/thumb/{match.group(1)}/{match.group(2)}/{match.group(3)}/240px-{match.group(3)}"
+            parsed = parsed._replace(netloc="thumb.wikimedia.org")
+    elif host.endswith(".mzstatic.com"):
+        path = re.sub(r"/\d+x\d+bb\.(jpe?g|png|webp)$", r"/240x240bb.\1", path, flags=re.IGNORECASE)
+    return urlunsplit(parsed._replace(path=path))
 
 
 def existing_public_pairing_key(kind, first_name, second_name, debate_platform="", debate_topic=""):
@@ -150,4 +175,6 @@ def collaboration_board(limit=24, query="", user=None, include_portraits=True, f
         card["member_vote"] = own_votes.get(card["key"], 0)
         card["comment_count"] = comment_totals.get(card["key"], 0)
         card["representative_images"] = not card["first_image"] or not card["second_image"]
+        card["first_display_url"] = portrait_display_url(card["first_image"])
+        card["second_display_url"] = portrait_display_url(card["second_image"])
     return cards
