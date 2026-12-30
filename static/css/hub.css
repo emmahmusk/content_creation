@@ -14,7 +14,7 @@
 .hub-home-feature h2{max-width:540px;margin:0 0 16px;font:600 clamp(28px,3vw,40px)/1.12 Sora,sans-serif;letter-spacing:-.055em}
 .hub-home-feature p:not(.hub-kicker){max-width:610px;margin:0;color:var(--text-secondary);font-size:13px;line-height:1.8}
 .hub-home-feature .hub-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
-.hub-home-feature .hub-button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:11px 16px;border:1px solid transparent;border-radius:11px;background:var(--accent);color:var(--accent-ink);font-size:12px;font-weight:600;text-decoration:none}
+.hub-home-feature .hub-button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:11px 16px;border:1px solid color-mix(in srgb,var(--accent) 56%,var(--rule));border-radius:999px;background:color-mix(in srgb,var(--accent) 14%,var(--canvas));color:var(--accent);font-size:12px;font-weight:600;text-decoration:none}
 .hub-home-feature .hub-button-secondary{border-color:var(--rule);background:transparent;color:var(--text-primary)}
 .hub-home-flow{display:grid;grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr) 22px minmax(0,1fr);align-items:center;gap:8px;padding:22px 18px;border:1px solid var(--rule);border-radius:18px;background:var(--layer);box-shadow:0 18px 48px #00000012}
 .hub-home-flow>span{min-width:0;font-size:10px;font-weight:600;letter-spacing:.08em}

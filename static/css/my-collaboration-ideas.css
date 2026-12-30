@@ -4,7 +4,7 @@
 .my-ideas-hero h1{margin:0;font:700 clamp(42px,5vw,76px)/1.04 Sora,sans-serif;letter-spacing:-.065em}
 .my-ideas-hero h1 span{color:var(--accent)}
 .my-ideas-hero p:not(.my-ideas-eyebrow){max-width:610px;margin:18px 0 0;color:var(--text-secondary);font-size:15px;line-height:1.65}
-.my-ideas .hub-button{display:inline-flex;align-items:center;justify-content:center;gap:15px;flex:none;min-height:49px;padding:12px 19px;border-radius:12px;background:var(--accent);color:var(--accent-ink);font-size:12px;font-weight:700;text-decoration:none}
+.my-ideas .hub-button{display:inline-flex;align-items:center;justify-content:center;gap:15px;flex:none;min-height:49px;padding:12px 19px;border:1px solid color-mix(in srgb,var(--accent) 56%,var(--rule));border-radius:999px;background:color-mix(in srgb,var(--accent) 14%,var(--canvas));color:var(--accent);font-size:12px;font-weight:700;text-decoration:none}
 .my-ideas .hub-button:hover,.my-ideas .hub-button:focus-visible{filter:brightness(1.07);outline:2px solid var(--accent);outline-offset:3px}
 .my-ideas-summary{display:flex;align-items:baseline;gap:10px;margin:29px 0 19px;color:var(--text-secondary);font-size:12px}
 .my-ideas-summary strong{color:var(--text-primary);font:700 30px/1 Sora,sans-serif;letter-spacing:-.05em}

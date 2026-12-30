@@ -14,7 +14,7 @@
     <div class="kf-photo kf-home-photo">
       <img src="{% static 'images/community-fan.webp' %}" width="1122" height="1402" fetchpriority="high" alt="Two fans singing along at a concert">
       <span class="kf-photo-label">Kraftaa &nbsp; / &nbsp; Fan Room</span>
-      {% include "includes/fan_room_cta.html" with label="Who are you backing?" only %}
+      {% url 'hub:public-collaboration-ideas' as ideas_url %}{% include "includes/fan_room_cta.html" with label="Fans’ Kraftaans Ideas" target_url=ideas_url only %}
     </div>
   </section>
   {% include 'includes/community_preview.html' %}

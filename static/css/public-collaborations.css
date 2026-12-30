@@ -204,3 +204,7 @@ body.public-collaborations-page .festive-sky{display:none}
 @media(max-width:1100px){.public-collaborations-grid:not(.public-collaborations-grid--single) .public-collaboration-visual:has(.public-collaboration-profession){min-height:163px}.public-collaborations-grid:not(.public-collaborations-grid--single) .public-collaboration-visual:has(.public-collaboration-profession) .public-collaboration-portraits{transform:translateY(-11px)}}
 @media(max-width:700px){.public-collaborations-grid--single .public-collaboration-visual:has(.public-collaboration-profession){min-height:163px}.public-collaborations-grid--single .public-collaboration-visual:has(.public-collaboration-profession) .public-collaboration-portraits{transform:translateY(-11px)}}
 @container(max-width:370px){.public-collaboration-profession{gap:3px}.public-collaboration-profession-label{font-size:6px}.public-collaboration-profession strong{font-size:9px}}
+/* Match the community ideas CTA to the rounded Fan Room pill beside it. */
+.public-collaborations-actions>.hub-button{border-radius:999px}
+.public-collaborations-actions>.hub-button{background:color-mix(in srgb,var(--accent) 15%,var(--canvas));border:1px solid color-mix(in srgb,var(--accent) 58%,var(--rule));color:var(--accent)!important}
+.public-collaborations-actions>.hub-button:hover{background:color-mix(in srgb,var(--accent) 23%,var(--canvas));border-color:var(--accent)}

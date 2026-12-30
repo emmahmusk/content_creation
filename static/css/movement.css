@@ -16,7 +16,7 @@ body{background:var(--canvas);color:var(--text-primary)}
 .movement-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:31px}
 .movement-button{min-height:54px;display:inline-flex;align-items:center;justify-content:space-between;gap:26px;padding:14px 22px;border-radius:999px;text-decoration:none!important;font:600 14px/1.2 Sora,sans-serif;transition:transform .25s ease,background .25s ease,border-color .25s ease}
 .movement-button:hover{transform:translateY(-3px)}
-.movement-button-primary{background:var(--accent);color:var(--accent-ink)!important;border:1px solid var(--accent)}
+.movement-button-primary{background:color-mix(in srgb,var(--accent) 14%,var(--canvas));color:var(--accent)!important;border:1px solid color-mix(in srgb,var(--accent) 56%,var(--rule));border-radius:999px}.movement-button-primary:hover{background:color-mix(in srgb,var(--accent) 22%,var(--canvas));border-color:var(--accent)}
 .movement-button-quiet{color:inherit!important;border:1px solid #ffffff55;background:#ffffff0a}
 .movement-people{display:flex;flex-wrap:wrap;gap:24px 38px;align-items:end;margin-top:62px;padding-top:22px;border-top:1px solid #ffffff28}
 .movement-people div{display:flex;align-items:baseline;gap:9px}

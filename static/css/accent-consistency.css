@@ -40,8 +40,8 @@
 .stage-track .is-complete b,.studio-pipeline .export-all,.pipeline-card .btn{color:var(--accent-ink)}
 
 /* Shared primary actions always follow the active palette, including legacy button variants. */
-.btn-lime,.landing-page .btn-lime{background:var(--accent)!important;color:var(--accent-ink)!important;border-color:var(--accent)}
-.btn-lime:hover,.landing-page .btn-lime:hover{background:color-mix(in srgb,var(--accent) 86%,#000)!important}
+.btn-lime,.landing-page .btn-lime{background:color-mix(in srgb,var(--accent) 14%,var(--canvas))!important;color:var(--accent)!important;border:1px solid color-mix(in srgb,var(--accent) 56%,var(--rule))!important;border-radius:999px!important}
+.btn-lime:hover,.landing-page .btn-lime:hover{background:color-mix(in srgb,var(--accent) 22%,var(--canvas))!important;border-color:var(--accent)!important}
 
 .connection-page .connection-workspace{position:relative;border:1px solid var(--rule)!important;border-radius:22px!important;background-clip:padding-box}
 .connection-page .connection-workspace .connection-form .platform-select-trigger,
