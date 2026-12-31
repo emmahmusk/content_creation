@@ -39,7 +39,7 @@ logger = logging.getLogger(__name__)
 def home(request):
     from apps.hub.public_collaborations import collaboration_board
     return render(request, "home.html", {
-        "community_ideas": collaboration_board(user=request.user)[:3],
+        "community_ideas": collaboration_board(user=request.user, preview_limit=3),
     })
 
 
@@ -617,7 +617,7 @@ def collab_clash_lab(request):
     starter_artists = ["Burna Boy", "Tems", "Black Coffee", "Sauti Sol", "Wizkid"]
     from apps.hub.public_collaborations import collaboration_board
     response = render(request, "core/collab_clash_lab.html", {
-        "community_ideas": collaboration_board(user=request.user)[:3],
+        "community_ideas": collaboration_board(user=request.user, preview_limit=3),
         "snapshot": snapshot,
         "debate": debate,
         "artist_error": artist_error,

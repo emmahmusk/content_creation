@@ -292,6 +292,7 @@ class CollaborationIdeaComment(models.Model):
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     pairing_key = models.CharField(max_length=64)
+    parent = models.ForeignKey("self", null=True, blank=True, on_delete=models.CASCADE, related_name="replies")
     body = models.TextField(max_length=300)
     is_visible = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -299,8 +300,19 @@ class CollaborationIdeaComment(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
-        constraints = [models.UniqueConstraint(fields=["user", "pairing_key"], name="unique_collaboration_comment_per_user")]
-        indexes = [models.Index(fields=["pairing_key", "-created_at"], name="hub_comment_pair_created_idx")]
+        indexes = [
+            models.Index(fields=["pairing_key", "-created_at"], name="hub_comment_pair_created_idx"),
+            models.Index(fields=["pairing_key", "parent", "is_visible", "-created_at"], name="hub_comment_thread_idx"),
+        ]
+
+
+class CollaborationIdeaCommentReaction(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    comment = models.ForeignKey(CollaborationIdeaComment, on_delete=models.CASCADE, related_name="reactions")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["user", "comment"], name="unique_collaboration_comment_reaction")]
 
 
 class PublicBoardCacheEntry(models.Model):

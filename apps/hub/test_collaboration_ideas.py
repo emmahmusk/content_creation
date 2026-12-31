@@ -478,6 +478,7 @@ class CollaborationIdeaFlowTests(TestCase):
         search.assert_called_once()
 
     @patch("apps.hub.apple_artist_directory.search_apple_artists")
+    @override_settings(CLOUDINARY_CLOUD_NAME="")
     def test_apple_portrait_token_cannot_be_used_for_another_name_or_source(self, search):
         portrait = {"url": "https://thumb.wikimedia.org/example.jpg",
                     "source_url": "https://commons.wikimedia.org/wiki/File:Example.jpg", "author": "A", "license": "CC BY 4.0"}
@@ -1056,6 +1057,24 @@ class CollaborationIdeaFlowTests(TestCase):
                                              consented_at=timezone.now(), share_publicly=True, public_approved=True)
         self.assertEqual(len(collaboration_board()), 24)
         self.assertEqual(len(collaboration_board(query="Artist 0")), 1)
+
+    def test_home_preview_only_counts_visible_cards(self):
+        from django.core.cache import caches
+        from apps.hub.public_collaborations import collaboration_board
+
+        for index in range(4):
+            CollaborationIdea.objects.create(kind="artists", first_name=f"Preview {index}", second_name="Rihanna",
+                                             idea="A joint performance", contact_name="A fan", email=f"preview{index}@example.com",
+                                             consented_at=timezone.now(), share_publicly=True, public_approved=True)
+        with patch("apps.hub.public_collaborations.pairing_vote_totals") as vote_totals, \
+             patch("apps.hub.public_collaborations.pairing_comment_totals") as comment_totals:
+            vote_totals.side_effect = lambda keys: {key: {1: 0, -1: 0} for key in keys}
+            comment_totals.return_value = {}
+            cards = collaboration_board(preview_limit=3)
+        self.assertEqual(len(cards), 3)
+        self.assertEqual(len(caches["public_board"].get("cards-v3")), 4)
+        self.assertEqual(len(vote_totals.call_args.args[0]), 3)
+        self.assertEqual(len(comment_totals.call_args.args[0]), 3)
 
     @patch("apps.hub.public_collaborations.wikidata_portraits", return_value={})
     def test_one_vote_per_member_can_switch_or_remove_and_requires_login(self, portraits):

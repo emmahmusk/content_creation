@@ -145,7 +145,7 @@ def pairing_comment_totals(keys):
                 .values("pairing_key").annotate(total=Count("id")).values_list("pairing_key", "total"))
 
 
-def collaboration_board(limit=24, query="", user=None, include_portraits=True, focus_key=""):
+def collaboration_board(limit=24, query="", user=None, include_portraits=True, focus_key="", preview_limit=None):
     query = " ".join(query.split()).casefold()
     if not query and not focus_key and limit == 24:
         cards = caches["public_board"].get("cards-v3")
@@ -162,6 +162,8 @@ def collaboration_board(limit=24, query="", user=None, include_portraits=True, f
         )).casefold()]
     if limit is not None:
         cards = cards[:limit]
+    if preview_limit is not None:
+        cards = cards[:preview_limit]
     cards = [dict(card) for card in cards]
     keys = [card["key"] for card in cards]
     totals = pairing_vote_totals(keys)

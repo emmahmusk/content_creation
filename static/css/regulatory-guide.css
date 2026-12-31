@@ -104,4 +104,18 @@
 .regulatory-discovery-retry{margin-top:18px;padding:10px 15px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--rule));border-radius:999px;background:color-mix(in srgb,var(--accent) 9%,var(--layer));color:var(--accent);font:600 11px Sora,sans-serif;cursor:pointer}
 .regulatory-discovery-retry:hover,.regulatory-discovery-retry:focus-visible{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--layer))}
 @media(max-width:600px){.regulatory-discovery-leads{padding:20px}.regulatory-discovery-leads h3{font-size:16px}}
+
+/* Match the business selectors to the country control without changing native select behavior. */
+.regulatory-selects .regulatory-select-field{position:relative;display:block;min-width:0;border:1px solid color-mix(in srgb,var(--accent) 28%,var(--rule));border-radius:13px;background:color-mix(in srgb,var(--accent) 4%,var(--canvas));transition:border-color .18s ease,background-color .18s ease,box-shadow .18s ease}
+.regulatory-selects .regulatory-select-field:hover:not(:has(select:disabled)),.regulatory-selects .regulatory-select-field:focus-within{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--canvas))}
+.regulatory-selects .regulatory-select-field:focus-within{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 24%,transparent)}
+.regulatory-selects .regulatory-select-field:has(select:disabled){border-color:var(--rule);background:var(--canvas)}
+.regulatory-selects .regulatory-select-field select{display:block;appearance:none;-webkit-appearance:none;width:100%;min-width:0;margin:0;padding:0 56px 0 18px;border:0;background:transparent;color:var(--text-primary);text-overflow:ellipsis}
+.regulatory-selects .regulatory-select-field select:focus-visible{outline:none}
+.regulatory-selects .regulatory-select-field select option{background:var(--layer);color:var(--text-primary)}
+.regulatory-select-chevron{position:absolute;top:50%;right:12px;display:grid;place-items:center;width:31px;height:31px;transform:translateY(-50%);border-radius:9px;background:color-mix(in srgb,var(--accent) 14%,var(--canvas));pointer-events:none;transition:background-color .18s ease}
+.regulatory-select-chevron::before{content:"";width:8px;height:8px;margin-top:-3px;border-right:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(45deg)}
+.regulatory-select-field:hover .regulatory-select-chevron,.regulatory-select-field:focus-within .regulatory-select-chevron{background:color-mix(in srgb,var(--accent) 22%,var(--canvas))}
+.regulatory-select-field:has(select:disabled) .regulatory-select-chevron{opacity:.42}
+@media(prefers-reduced-motion:reduce){.regulatory-selects .regulatory-select-field,.regulatory-select-chevron{transition:none}}
 @media(prefers-reduced-motion:reduce){.regulatory-card,.regulatory-card-chevron,.regulatory-card-action::after{transition:none}.regulatory-card[open] .regulatory-card-body{animation:none}}

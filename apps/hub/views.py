@@ -827,7 +827,7 @@ def collaboration_share_visit(request, idea_key):
 @require_GET
 def public_collaboration_ideas(request):
     from django.core.paginator import Paginator
-    from .models import CollaborationIdeaComment
+    from .models import CollaborationIdeaComment, CollaborationIdeaCommentReaction
     from .public_collaborations import collaboration_board
     from .usage_metrics import increment
     query = " ".join(request.GET.get("q", "").split())[:80]
@@ -840,12 +840,31 @@ def public_collaboration_ideas(request):
     own_comment = None
     if focus_key and collaborations:
         comment_page = Paginator(
-            CollaborationIdeaComment.objects.filter(pairing_key=focus_key, is_visible=True).order_by("-created_at"),
+            CollaborationIdeaComment.objects.filter(pairing_key=focus_key, parent__isnull=True, is_visible=True).order_by("-created_at"),
             30,
         ).get_page(request.GET.get("comments_page"))
-        comments = comment_page.object_list
+        comments = list(comment_page.object_list)
+        replies = list(CollaborationIdeaComment.objects.filter(
+            pairing_key=focus_key, parent_id__in=[comment.id for comment in comments], is_visible=True
+        ).order_by("created_at"))
+        by_parent = {comment.id: [] for comment in comments}
+        for reply in replies:
+            by_parent[reply.parent_id].append(reply)
+        all_comments = comments + replies
+        reaction_totals = dict(CollaborationIdeaCommentReaction.objects.filter(
+            comment_id__in=[comment.id for comment in all_comments]
+        ).values("comment_id").annotate(total=Count("id")).values_list("comment_id", "total"))
+        own_reactions = set()
         if request.user.is_authenticated:
-            own_comment = CollaborationIdeaComment.objects.filter(pairing_key=focus_key, user=request.user).first()
+            own_comment = CollaborationIdeaComment.objects.filter(pairing_key=focus_key, parent__isnull=True, user=request.user).first()
+            own_reactions = set(CollaborationIdeaCommentReaction.objects.filter(
+                comment_id__in=[comment.id for comment in all_comments], user=request.user
+            ).values_list("comment_id", flat=True))
+        for comment in all_comments:
+            comment.reaction_count = reaction_totals.get(comment.id, 0)
+            comment.reacted = comment.id in own_reactions
+            if comment.parent_id is None:
+                comment.thread_replies = by_parent[comment.id]
     response = render(request, "hub/public_collaboration_ideas.html", {
         "collaborations": collaborations,
         "search_query": query,
@@ -875,15 +894,49 @@ def public_collaboration_comment(request):
     if not 3 <= len(body) <= 300:
         messages.error(request, "Write a comment between 3 and 300 characters.")
         return redirect(target)
-    comment = CollaborationIdeaComment.objects.filter(user=request.user, pairing_key=key).first()
-    if comment and not comment.is_visible:
-        messages.error(request, "This comment is hidden and cannot be edited.")
-        return redirect(target)
-    CollaborationIdeaComment.objects.update_or_create(
-        user=request.user, pairing_key=key, defaults={"body": body},
-    )
-    messages.success(request, "Your comment is on the idea.")
+    parent_id = request.POST.get("parent_id", "").strip()
+    if parent_id:
+        parent = CollaborationIdeaComment.objects.filter(
+            id=parent_id, pairing_key=key, parent__isnull=True, is_visible=True
+        ).first() if parent_id.isdecimal() else None
+        if not parent:
+            return HttpResponse(status=400)
+        CollaborationIdeaComment.objects.create(user=request.user, pairing_key=key, parent=parent, body=body)
+        messages.success(request, "Your reply is on the idea.")
+    else:
+        comment = CollaborationIdeaComment.objects.filter(user=request.user, pairing_key=key, parent__isnull=True).first()
+        if comment and not comment.is_visible:
+            messages.error(request, "This comment is hidden and cannot be edited.")
+            return redirect(target)
+        if comment:
+            comment.body = body
+            comment.save(update_fields=["body", "updated_at"])
+        else:
+            CollaborationIdeaComment.objects.create(user=request.user, pairing_key=key, body=body)
+        messages.success(request, "Your comment is on the idea.")
     return redirect(target)
+
+
+@login_required
+@require_POST
+def public_collaboration_comment_reaction(request):
+    from .models import CollaborationIdea, CollaborationIdeaComment, CollaborationIdeaCommentReaction
+
+    key = request.POST.get("pairing_key", "")
+    comment_id = request.POST.get("comment_id", "")
+    if len(key) != 64 or any(c not in "0123456789abcdef" for c in key) or not comment_id.isdecimal():
+        return HttpResponse(status=400)
+    if not CollaborationIdea.objects.filter(pairing_key=key, share_publicly=True).filter(
+        Q(public_approved=True) | Q(public_preview=True)
+    ).exists():
+        return HttpResponse(status=404)
+    comment = CollaborationIdeaComment.objects.filter(id=comment_id, pairing_key=key, is_visible=True).first()
+    if not comment or comment.parent_id and not comment.parent.is_visible:
+        return HttpResponse(status=404)
+    reaction, created = CollaborationIdeaCommentReaction.objects.get_or_create(user=request.user, comment=comment)
+    if not created:
+        reaction.delete()
+    return redirect(f"{reverse('hub:public-collaboration-ideas')}?{urlencode({'focus': key})}#community-comments")
 
 
 @login_required

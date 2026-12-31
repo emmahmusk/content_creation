@@ -1,0 +1,11 @@
+<article class="public-collaboration-comment{% if is_reply %} public-collaboration-comment--reply{% endif %}" id="comment-{{ comment.id }}">
+  <div class="public-collaboration-comment-avatar" aria-hidden="true">{% if request.user.is_authenticated and comment.user_id == request.user.id %}Y{% else %}K{% endif %}</div>
+  <div class="public-collaboration-comment-main">
+    <div class="public-collaboration-comment-meta"><strong>{% if request.user.is_authenticated and comment.user_id == request.user.id %}You{% else %}Kraftaan{% endif %}</strong><time datetime="{{ comment.created_at|date:'c' }}">{{ comment.created_at|timesince }} ago</time></div>
+    <p>{{ comment.body }}</p>
+    <div class="public-collaboration-comment-actions">
+      {% if request.user.is_authenticated %}<form method="post" action="{% url 'hub:public-collaboration-comment-reaction' %}" data-no-transition>{% csrf_token %}<input type="hidden" name="pairing_key" value="{{ focus_key }}"><input type="hidden" name="comment_id" value="{{ comment.id }}"><button type="submit" aria-pressed="{% if comment.reacted %}true{% else %}false{% endif %}" aria-label="{% if comment.reacted %}Remove like from{% else %}Like{% endif %} comment">♡ <span>{{ comment.reaction_count }}</span></button></form>{% else %}<a href="{% url 'login' %}?next={% url 'hub:public-collaboration-ideas' %}%3Ffocus%3D{{ focus_key }}%23community-comments" aria-label="Log in to like comment">♡ <span>{{ comment.reaction_count }}</span></a>{% endif %}
+      {% if not is_reply %}{% if request.user.is_authenticated %}<details class="public-collaboration-reply-compose"><summary>Reply</summary><form method="post" action="{% url 'hub:public-collaboration-comment' %}" data-no-transition>{% csrf_token %}<input type="hidden" name="pairing_key" value="{{ focus_key }}"><input type="hidden" name="parent_id" value="{{ comment.id }}"><label for="reply-{{ comment.id }}">Reply to this comment</label><textarea id="reply-{{ comment.id }}" name="body" minlength="3" maxlength="300" rows="2" required placeholder="Add to the conversation"></textarea><button type="submit">Post reply →</button></form></details>{% else %}<a href="{% url 'login' %}?next={% url 'hub:public-collaboration-ideas' %}%3Ffocus%3D{{ focus_key }}%23community-comments">Reply</a>{% endif %}{% endif %}
+    </div>
+  </div>
+</article>

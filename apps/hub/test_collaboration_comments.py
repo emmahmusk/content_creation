@@ -3,7 +3,7 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from .models import CollaborationIdea, CollaborationIdeaComment
+from .models import CollaborationIdea, CollaborationIdeaComment, CollaborationIdeaCommentReaction
 
 
 class CollaborationCommentTests(TestCase):
@@ -35,6 +35,12 @@ class CollaborationCommentTests(TestCase):
         focused = self.client.get(self.board_url, {"focus": self.idea.pairing_key})
         self.assertContains(focused, 'id="community-comments"')
         self.assertContains(focused, "Log in to comment")
+        self.assertContains(focused, "No comments available yet.")
+        self.assertContains(focused, "Be the first to comment")
+
+        home = self.client.get(reverse("home"))
+        self.assertContains(home, f"?focus={self.idea.pairing_key}#community-comments")
+        self.assertContains(home, "0 comments")
 
     def test_older_comments_remain_readable(self):
         user_model = get_user_model()
@@ -106,3 +112,31 @@ class CollaborationCommentTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertIn(reverse("login"), response.url)
         self.assertFalse(CollaborationIdeaComment.objects.exists())
+
+    def test_replies_and_likes_are_visible_and_require_login(self):
+        root = CollaborationIdeaComment.objects.create(
+            user=self.member, pairing_key=self.idea.pairing_key, body="This could work."
+        )
+        other = get_user_model().objects.create_user(username="another-fan", password="test-password")
+        reaction_url = reverse("hub:public-collaboration-comment-reaction")
+        payload = {"pairing_key": self.idea.pairing_key, "comment_id": root.id}
+        self.assertIn(reverse("login"), self.client.post(reaction_url, payload).url)
+        self.assertIn(reverse("login"), self.client.post(self.comment_url, {
+            "pairing_key": self.idea.pairing_key, "parent_id": root.id, "body": "Agreed!"
+        }).url)
+        self.client.force_login(other)
+        self.client.post(self.comment_url, {
+            "pairing_key": self.idea.pairing_key, "parent_id": root.id, "body": "Agreed!"
+        })
+        reply = CollaborationIdeaComment.objects.get(parent=root)
+        self.client.post(reaction_url, payload)
+        self.assertTrue(CollaborationIdeaCommentReaction.objects.filter(user=other, comment=root).exists())
+        focused = self.client.get(self.board_url, {"focus": self.idea.pairing_key})
+        self.assertContains(focused, "Agreed!")
+        self.assertContains(focused, 'aria-pressed="true"')
+        self.assertContains(focused, "2 comments")
+        self.client.post(reaction_url, payload)
+        self.assertFalse(CollaborationIdeaCommentReaction.objects.filter(user=other, comment=root).exists())
+        self.assertEqual(self.client.post(self.comment_url, {
+            "pairing_key": self.idea.pairing_key, "parent_id": reply.id, "body": "Nested"
+        }).status_code, 400)
