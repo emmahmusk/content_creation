@@ -242,7 +242,6 @@ body.public-collaborations-page .festive-sky{display:none}
 .public-collaboration-comment-list{display:grid;align-content:start;gap:0;min-width:0;max-height:400px;overflow:auto}
 .public-collaboration-comment-list article{padding:13px 0;border-bottom:1px solid var(--rule)}
 .public-collaboration-comment-list article:first-child{padding-top:0}
-.public-collaboration-comment-list article>div{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .public-collaboration-comment-list strong{color:var(--text-primary);font-size:12px}
 .public-collaboration-comment-list time{color:var(--text-secondary);font-size:10px;white-space:nowrap}
 .public-collaboration-comment-list article p{margin:7px 0 0;color:var(--text-secondary);font-size:13px;line-height:1.55;overflow-wrap:anywhere}
@@ -262,7 +261,7 @@ body.public-collaborations-page .festive-sky{display:none}
 .public-collaboration-comments-close{position:sticky;z-index:1;top:14px;float:right;display:grid;place-items:center;width:38px;height:38px;margin:14px 16px -52px 0;border:1px solid var(--rule);border-radius:50%;background:var(--canvas);color:var(--text-primary);font-size:22px;line-height:1;cursor:pointer}
 .public-collaboration-comments-close:hover{border-color:var(--accent);color:var(--accent)}
 .public-collaboration-comments-close:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-@media(max-width:600px){.public-collaboration-comments-dialog{inset:auto 0 0;width:100%;height:min(88dvh,760px);border-radius:22px 22px 0 0}.public-collaboration-comments-dialog .public-collaboration-comments{padding:24px 20px 32px}.public-collaboration-comments-dialog .public-collaboration-comment-list{max-height:34dvh}}
+@media(max-width:600px){.public-collaboration-comments-dialog{inset:auto 0 0;width:100vw;height:92dvh;border-radius:22px 22px 0 0;overscroll-behavior:contain}.public-collaboration-comments-dialog .public-collaboration-comments{padding:22px 18px 36px}.public-collaboration-comments-dialog .public-collaboration-comments-layout{gap:22px}.public-collaboration-comments-dialog .public-collaboration-comment-list{max-height:none;overflow:visible;padding-right:0}}
 
 /* A readable thread, with replies and reactions attached to each comment. */
 .public-collaboration-comment-list{gap:14px;padding-right:4px}
@@ -270,11 +269,11 @@ body.public-collaborations-page .festive-sky{display:none}
 .public-collaboration-comment-list .public-collaboration-comment{display:flex;align-items:flex-start;gap:12px;padding:0;border:0}
 .public-collaboration-comment-list .public-collaboration-comment--reply{margin:15px 0 0 34px;padding-top:14px;border-top:1px solid var(--rule)}
 .public-collaboration-comment-avatar{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:color-mix(in srgb,var(--accent) 17%,var(--layer));color:var(--accent);font-size:11px;font-weight:700}
-.public-collaboration-comment-main{min-width:0;flex:1}
+.public-collaboration-comment-main{display:block;min-width:0;flex:1}
 .public-collaboration-comment-list .public-collaboration-comment-meta{display:flex;align-items:center;justify-content:initial;gap:9px}
 .public-collaboration-comment-list .public-collaboration-comment-meta time{font-size:10px}
 .public-collaboration-comment-list .public-collaboration-comment p{margin:6px 0 0;color:var(--text-primary);font-size:12px;line-height:1.6}
-.public-collaboration-comment-actions{display:flex;align-items:center;gap:16px;margin-top:10px}
+.public-collaboration-comment-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;margin-top:10px}
 .public-collaboration-comment-actions :is(button,a,summary){padding:0;border:0;background:none;color:var(--text-secondary);font:600 11px Sora,sans-serif;text-decoration:none;cursor:pointer}
 .public-collaboration-comment-actions :is(button,a,summary):hover,.public-collaboration-comment-actions button[aria-pressed=true]{color:var(--accent)}
 .public-collaboration-comment-actions button[aria-pressed=true]{font-weight:800}
@@ -282,12 +281,21 @@ body.public-collaborations-page .festive-sky{display:none}
 .public-collaboration-reply-compose{position:relative}
 .public-collaboration-reply-compose>summary{list-style:none}
 .public-collaboration-reply-compose>summary::-webkit-details-marker{display:none}
-.public-collaboration-reply-compose form{display:grid;gap:9px;margin-top:12px;min-width:min(255px,58vw)}
+.public-collaboration-reply-compose[open]{flex-basis:100%}
+.public-collaboration-reply-compose form{display:grid;gap:9px;width:100%;min-width:0;margin-top:12px}
 .public-collaboration-reply-compose label{color:var(--text-secondary);font-size:10px}
 .public-collaboration-reply-compose textarea{box-sizing:border-box;width:100%;min-height:70px;padding:10px;border:1px solid var(--rule);border-radius:10px;background:var(--canvas);color:var(--text-primary);font:11px/1.5 Sora,sans-serif;resize:vertical}
 .public-collaboration-comment-actions .public-collaboration-reply-compose button{justify-self:start;padding:7px 11px;border:1px solid var(--rule);border-radius:999px;color:var(--accent)}
 .public-collaboration-comment-empty{padding:27px 17px;border:1px dashed var(--rule);border-radius:15px;text-align:center}
 .public-collaboration-comment-empty strong{display:block;font-size:13px}
 .public-collaboration-comment-empty p{margin:7px 0 0;font-size:11px}
+@media(max-width:600px){
+  .public-collaboration-comment-thread{min-width:0;padding:14px}
+  .public-collaboration-comment-list .public-collaboration-comment--reply{margin-left:18px}
+  .public-collaboration-comment-list .public-collaboration-comment{gap:10px}
+  .public-collaboration-comment-list .public-collaboration-comment-meta{flex-wrap:wrap;gap:2px 8px}
+  .public-collaboration-comment-list .public-collaboration-comment p{overflow-wrap:break-word}
+  .public-collaboration-reply-compose textarea{font-size:13px}
+}
 .public-collaboration-votes--signed-out>a:not(:last-child){display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:51px;min-height:32px;margin-left:0;padding:4px 9px;border:1px solid var(--rule);border-radius:9px;background:var(--canvas);color:var(--text-primary);font-size:14px;font-weight:750;text-decoration:none}
 .public-collaboration-votes--signed-out>a:not(:last-child):hover{border-color:var(--accent);color:var(--accent)}
