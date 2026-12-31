@@ -891,7 +891,8 @@ def public_collaboration_ideas(request):
 @login_required
 @require_POST
 def public_collaboration_comment(request):
-    from .models import CollaborationIdea, CollaborationIdeaComment
+    from django.template.loader import render_to_string
+    from .models import CollaborationIdea, CollaborationIdeaComment, CollaborationIdeaCommentReaction
 
     key = request.POST.get("pairing_key", "")
     if len(key) != 64 or any(c not in "0123456789abcdef" for c in key):
@@ -901,8 +902,11 @@ def public_collaboration_comment(request):
     ).exists():
         return HttpResponse(status=404)
     target = f"{reverse('hub:public-collaboration-ideas')}?{urlencode({'focus': key})}#community-comments"
+    wants_json = "application/json" in request.headers.get("Accept", "")
     body = " ".join(request.POST.get("body", "").split())
     if not 3 <= len(body) <= 300:
+        if wants_json:
+            return JsonResponse({"error": "Write a comment between 3 and 300 characters."}, status=400)
         messages.error(request, "Write a comment between 3 and 300 characters.")
         return redirect(target)
     parent_id = request.POST.get("parent_id", "").strip()
@@ -912,19 +916,39 @@ def public_collaboration_comment(request):
         ).first() if parent_id.isdecimal() else None
         if not parent:
             return HttpResponse(status=400)
-        CollaborationIdeaComment.objects.create(user=request.user, pairing_key=key, parent=parent, body=body)
-        messages.success(request, "Your reply is on the idea.")
+        comment = CollaborationIdeaComment.objects.create(user=request.user, pairing_key=key, parent=parent, body=body)
+        if not wants_json:
+            messages.success(request, "Your reply is on the idea.")
     else:
         comment = CollaborationIdeaComment.objects.filter(user=request.user, pairing_key=key, parent__isnull=True).first()
         if comment and not comment.is_visible:
+            if wants_json:
+                return JsonResponse({"error": "This comment is hidden and cannot be edited."}, status=403)
             messages.error(request, "This comment is hidden and cannot be edited.")
             return redirect(target)
         if comment:
             comment.body = body
             comment.save(update_fields=["body", "updated_at"])
         else:
-            CollaborationIdeaComment.objects.create(user=request.user, pairing_key=key, body=body)
-        messages.success(request, "Your comment is on the idea.")
+            comment = CollaborationIdeaComment.objects.create(user=request.user, pairing_key=key, body=body)
+        if not wants_json:
+            messages.success(request, "Your comment is on the idea.")
+    if wants_json:
+        comment.display_name = "Kraftaan" if request.user.is_superuser else request.user.get_username()
+        comment.display_initial = comment.display_name[:1].upper()
+        comment.reaction_count = CollaborationIdeaCommentReaction.objects.filter(comment=comment).count()
+        comment.reacted = comment.reaction_count > 0 and CollaborationIdeaCommentReaction.objects.filter(
+            comment=comment, user=request.user
+        ).exists()
+        return JsonResponse({
+            "html": render_to_string("hub/includes/collaboration_comment.html", {
+                "comment": comment, "is_reply": bool(comment.parent_id), "focus_key": key,
+            }, request=request),
+            "comment_id": comment.id,
+            "parent_id": comment.parent_id,
+            "comment_count": CollaborationIdeaComment.objects.filter(pairing_key=key, is_visible=True).count(),
+            "body": comment.body,
+        })
     return redirect(target)
 
 

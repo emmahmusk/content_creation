@@ -192,6 +192,146 @@ document.addEventListener('submit',event=>{
   save();
 });
 
+// Show a new take or reply immediately; replace it with the saved markup in place.
+const setCommentCount=(section,count)=>{
+  section.dataset.commentCount=String(count);
+  const total=section.querySelector('.public-collaboration-comment-total');
+  if(total)total.textContent=`${count} comment${count===1?'':'s'}`;
+  const card=document.getElementById(`pairing-${section.dataset.pairingKey}`);
+  const link=card?.querySelector('.public-collaboration-discuss');
+  if(link){
+    const badge=link.querySelector('b');
+    if(badge)badge.textContent=String(count);
+    const pairing=section.querySelector('#community-comments-title')?.textContent?.replace(/^Comments on /,'')||'this idea';
+    link.setAttribute('aria-label',`Read ${count} comment${count===1?'':'s'} on ${pairing}`);
+  }
+};
+const pendingComment=(author,body,isReply)=>{
+  const article=document.createElement('article');
+  article.className=`public-collaboration-comment${isReply?' public-collaboration-comment--reply':''} is-pending`;
+  article.innerHTML='<div class="public-collaboration-comment-avatar" aria-hidden="true"></div><div class="public-collaboration-comment-main"><div class="public-collaboration-comment-meta"><strong></strong><time>Posting…</time></div><p></p></div>';
+  article.querySelector('.public-collaboration-comment-avatar').textContent=author.slice(0,1).toUpperCase();
+  article.querySelector('strong').textContent=author;
+  article.querySelector('p').textContent=body;
+  return article;
+};
+document.addEventListener('click',event=>{
+  const summary=event.target.closest?.('.public-collaboration-own-compose>summary');
+  if(!summary)return;
+  const details=summary.parentElement;
+  if(details.dataset.saving){event.preventDefault();return;}
+  if(!details.open){
+    const textarea=details.querySelector('textarea');
+    if(textarea?.dataset.savedBody!==undefined)textarea.value=textarea.dataset.savedBody;
+  }
+});
+document.addEventListener('submit',async event=>{
+  const form=event.target.closest?.('[data-instant-comment-submit]');
+  if(!form)return;
+  const section=form.closest('.public-collaboration-comments');
+  const list=section?.querySelector('.public-collaboration-comment-list');
+  const parentId=form.querySelector('[name="parent_id"]')?.value||'';
+  const parent=parentId?section?.querySelector(`#comment-${parentId}`):null;
+  const thread=parent?.closest('.public-collaboration-comment-thread');
+  if(!section||!list||(parentId&&!thread))return;
+  event.preventDefault();
+  if(form.dataset.saving)return;
+  const textarea=form.querySelector('textarea[name="body"]');
+  const button=form.querySelector('button[type="submit"]');
+  const status=form.querySelector('.public-collaboration-comment-submit-status');
+  if(!textarea||!button||!status){form.submit();return;}
+  const body=textarea.value.trim().replace(/\s+/g,' ');
+  if(body.length<3||body.length>300){
+    status.textContent='Write a comment between 3 and 300 characters.';
+    return;
+  }
+  const ownDetails=form.closest('.public-collaboration-own-compose');
+  const replyDetails=form.closest('.public-collaboration-reply-compose');
+  const isNewRoot=!parentId&&!ownDetails?.classList.contains('has-own-comment');
+  const previousCount=Number(section.dataset.commentCount)||0;
+  const previousButton=button.textContent;
+  const previousSavedBody=textarea.dataset.savedBody;
+  const oldArticle=!parentId?list.querySelector('.public-collaboration-comment[data-own-comment]:not(.public-collaboration-comment--reply)'):null;
+  const oldBody=oldArticle?.querySelector('.public-collaboration-comment-main>p')?.textContent;
+  const empty=list.querySelector('.public-collaboration-comment-empty');
+  let optimistic=null;
+  let optimisticThread=null;
+  if(oldArticle){
+    oldArticle.querySelector('.public-collaboration-comment-main>p').textContent=body;
+    oldArticle.classList.add('is-pending');
+  }else{
+    optimistic=pendingComment(form.dataset.publicAuthor||'Member',body,Boolean(parentId));
+    if(parentId)thread.append(optimistic);
+    else{
+      optimisticThread=document.createElement('div');
+      optimisticThread.className='public-collaboration-comment-thread';
+      optimisticThread.append(optimistic);
+      if(empty)empty.remove();
+      list.prepend(optimisticThread);
+      list.scrollTop=0;
+    }
+  }
+  if(isNewRoot||parentId)setCommentCount(section,previousCount+1);
+  form.dataset.saving='true';
+  form.setAttribute('aria-busy','true');
+  button.disabled=true;
+  status.textContent='';
+  textarea.value='';
+  if(ownDetails){
+    ownDetails.dataset.saving='true';
+    ownDetails.classList.add('has-own-comment');
+    ownDetails.open=false;
+    textarea.dataset.savedBody=body;
+    button.textContent='Save changes';
+  }
+  if(replyDetails)replyDetails.open=false;
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),15000);
+  try{
+    const payload=new FormData(form);
+    payload.set('body',body);
+    const response=await fetch(form.action,{
+      method:'POST',body:payload,credentials:'same-origin',
+      headers:{Accept:'application/json'},signal:controller.signal,
+    });
+    if(!response.headers.get('content-type')?.includes('application/json'))throw new Error('Couldn’t post your comment. Please try again.');
+    const result=await response.json();
+    if(!response.ok)throw new Error(result.error||'Couldn’t post your comment. Please try again.');
+    if(!Number.isInteger(result.comment_count)||typeof result.html!=='string')throw new Error('Invalid comment response');
+    const template=document.createElement('template');
+    template.innerHTML=result.html.trim();
+    const saved=template.content.firstElementChild;
+    if(!saved?.matches('article.public-collaboration-comment'))throw new Error('Invalid comment markup');
+    (oldArticle||optimistic).replaceWith(saved);
+    setCommentCount(section,result.comment_count);
+    if(ownDetails)textarea.dataset.savedBody=result.body;
+  }catch(error){
+    setCommentCount(section,previousCount);
+    if(oldArticle){
+      oldArticle.querySelector('.public-collaboration-comment-main>p').textContent=oldBody;
+      oldArticle.classList.remove('is-pending');
+    }else if(optimisticThread)optimisticThread.remove();
+    else optimistic?.remove();
+    if(empty&&optimisticThread)list.prepend(empty);
+    textarea.value=body;
+    if(ownDetails){
+      if(isNewRoot)ownDetails.classList.remove('has-own-comment');
+      ownDetails.open=true;
+      button.textContent=previousButton;
+      if(previousSavedBody===undefined)delete textarea.dataset.savedBody;
+      else textarea.dataset.savedBody=previousSavedBody;
+    }
+    if(replyDetails)replyDetails.open=true;
+    status.textContent=error.message||'Couldn’t post your comment. Please try again.';
+  }finally{
+    clearTimeout(timeout);
+    delete form.dataset.saving;
+    form.removeAttribute('aria-busy');
+    if(ownDetails)delete ownDetails.dataset.saving;
+    button.disabled=false;
+  }
+});
+
 // Open comments over the board. Direct links retain an in-page fallback.
 (()=>{
   if(!window.HTMLDialogElement||!HTMLDialogElement.prototype.showModal)return;

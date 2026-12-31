@@ -131,6 +131,34 @@ class CollaborationCommentTests(TestCase):
         self.assertEqual(CollaborationIdeaComment.objects.count(), 1)
         self.assertEqual(CollaborationIdeaComment.objects.get().body, "This would be brilliant live.")
 
+    def test_comment_and_reply_submit_return_markup_without_page_reload(self):
+        self.client.force_login(self.member)
+        payload = {"pairing_key": self.idea.pairing_key, "body": "I'd love to see this."}
+        created = self.client.post(self.comment_url, payload, HTTP_ACCEPT="application/json")
+        self.assertEqual(created.status_code, 200)
+        self.assertEqual(created.json()["comment_count"], 1)
+        self.assertIn('data-own-comment', created.json()["html"])
+        self.assertEqual(created.json()["body"], "I'd love to see this.")
+        self.assertIn("I&#x27;d love to see this.", created.json()["html"])
+        root_id = created.json()["comment_id"]
+        focused = self.client.get(self.board_url, {"focus": self.idea.pairing_key})
+        self.assertContains(focused, 'class="public-collaboration-own-compose has-own-comment"')
+        self.assertContains(focused, "Your take is live")
+        updated = self.client.post(self.comment_url, {**payload, "body": "This would be brilliant live."}, HTTP_ACCEPT="application/json")
+        self.assertEqual(updated.json()["comment_id"], root_id)
+        self.assertEqual(updated.json()["comment_count"], 1)
+        reply = self.client.post(self.comment_url, {
+            **payload, "parent_id": root_id, "body": "I agree with this."
+        }, HTTP_ACCEPT="application/json")
+        self.assertEqual(reply.status_code, 200)
+        self.assertEqual(reply.json()["parent_id"], root_id)
+        self.assertEqual(reply.json()["comment_count"], 2)
+        self.assertIn("public-collaboration-comment--reply", reply.json()["html"])
+        self.assertEqual(CollaborationIdeaComment.objects.count(), 2)
+        invalid = self.client.post(self.comment_url, {**payload, "body": "x"}, HTTP_ACCEPT="application/json")
+        self.assertEqual(invalid.status_code, 400)
+        self.assertIn("error", invalid.json())
+
     def test_private_idea_and_invalid_body_are_rejected(self):
         self.client.force_login(self.member)
         self.assertEqual(self.client.post(self.comment_url, {
