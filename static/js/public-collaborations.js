@@ -135,6 +135,63 @@ document.querySelectorAll('[data-instant-vote]').forEach(votes=>{
   }));
 });
 
+// Comment and reply likes update in place, including comments loaded into the dialog.
+const commentReactionStates=new WeakMap();
+document.addEventListener('submit',event=>{
+  const form=event.target.closest?.('[data-instant-comment-reaction]');
+  if(!form)return;
+  event.preventDefault();
+  let state=commentReactionStates.get(form);
+  if(!state){
+    const button=form.querySelector('button[type="submit"]');
+    const count=button?.querySelector('span');
+    const status=form.querySelector('.public-collaboration-reaction-status');
+    if(!button||!count||!status){form.submit();return;}
+    state={button,count,status,confirmed:{reacted:button.getAttribute('aria-pressed')==='true',count:Number(count.textContent)||0},desired:false,saving:false};
+    state.desired=state.confirmed.reacted;
+    commentReactionStates.set(form,state);
+  }
+  const render=()=>{
+    const {button,count,confirmed,desired}=state;
+    count.textContent=String(Math.max(0,confirmed.count+Number(desired)-Number(confirmed.reacted)));
+    button.setAttribute('aria-pressed',String(desired));
+    button.setAttribute('aria-label',desired?'Remove like from comment':'Like comment');
+  };
+  const save=async()=>{
+    if(state.saving||state.desired===state.confirmed.reacted)return;
+    state.saving=true;
+    const payload=new FormData(form);
+    payload.set('desired_reacted',state.desired?'1':'0');
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),15000);
+    try{
+      const response=await fetch(form.action,{
+        method:'POST',body:payload,credentials:'same-origin',
+        headers:{Accept:'application/json'},signal:controller.signal,
+      });
+      if(!response.ok||!response.headers.get('content-type')?.includes('application/json'))throw new Error('Reaction could not be saved');
+      const result=await response.json();
+      if(typeof result.reacted!=='boolean'||!Number.isInteger(result.reaction_count))throw new Error('Invalid reaction response');
+      state.confirmed={reacted:result.reacted,count:result.reaction_count};
+      state.status.textContent=state.desired===state.confirmed.reacted?'Reaction saved':'';
+    }catch{
+      state.desired=state.confirmed.reacted;
+      state.status.textContent='Couldn’t save your reaction. Please try again.';
+      form.classList.add('has-reaction-error');
+    }finally{
+      clearTimeout(timeout);
+      state.saving=false;
+      render();
+      if(state.desired!==state.confirmed.reacted)save();
+    }
+  };
+  form.classList.remove('has-reaction-error');
+  state.status.textContent='';
+  state.desired=!state.desired;
+  render();
+  save();
+});
+
 // Open comments over the board. Direct links retain an in-page fallback.
 (()=>{
   if(!window.HTMLDialogElement||!HTMLDialogElement.prototype.showModal)return;

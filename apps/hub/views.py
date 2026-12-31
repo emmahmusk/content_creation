@@ -846,13 +846,13 @@ def public_collaboration_ideas(request):
     own_comment = None
     if focus_key and collaborations:
         comment_page = Paginator(
-            CollaborationIdeaComment.objects.filter(pairing_key=focus_key, parent__isnull=True, is_visible=True).order_by("-created_at"),
+            CollaborationIdeaComment.objects.filter(pairing_key=focus_key, parent__isnull=True, is_visible=True).select_related("user").order_by("-created_at"),
             30,
         ).get_page(request.GET.get("comments_page"))
         comments = list(comment_page.object_list)
         replies = list(CollaborationIdeaComment.objects.filter(
             pairing_key=focus_key, parent_id__in=[comment.id for comment in comments], is_visible=True
-        ).order_by("created_at"))
+        ).select_related("user").order_by("created_at"))
         by_parent = {comment.id: [] for comment in comments}
         for reply in replies:
             by_parent[reply.parent_id].append(reply)
@@ -867,6 +867,8 @@ def public_collaboration_ideas(request):
                 comment_id__in=[comment.id for comment in all_comments], user=request.user
             ).values_list("comment_id", flat=True))
         for comment in all_comments:
+            comment.display_name = "Kraftaan" if comment.user.is_superuser else comment.user.get_username()
+            comment.display_initial = comment.display_name[:1].upper()
             comment.reaction_count = reaction_totals.get(comment.id, 0)
             comment.reacted = comment.id in own_reactions
             if comment.parent_id is None:
@@ -942,9 +944,24 @@ def public_collaboration_comment_reaction(request):
     comment = CollaborationIdeaComment.objects.filter(id=comment_id, pairing_key=key, is_visible=True).first()
     if not comment or comment.parent_id and not comment.parent.is_visible:
         return HttpResponse(status=404)
-    reaction, created = CollaborationIdeaCommentReaction.objects.get_or_create(user=request.user, comment=comment)
-    if not created:
-        reaction.delete()
+    wants_json = "application/json" in request.headers.get("Accept", "")
+    desired_reacted = request.POST.get("desired_reacted") if wants_json else None
+    if desired_reacted is not None and desired_reacted not in ("0", "1"):
+        return JsonResponse({"error": "Invalid reaction."}, status=400)
+    with transaction.atomic():
+        reaction = CollaborationIdeaCommentReaction.objects.select_for_update().filter(
+            user=request.user, comment=comment
+        ).first()
+        target = desired_reacted == "1" if desired_reacted is not None else reaction is None
+        if target and reaction is None:
+            CollaborationIdeaCommentReaction.objects.get_or_create(user=request.user, comment=comment)
+        elif not target and reaction is not None:
+            reaction.delete()
+    if wants_json:
+        return JsonResponse({
+            "reacted": CollaborationIdeaCommentReaction.objects.filter(user=request.user, comment=comment).exists(),
+            "reaction_count": CollaborationIdeaCommentReaction.objects.filter(comment=comment).count(),
+        })
     return redirect(f"{reverse('hub:public-collaboration-ideas')}?{urlencode({'focus': key})}#community-comments")
 
 

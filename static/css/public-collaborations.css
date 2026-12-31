@@ -278,6 +278,8 @@ body.public-collaborations-page .festive-sky{display:none}
 .public-collaboration-comment-actions :is(button,a,summary):hover,.public-collaboration-comment-actions button[aria-pressed=true]{color:var(--accent)}
 .public-collaboration-comment-actions button[aria-pressed=true]{font-weight:800}
 .public-collaboration-comment-actions form{margin:0}
+.public-collaboration-reaction-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.public-collaboration-comment-actions form.has-reaction-error .public-collaboration-reaction-status{position:static;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal;color:var(--accent);font-size:11px}
 .public-collaboration-reply-compose{position:relative}
 .public-collaboration-reply-compose>summary{list-style:none}
 .public-collaboration-reply-compose>summary::-webkit-details-marker{display:none}

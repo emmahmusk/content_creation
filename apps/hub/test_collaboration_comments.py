@@ -54,6 +54,31 @@ class CollaborationCommentTests(TestCase):
         self.assertContains(focused, 'class="public-collaboration-comments-accessible-title"')
         self.assertNotContains(focused, '<h2 id="community-comments-title">')
 
+    def test_comments_show_member_usernames_but_mask_superusers(self):
+        admin = get_user_model().objects.create_superuser(
+            username="private-owner", email="admin@example.com", password="test-password"
+        )
+        regular = CollaborationIdeaComment.objects.create(
+            user=self.member, pairing_key=self.idea.pairing_key, body="A member comment."
+        )
+        CollaborationIdeaComment.objects.create(
+            user=admin, pairing_key=self.idea.pairing_key, body="An admin comment."
+        )
+        CollaborationIdeaComment.objects.create(
+            user=self.member, pairing_key=self.idea.pairing_key, parent=regular, body="A member reply."
+        )
+        for viewer in (None, self.member, admin):
+            if viewer:
+                self.client.force_login(viewer)
+            else:
+                self.client.logout()
+            focused = self.client.get(self.board_url, {"focus": self.idea.pairing_key})
+            self.assertContains(focused, "<strong>idea-commenter</strong>", count=2)
+            self.assertContains(focused, "<strong>Kraftaan</strong>", count=1)
+            self.assertNotContains(focused, "<strong>private-owner</strong>")
+            self.assertContains(focused, 'aria-hidden="true">I</div>', count=2)
+            self.assertContains(focused, 'aria-hidden="true">K</div>', count=1)
+
     def test_idea_pages_keep_search_and_show_all_suggestions(self):
         for index in range(13):
             CollaborationIdea.objects.create(
@@ -170,3 +195,27 @@ class CollaborationCommentTests(TestCase):
         self.assertEqual(self.client.post(self.comment_url, {
             "pairing_key": self.idea.pairing_key, "parent_id": reply.id, "body": "Nested"
         }).status_code, 400)
+
+    def test_comment_and_reply_reactions_return_current_state_without_reload(self):
+        root = CollaborationIdeaComment.objects.create(
+            user=self.member, pairing_key=self.idea.pairing_key, body="This could work."
+        )
+        reply = CollaborationIdeaComment.objects.create(
+            user=self.member, pairing_key=self.idea.pairing_key, parent=root, body="I agree."
+        )
+        self.client.force_login(self.member)
+        focused = self.client.get(self.board_url, {"focus": self.idea.pairing_key})
+        self.assertContains(focused, "data-instant-comment-reaction", count=2)
+        reaction_url = reverse("hub:public-collaboration-comment-reaction")
+        for comment in (root, reply):
+            payload = {"pairing_key": self.idea.pairing_key, "comment_id": comment.id}
+            like = self.client.post(reaction_url, {**payload, "desired_reacted": "1"}, HTTP_ACCEPT="application/json")
+            self.assertEqual(like.status_code, 200)
+            self.assertEqual(like.json(), {"reacted": True, "reaction_count": 1})
+            repeat = self.client.post(reaction_url, {**payload, "desired_reacted": "1"}, HTTP_ACCEPT="application/json")
+            self.assertEqual(repeat.json(), {"reacted": True, "reaction_count": 1})
+            unlike = self.client.post(reaction_url, {**payload, "desired_reacted": "0"}, HTTP_ACCEPT="application/json")
+            self.assertEqual(unlike.json(), {"reacted": False, "reaction_count": 0})
+            self.assertFalse(CollaborationIdeaCommentReaction.objects.filter(user=self.member, comment=comment).exists())
+        invalid = self.client.post(reaction_url, {**payload, "desired_reacted": "maybe"}, HTTP_ACCEPT="application/json")
+        self.assertEqual(invalid.status_code, 400)
