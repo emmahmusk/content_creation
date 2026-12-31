@@ -38,9 +38,9 @@ body.nav-open .compact-nav .compact-nav-links{visibility:visible;opacity:1;point
   body .compact-nav .compact-nav-links{overscroll-behavior:contain}
 }
 @media(prefers-reduced-motion:reduce){.compact-nav *{scroll-behavior:auto;transition:none!important}}
-/* The same record, label and arrow lead into the Fan Room from every surface. */
+/* The same record and label lead into the Fan Room from every surface. */
 body a.nav-clash-pill {
-  --disc-ink: var(--accent);\n  background-color: color-mix(in srgb,var(--accent) 12%,transparent);
+  --disc-ink: var(--accent);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -79,7 +79,6 @@ body a.nav-clash-pill {
   border-radius: 50%;
   background: var(--disc-ink);
 }
-.nav-clash-pill .nav-clash-arrow {color:var(--disc-ink); font-size:17px; line-height:1}
 body a.nav-clash-pill:is(:hover,[aria-current=page]) {
   background-color: color-mix(in srgb, var(--disc-ink) 24%, transparent);
   border-color: var(--disc-ink);

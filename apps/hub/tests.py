@@ -78,8 +78,8 @@ class HubTests(TestCase):
         self.assertContains(response, 'class="site-header"', count=1)
         self.assertContains(response, 'class="theme-control"', count=1)
         self.assertContains(response, 'class="mode-options"', count=1)
-        self.assertContains(response, 'class="nav-clash-pill"', count=6)
-        self.assertContains(response, 'class="nav-clash-disc"', count=6)
+        self.assertContains(response, 'class="nav-clash-pill"', count=5)
+        self.assertContains(response, 'class="nav-clash-disc"', count=5)
         self.assertNotContains(response, "Try for free</span>")
 
     def test_brand_can_find_an_organization_and_continue_to_interest_form(self):

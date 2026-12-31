@@ -1,5 +1,4 @@
 <a class="nav-clash-pill" href="{% if target_url %}{{ target_url }}{% else %}{% url 'collab-clash-lab' %}{{ fragment }}{% endif %}"{% if primary and request.resolver_match.view_name == 'collab-clash-lab' %} aria-current="page"{% endif %}>
   <span class="nav-clash-disc" aria-hidden="true"></span>
   <span>{{ label|default:"Fan Room" }}</span>
-  <span class="nav-clash-arrow" aria-hidden="true">↗</span>
 </a>
