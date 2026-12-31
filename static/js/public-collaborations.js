@@ -1,4 +1,6 @@
-document.querySelectorAll('.public-collaboration-avatar img').forEach(image=>{
+const bindPortraitFallback=root=>root.querySelectorAll('.public-collaboration-avatar img').forEach(image=>{
+  if(image.dataset.portraitFallbackBound)return;
+  image.dataset.portraitFallbackBound='true';
   const useFallback=()=>{
     const original=image.dataset.fallbackSrc;
     if(original){
@@ -9,10 +11,12 @@ document.querySelectorAll('.public-collaboration-avatar img').forEach(image=>{
   image.addEventListener('error',useFallback);
   if(image.complete&&!image.naturalWidth)useFallback();
 });
+bindPortraitFallback(document);
 
 // Fetch Spotify artwork only for visible cards. Keep it transient and link each
 // displayed image back to its Spotify page instead of saving API artwork.
 const spotifyBoard=document.querySelector('.public-collaborations[data-spotify-artist-url]');
+let hydrateSpotifyArtwork=()=>{};
 if(spotifyBoard){
   const lookups=new Map();
   const search=(name,kind)=>{
@@ -52,6 +56,7 @@ if(spotifyBoard){
       if(label)label.textContent='THE PAIRING';
     }
   };
+  hydrateSpotifyArtwork=showArtwork;
   const slots=[...spotifyBoard.querySelectorAll('[data-spotify-art-name]')];
   if('IntersectionObserver' in window){
     const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
@@ -146,9 +151,19 @@ document.querySelectorAll('[data-instant-vote]').forEach(votes=>{
   let opener=null;
   const open=section=>{
     currentSection=section;
+    const card=document.getElementById(`pairing-${section.dataset.pairingKey}`);
+    const cardPortraits=card?.querySelectorAll('.public-collaboration-portraits .public-collaboration-avatar');
+    const panelPortraits=section.querySelectorAll('.public-collaboration-comments-pair .public-collaboration-avatar');
+    panelPortraits.forEach((slot,index)=>{
+      if(!slot.querySelector('img')&&cardPortraits?.[index]?.querySelector('img')){
+        slot.append(cardPortraits[index].querySelector('img').cloneNode(true));
+      }
+    });
+    bindPortraitFallback(section);
     dialog.replaceChildren(closeButton,section);
     if(!dialog.open)dialog.showModal();
     else closeButton.focus();
+    panelPortraits.forEach(slot=>{if(!slot.querySelector('img')&&slot.dataset.spotifyArtName)hydrateSpotifyArtwork(slot);});
   };
   const load=async url=>{
     const response=await fetch(url,{credentials:'same-origin',headers:{Accept:'text/html'}});

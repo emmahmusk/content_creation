@@ -69,7 +69,8 @@ body .site-footer .footer-bottom{color:#bdd1c9}
 .kf-idea-card{display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding:25px;border:1px solid var(--rule);border-radius:14px;background:var(--layer);text-decoration:none;color:var(--text-primary);transition:border-color .2s,transform .2s}
 .kf-idea-card:hover{border-color:var(--accent);transform:translateY(-3px)}
 .kf-idea-category{width:100%;display:flex;justify-content:space-between;align-items:center;font-size:9px;line-height:1.5;color:var(--text-secondary)}
-.kf-idea-category>span{font-size:18px;color:var(--accent)}
+.kf-idea-category-icon{display:grid;flex:none;place-items:center;width:30px;height:30px;margin:-5px -5px 0 0;border:1px solid color-mix(in srgb,var(--accent) 28%,var(--rule));border-radius:50%;background:color-mix(in srgb,var(--accent) 9%,var(--layer));color:var(--accent)}
+.kf-idea-category-icon svg{width:16px;height:16px}
 .kf-idea-card h3{font-size:20px;margin:22px 0 12px;overflow-wrap:anywhere}
 .kf-idea-card h3 em{color:var(--accent);font-style:normal}
 .kf-idea-card p{font-size:11px;margin-bottom:22px}
@@ -273,13 +274,11 @@ body .nav-account-panel .nav-credit-summary>span{grid-column:1/-1}
 .kf-idea-grid:has(>.kf-idea-card:only-child){grid-template-columns:1fr}
 .kf-idea-comments{display:inline-flex;align-items:center;gap:7px;margin:-8px 0 14px;padding:7px 10px;border:1px solid color-mix(in srgb,var(--accent) 26%,var(--rule));border-radius:999px;color:var(--accent);font-size:11px;font-weight:700;line-height:1.2}
 .kf-idea-comments svg{width:14px;height:14px}
-.kf-idea-comments span{margin-left:4px}
 @media(min-width:761px){
   .kf-idea-grid>.kf-idea-card:only-child{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:5px 24px;align-items:center}
   .kf-idea-grid>.kf-idea-card:only-child .kf-initial-pair{grid-column:1;grid-row:1/4;margin:0}
-  .kf-idea-grid>.kf-idea-card:only-child :is(h3,p,.kf-idea-category){grid-column:2;margin:0}
-  .kf-idea-grid>.kf-idea-card:only-child .kf-idea-category span{display:none}
-  .kf-idea-grid>.kf-idea-card:only-child>strong{grid-column:3;grid-row:1/4;margin:0}
+  .kf-idea-grid>.kf-idea-card:only-child :is(h3,p,.kf-idea-category,.kf-idea-comments){grid-column:2;margin:0}
+  .kf-idea-grid>.kf-idea-card:only-child>strong{grid-column:3;grid-row:1/5;margin:0}
 }
 body.clipping-page .pipeline-overview{min-height:auto;padding-block:54px}
 body.clipping-page main>.kf-shell:first-child{padding-bottom:15px}

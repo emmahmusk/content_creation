@@ -42,6 +42,17 @@ class CollaborationCommentTests(TestCase):
         self.assertContains(home, f"?focus={self.idea.pairing_key}#community-comments")
         self.assertContains(home, "0 comments")
 
+    def test_comment_panel_shows_pair_portraits_without_repeating_visible_names(self):
+        self.idea.first_portrait = {"url": "https://example.com/first.jpg"}
+        self.idea.second_portrait = {"url": "https://example.com/second.jpg"}
+        self.idea.save(update_fields=["first_portrait", "second_portrait"])
+        focused = self.client.get(self.board_url, {"focus": self.idea.pairing_key})
+        self.assertContains(focused, 'class="public-collaboration-comments-pair"')
+        self.assertContains(focused, 'src="https://example.com/first.jpg"')
+        self.assertContains(focused, 'src="https://example.com/second.jpg"')
+        self.assertContains(focused, 'class="public-collaboration-comments-accessible-title"')
+        self.assertNotContains(focused, '<h2 id="community-comments-title">')
+
     def test_older_comments_remain_readable(self):
         user_model = get_user_model()
         members = user_model.objects.bulk_create([
@@ -54,7 +65,7 @@ class CollaborationCommentTests(TestCase):
         ])
         first = self.client.get(self.board_url, {"focus": self.idea.pairing_key})
         self.assertEqual(len(first.context["comments"]), 30)
-        self.assertContains(first, "Older →")
+        self.assertContains(first, "Older")
         second = self.client.get(self.board_url, {"focus": self.idea.pairing_key, "comments_page": 2})
         self.assertEqual(len(second.context["comments"]), 1)
         self.assertContains(second, "Newer")
