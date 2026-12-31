@@ -47,5 +47,5 @@ class Command(BaseCommand):
                 idea.save(update_fields=fields)
                 updated += 1
         if updated:
-            caches["public_board"].delete("cards-v3")
+            caches["public_board"].delete_many(["cards-v3", "cards-v3-all"])
         self.stdout.write(f"Examined {examined} ideas; updated {updated}; {unresolved} image slots remain without a verified source.")

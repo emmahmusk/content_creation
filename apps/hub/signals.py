@@ -11,5 +11,5 @@ from .models import CollaborationIdea
 @receiver((post_save, post_delete), sender=CollaborationIdea)
 def invalidate_public_board(sender, **kwargs):
     cache = caches["public_board"]
-    cache.delete("cards-v3")
-    transaction.on_commit(lambda: cache.delete("cards-v3"))
+    cache.delete_many(["cards-v3", "cards-v3-all"])
+    transaction.on_commit(lambda: cache.delete_many(["cards-v3", "cards-v3-all"]))

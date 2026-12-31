@@ -145,22 +145,28 @@ def pairing_comment_totals(keys):
                 .values("pairing_key").annotate(total=Count("id")).values_list("pairing_key", "total"))
 
 
-def collaboration_board(limit=24, query="", user=None, include_portraits=True, focus_key="", preview_limit=None):
+def collaboration_board(limit=24, query="", user=None, include_portraits=True, focus_key="", preview_limit=None, page_number=None, page_size=12):
     query = " ".join(query.split()).casefold()
-    if not query and not focus_key and limit == 24:
-        cards = caches["public_board"].get("cards-v3")
+    if not query and not focus_key and (limit == 24 or page_number is not None):
+        cache_key = "cards-v3-all" if page_number is not None else "cards-v3"
+        cards = caches["public_board"].get(cache_key)
         if cards is None:
-            cards = _public_cards(limit=24)
-            caches["public_board"].set("cards-v3", cards, 300)
+            cards = _public_cards(limit=None if page_number is not None else 24)
+            caches["public_board"].set(cache_key, cards, 300)
     else:
-        cards = _public_cards(limit=None if query else limit, focus_key=focus_key)
+        cards = _public_cards(limit=None if query or page_number is not None else limit, focus_key=focus_key)
     if query:
         cards = [card for card in cards if query in " ".join((
             card["first_name"], card["second_name"], card["first_profession"], card["second_profession"], card["debate_platform"], card["debate_topic"], CollaborationIdea.Kind(card["kind"]).label,
             card["idea"] if card["approved"] else "",
             *(reason["label"] for reason in card["reasons"]),
         )).casefold()]
-    if limit is not None:
+    page = None
+    if page_number is not None:
+        from django.core.paginator import Paginator
+        page = Paginator(cards, page_size).get_page(page_number)
+        cards = list(page.object_list)
+    elif limit is not None:
         cards = cards[:limit]
     if preview_limit is not None:
         cards = cards[:preview_limit]
@@ -179,4 +185,4 @@ def collaboration_board(limit=24, query="", user=None, include_portraits=True, f
         card["representative_images"] = not card["first_image"] or not card["second_image"]
         card["first_display_url"] = portrait_display_url(card["first_image"])
         card["second_display_url"] = portrait_display_url(card["second_image"])
-    return cards
+    return (cards, page) if page_number is not None else cards

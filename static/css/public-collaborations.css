@@ -297,5 +297,13 @@ body.public-collaborations-page .festive-sky{display:none}
   .public-collaboration-comment-list .public-collaboration-comment p{overflow-wrap:break-word}
   .public-collaboration-reply-compose textarea{font-size:13px}
 }
-.public-collaboration-votes--signed-out>a:not(:last-child){display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:51px;min-height:32px;margin-left:0;padding:4px 9px;border:1px solid var(--rule);border-radius:9px;background:var(--canvas);color:var(--text-primary);font-size:14px;font-weight:750;text-decoration:none}
-.public-collaboration-votes--signed-out>a:not(:last-child):hover{border-color:var(--accent);color:var(--accent)}
+.public-collaboration-votes--signed-out>a{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:51px;min-height:32px;margin-left:0;padding:4px 9px;border:1px solid var(--rule);border-radius:9px;background:var(--canvas);color:var(--text-primary);font-size:14px;font-weight:750;text-decoration:none}
+.public-collaboration-votes--signed-out>a:hover,.public-collaboration-votes--signed-out>a:focus-visible{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--canvas));color:var(--accent)}
+.public-collaborations-pagination{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 20px;margin:26px 0;padding:18px 0;border-block:1px solid var(--rule)}
+.public-collaborations-pagination p{margin:0;color:var(--text-primary);font-size:12px;font-weight:700}
+.public-collaborations-pagination p span{color:var(--text-secondary);font-weight:500}
+.public-collaborations-pagination-links{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.public-collaborations-pagination-links :is(a,span){display:inline-flex;align-items:center;justify-content:center;min-width:36px;min-height:36px;padding:6px 10px;border:1px solid var(--rule);border-radius:10px;color:var(--text-primary);font-size:12px;font-weight:700;text-decoration:none}
+.public-collaborations-pagination-links a:hover,.public-collaborations-pagination-links a:focus-visible,.public-collaborations-pagination-links .is-current{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--canvas));color:var(--accent)}
+.public-collaborations-pagination-links span:not(.is-current){border-color:transparent;color:var(--text-secondary)}
+@media(max-width:600px){.public-collaborations-pagination{align-items:flex-start;flex-direction:column}.public-collaborations-pagination-links{width:100%}.public-collaborations-pagination-links :is(a,span){min-height:40px}}

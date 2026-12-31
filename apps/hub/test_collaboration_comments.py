@@ -29,8 +29,9 @@ class CollaborationCommentTests(TestCase):
         response = self.client.get(self.board_url)
         self.assertContains(response, f"?focus={self.idea.pairing_key}#community-comments")
         self.assertContains(response, "Read comments")
-        self.assertContains(response, "Log in to vote")
-        self.assertLess(response.content.index(b"Log in to vote"), response.content.index(b"Read comments"))
+        self.assertNotContains(response, "Log in to vote")
+        self.assertContains(response, f"?next={self.board_url}%3Ffocus%3D{self.idea.pairing_key}%23pairing-{self.idea.pairing_key}", count=2)
+        self.assertLess(response.content.index(b"Log in to upvote"), response.content.index(b"Read comments"))
 
         focused = self.client.get(self.board_url, {"focus": self.idea.pairing_key})
         self.assertContains(focused, 'id="community-comments"')
@@ -52,6 +53,24 @@ class CollaborationCommentTests(TestCase):
         self.assertContains(focused, 'src="https://example.com/second.jpg"')
         self.assertContains(focused, 'class="public-collaboration-comments-accessible-title"')
         self.assertNotContains(focused, '<h2 id="community-comments-title">')
+
+    def test_idea_pages_keep_search_and_show_all_suggestions(self):
+        for index in range(13):
+            CollaborationIdea.objects.create(
+                kind=CollaborationIdea.Kind.ARTISTS,
+                first_name=f"First artist {index}", second_name="Second artist",
+                idea="A shared performance", contact_name="A fan",
+                email=f"fan-{index}@example.com", consented_at=timezone.now(),
+                share_publicly=True, public_approved=True,
+            )
+        first = self.client.get(self.board_url, {"q": "First artist"})
+        second = self.client.get(self.board_url, {"q": "First artist", "page": 2})
+        self.assertEqual(first.context["idea_page"].paginator.count, 14)
+        self.assertEqual(len(first.context["collaborations"]), 12)
+        self.assertEqual(len(second.context["collaborations"]), 2)
+        self.assertContains(first, "Page 1 of 2")
+        self.assertContains(first, "q=First%20artist&amp;page=2#ideas-list")
+        self.assertContains(second, "Page 2 of 2")
 
     def test_older_comments_remain_readable(self):
         user_model = get_user_model()

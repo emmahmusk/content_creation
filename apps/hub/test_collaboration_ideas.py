@@ -56,7 +56,8 @@ class CollaborationIdeaFlowTests(TestCase):
         self.assertEqual(CollaborationShareVisit.objects.filter(idea=idea).count(), 2)
         board = other_browser.get(expected)
         self.assertContains(board, f'id="pairing-{key}"')
-        self.assertContains(board, "Log in to vote")
+        self.assertNotContains(board, "Log in to vote")
+        self.assertContains(board, "Log in to upvote")
         self.assertContains(board, "| Vote on Kraftaa")
         self.assertEqual(CollaborationIdeaVote.objects.count(), 0)
 

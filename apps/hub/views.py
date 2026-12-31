@@ -834,7 +834,13 @@ def public_collaboration_ideas(request):
     focus_key = request.GET.get("focus", "")
     if len(focus_key) != 64 or any(c not in "0123456789abcdef" for c in focus_key):
         focus_key = ""
-    collaborations = collaboration_board(query=query, user=request.user, focus_key=focus_key)
+    idea_page = None
+    if focus_key:
+        collaborations = collaboration_board(query=query, user=request.user, focus_key=focus_key)
+    else:
+        collaborations, idea_page = collaboration_board(
+            query=query, user=request.user, page_number=request.GET.get("page") or "1"
+        )
     comments = []
     comment_page = None
     own_comment = None
@@ -869,6 +875,9 @@ def public_collaboration_ideas(request):
         "collaborations": collaborations,
         "search_query": query,
         "focus_key": focus_key,
+        "idea_page": idea_page,
+        "idea_page_range": idea_page.paginator.get_elided_page_range(idea_page.number, on_each_side=1, on_ends=1) if idea_page else (),
+        "page_ellipsis": Paginator.ELLIPSIS,
         "comments": comments,
         "comment_page": comment_page,
         "own_comment": own_comment,
@@ -973,11 +982,17 @@ def public_collaboration_vote(request):
         member_vote = CollaborationIdeaVote.objects.filter(user=request.user, pairing_key=key).values_list("choice", flat=True).first() or 0
         return JsonResponse({"upvotes": totals.get(1, 0), "downvotes": totals.get(-1, 0), "member_vote": member_vote})
     query = " ".join(request.POST.get("q", "").split())[:80]
+    page_number = request.POST.get("page", "")
     focus_key = request.POST.get("focus", "")
     target = reverse("hub:public-collaboration-ideas")
     if focus_key == key:
         return redirect(f"{target}?{urlencode({'focus': key})}")
-    return redirect(f"{target}?{urlencode({'q': query})}#pairing-{key}" if query else f"{target}#pairing-{key}")
+    params = {}
+    if query:
+        params["q"] = query
+    if page_number.isdecimal() and int(page_number) > 1:
+        params["page"] = page_number
+    return redirect(f"{target}?{urlencode(params)}#pairing-{key}" if params else f"{target}#pairing-{key}")
 
 
 @require_GET
