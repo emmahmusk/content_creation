@@ -32,6 +32,11 @@ body .compact-nav .nav-links>a:after{display:none!important}.compact-nav summary
 body .compact-nav .compact-nav-links{position:fixed;inset:0;z-index:170;height:100dvh;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:7px;margin:0;padding:87px 20px 35px;background:var(--canvas,#fff);color:var(--text-primary,#111);overflow-y:auto;visibility:hidden;opacity:0;pointer-events:none;transform:none;backdrop-filter:none}
 body.nav-open .compact-nav .compact-nav-links{visibility:visible;opacity:1;pointer-events:auto}body .compact-nav .nav-dropdown>summary{font-size:16px;padding:13px 10px}body .compact-nav .nav-dropdown-panel{position:static;max-height:none;width:100%;margin-top:5px;box-shadow:none;border-radius:12px}body .compact-nav .nav-hub-panel{grid-template-columns:1fr 1fr}body .compact-nav .nav-account-word{display:inline}body .compact-nav .nav-account-dropdown>summary{gap:9px}body .compact-nav .nav-support-link,body .compact-nav .nav-login-link{font-size:16px!important;padding:13px 10px!important}body .compact-nav .theme-control{align-self:flex-start;width:auto;padding:0;border:0}body .compact-nav .theme-trigger{flex:0 0 42px;width:42px;min-width:42px;height:42px;min-height:42px;aspect-ratio:1/1;padding:0;justify-content:center;border-radius:50%}body .compact-nav .theme-label{display:none}body .compact-nav .theme-menu{position:fixed;inset:auto 16px 16px;width:auto}body .compact-nav .nav-cta{align-self:stretch;min-height:48px;margin-top:8px;font-size:14px!important}}
 @media(max-width:420px){body .compact-nav .nav-hub-panel{grid-template-columns:1fr}body .compact-nav .nav-hub-overview{grid-column:1}.compact-nav .nav-dropdown-panel a{padding-block:10px}}
+/* Preserve the sticky header's viewport scroll position while its mobile menu is open. */
+@media(max-width:900px){
+  body.nav-open:not(.auth-page){overflow:visible}
+  body .compact-nav .compact-nav-links{overscroll-behavior:contain}
+}
 @media(prefers-reduced-motion:reduce){.compact-nav *{scroll-behavior:auto;transition:none!important}}
 /* The same record, label and arrow lead into the Fan Room from every surface. */
 body a.nav-clash-pill {

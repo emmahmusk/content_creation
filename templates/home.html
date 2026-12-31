@@ -17,6 +17,7 @@
       {% url 'hub:public-collaboration-ideas' as ideas_url %}{% include "includes/fan_room_cta.html" with label="Fans’ Kraftaans Ideas" target_url=ideas_url only %}
     </div>
   </section>
+  <div class="kf-home-positioning"><strong>Kraftaa is the world’s first <em>fan-led creator economy platform.</em></strong><p>Fans suggest what should happen next in music and shows. Creators and brands see the ideas worth bringing to life.</p></div>
   {% include 'includes/community_preview.html' %}
   <section class="kf-section" id="how-it-works">
     <div class="kf-section-head"><div><p class="kf-eyebrow">FROM THE GROUP CHAT TO THE FAN ROOM</p><h2>How the Fan Room works</h2></div><p>What starts in a group chat can become an idea that creators and brands can see.</p></div>
@@ -30,7 +31,7 @@
     <div class="kf-section-head"><div><p class="kf-eyebrow">THE KRAFTAA CONNECTION</p><h2>Everyone has a part.<br/>It starts with the fans.</h2></div></div>
     <div class="kf-belief" aria-label="What brings us together">
       <p><strong>Fans</strong> shape the demand.<br/><strong>Creators</strong> bring it to life.<br/><strong>Brands</strong> make it possible.</p>
-      <div class="kf-belief-seal"><img src="{% static 'images/kraftaa-symbol.png' %}" alt="" width="35" height="44"><p><strong>Kraftaa</strong><br/>connects them all.</p></div>
+      <div class="kf-belief-seal"><img src="{% static 'images/kraftaa-symbol.png' %}" alt="" width="35" height="44"><p><strong>Kraftaa</strong> <span>connects them all.</span></p></div>
     </div>
     <div class="kf-persona-grid">
       <a class="kf-persona-card kf-persona-card-fans" href="{% url 'fans' %}"><img class="kf-card-photo" src="{% static 'images/community-creator-referral.webp' %}" alt="" loading="lazy"><span>FOR FANS</span><h3>Your favourites.<br/>Your voice.</h3><p>Back the people and ideas you want to see more of.</p><strong>Meet the Kraftaans ↗</strong></a>

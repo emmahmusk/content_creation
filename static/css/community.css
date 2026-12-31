@@ -44,6 +44,11 @@ body .site-footer .footer-bottom{color:#bdd1c9}
 .kf-shell a:focus-visible,.kf-shell button:focus-visible,.kf-shell summary:focus-visible{outline:3px solid var(--accent);outline-offset:5px}
 .kf-home-hero{display:grid;grid-template-columns:1.12fr 1fr;gap:60px;align-items:start;padding:clamp(24px,2.2vw,36px) 0 36px}
 .kf-home-copy h1{font-size:clamp(48px,5.9vw,82px)}
+.kf-home-positioning{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:16px 36px;padding:20px 0;border-block:1px solid var(--rule)}
+.kf-home-positioning strong{color:var(--text-primary);font-size:clamp(17px,1.6vw,23px);font-weight:600;line-height:1.4;letter-spacing:-.035em}
+.kf-home-positioning strong em{color:var(--accent);font-style:normal}
+.kf-shell .kf-home-positioning p{max-width:540px;font-size:13px;line-height:1.65}
+@media(max-width:680px){.kf-home-positioning{grid-template-columns:1fr;gap:7px;padding:17px 0}.kf-home-positioning strong{font-size:18px}.kf-shell .kf-home-positioning p{font-size:12px}}
 
 .kf-home-proof{display:flex;align-items:center;gap:12px;margin-top:24px}
 .kf-home-proof p{font-size:12px;line-height:1.7;color:var(--text-primary)}
@@ -336,7 +341,7 @@ body.command-center-page .workspace-paths a.nav-clash-pill {
 .kf-belief-seal{display:flex;align-items:center;gap:16px;padding-left:28px;border-left:1px solid var(--rule)}
 .kf-belief-seal>img{box-sizing:content-box;object-fit:contain;padding:14px;background:var(--kf-dark);border-radius:50%}
 .kf-shell .kf-belief-seal p{font-size:clamp(16px,1.6vw,21px);line-height:1.35;letter-spacing:-.03em}
-.kf-belief-seal strong{color:var(--text-primary);font-weight:600}
+.kf-belief-seal strong{display:block;color:var(--text-primary);font-weight:600}
 .kf-home .kf-persona-card{padding:18px;min-height:0}
 .kf-home .kf-persona-card h3{font-size:clamp(22px,2.1vw,28px);margin:12px 0 10px;line-height:1.18}
 .kf-home .kf-persona-card p{margin:0 0 18px;line-height:1.6}
@@ -346,7 +351,7 @@ body.command-center-page .workspace-paths a.nav-clash-pill {
   .kf-shell .kf-belief>p{font-size:21px}
   .kf-belief-seal{border-left:0;border-top:1px solid var(--rule);padding:16px 0 0;gap:12px}
   .kf-belief-seal>img{width:24px;height:30px;padding:10px}
-  .kf-belief-seal br{display:none}
+  .kf-belief-seal strong{display:inline}
   .kf-home .kf-persona-grid{gap:16px}
   .kf-home .kf-persona-card h3{font-size:25px}
   .kf-home .kf-persona-card>strong{font-size:14px}

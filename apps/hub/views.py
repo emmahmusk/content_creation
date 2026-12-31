@@ -25,6 +25,7 @@ from .models import ArtistOpportunity, BrandBrief, BrandTalentInterest, CreatorP
 from .services import community_settings
 from .talent_images import TalentImageStorageError, store_wikimedia_portrait
 from .regulatory_guide import catalog as regulatory_catalog, selection as regulatory_selection, ai_context as regulatory_ai_context, answer_question as regulatory_answer_question
+from .regulatory_discovery import COUNTRIES as regulatory_countries, discovery_selection as regulatory_discovery_selection, wikidata_leads as regulatory_wikidata_leads, official_source_leads as regulatory_official_source_leads, discovery_orientation as regulatory_discovery_orientation
 from apps.core.models import CollabMemberVote
 
 
@@ -32,16 +33,19 @@ from apps.core.models import CollabMemberVote
 def regulatory_guide(request):
     from .usage_metrics import increment
     increment("regulatory_guide")
-    return render(request, "hub/regulatory_guide.html", {"regulatory_catalog": regulatory_catalog()})
+    return render(request, "hub/regulatory_guide.html", {"regulatory_catalog": regulatory_catalog(),
+                                                         "regulatory_countries": regulatory_countries})
 
 
 @require_GET
 def regulatory_guide_map(request):
+    country = request.GET.get("country", "NG")
     try:
-        result = regulatory_selection(request.GET.get("business_type", ""),
-                                      niche=request.GET.get("niche", ""),
-                                      advertises=request.GET.get("advertises") == "true",
-                                      processes_data=request.GET.get("processes_data") == "true")
+        select = regulatory_selection if country == "NG" else lambda business_type, **kwargs: regulatory_discovery_selection(country, business_type, **kwargs)
+        result = select(request.GET.get("business_type", ""),
+                        niche=request.GET.get("niche", ""),
+                        advertises=request.GET.get("advertises") == "true",
+                        processes_data=request.GET.get("processes_data") == "true")
     except ValueError as error:
         return JsonResponse({"error": str(error)}, status=400)
     response = JsonResponse(result)
@@ -51,11 +55,15 @@ def regulatory_guide_map(request):
 
 @require_POST
 def regulatory_guide_insight(request):
+    country = request.POST.get("country", "NG")
     business_type = request.POST.get("business_type", "")
     advertises = request.POST.get("advertises") == "true"
     processes_data = request.POST.get("processes_data") == "true"
     try:
-        result = regulatory_selection(business_type, niche=request.POST.get("niche", ""), advertises=advertises, processes_data=processes_data)
+        if country == "NG":
+            result = regulatory_selection(business_type, niche=request.POST.get("niche", ""), advertises=advertises, processes_data=processes_data)
+        else:
+            result = regulatory_discovery_selection(country, business_type, niche=request.POST.get("niche", ""), advertises=advertises, processes_data=processes_data)
     except ValueError as error:
         return JsonResponse({"error": str(error)}, status=400)
     # Fixed choices only reach Groq; limit public requests to avoid spending on abuse.
@@ -71,15 +79,22 @@ def regulatory_guide_insight(request):
             attempts = 1
     if attempts > 8:
         return JsonResponse({"error": "The source-backed cards remain available. Please try the AI orientation later."}, status=429)
-    ai = regulatory_ai_context(business_type, result, advertises=advertises, processes_data=processes_data)
-    response = JsonResponse({"overview": ai["overview"] if ai else "",
-                             "priority_ids": ai["priority_ids"] if ai else [], "enhanced": bool(ai)})
+    if country == "NG":
+        ai = regulatory_ai_context(business_type, result, advertises=advertises, processes_data=processes_data)
+        response = JsonResponse({"overview": ai["overview"] if ai else "",
+                                 "priority_ids": ai["priority_ids"] if ai else [], "enhanced": bool(ai)})
+    else:
+        leads = regulatory_official_source_leads(result) or regulatory_wikidata_leads(result)
+        overview = regulatory_discovery_orientation(result, leads) if leads else ""
+        response = JsonResponse({"overview": overview, "leads": leads, "enhanced": bool(overview)})
     response["Cache-Control"] = "private, no-store"
     return response
 
 
 @require_POST
 def regulatory_guide_ask(request):
+    if request.POST.get("country", "NG") != "NG":
+        return JsonResponse({"error": "Source-backed follow-up answers are available for Nigeria only. Check the official sources for your country."}, status=400)
     question = " ".join(request.POST.get("question", "").split())
     if not 8 <= len(question) <= 500:
         return JsonResponse({"error": "Enter a question between 8 and 500 characters."}, status=400)

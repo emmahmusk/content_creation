@@ -5,6 +5,7 @@ from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
 from .regulatory_guide import ai_context, answer_question, selection
+from .regulatory_discovery import discovery_selection, wikidata_leads, official_source_leads, discovery_orientation
 from .regulatory_retrieval import _read_source
 
 
@@ -23,6 +24,88 @@ class RegulatoryGuideTests(TestCase):
         self.assertContains(page, "What do you do?")
         self.assertContains(page, "Ready to find a creator? Explore the Sprint")
         self.assertContains(page, 'name="csrfmiddlewaretoken"')
+        self.assertContains(page, 'name="country" form="regulatory-form"')
+        self.assertContains(page, '<option value="NG" selected>Nigeria</option>')
+        self.assertContains(page, '<option value="GH">Ghana</option>')
+
+    def test_other_country_is_discovery_only_and_nigeria_remains_source_backed(self):
+        url = reverse("hub:regulatory-guide-map")
+        nigeria = self.client.get(url, {"country": "NG", "business_type": "gateway"}).json()
+        self.assertEqual(nigeria["jurisdiction"], "Nigeria (federal)")
+        self.assertIn("pssp", {card["id"] for card in nigeria["cards"]})
+
+        ghana = self.client.get(url, {"country": "GH", "business_type": "local_food", "niche": "snacks"}).json()
+        self.assertEqual(ghana["mode"], "discovery")
+        self.assertEqual(ghana["jurisdiction"], "Ghana")
+        self.assertIn("made in Ghana", ghana["business_type"])
+        self.assertEqual({card["id"] for card in ghana["cards"]}, {"registration", "sector"})
+        self.assertTrue(all(not card["sources"] for card in ghana["cards"]))
+        self.assertNotIn("NAFDAC", str(ghana))
+        local_equipment = self.client.get(url, {"country": "GH", "business_type": "engineering_goods", "niche": "local"}).json()
+        self.assertEqual(local_equipment["niche"], "Made in Ghana")
+        self.assertEqual(self.client.get(url, {"country": "XX", "business_type": "gateway"}).status_code, 400)
+
+    @patch("apps.hub.views.regulatory_discovery_orientation", return_value="Check the current official registry.")
+    @patch("apps.hub.views.regulatory_wikidata_leads", return_value=[{"label": "Ghana agency", "url": "https://www.wikidata.org/wiki/Q1"}])
+    def test_other_country_insight_returns_leads_without_nigeria_followup(self, leads, orientation):
+        data = {"country": "GH", "business_type": "gateway", "niche": "merchant"}
+        insight = self.client.post(reverse("hub:regulatory-guide-insight"), data)
+        self.assertEqual(insight.status_code, 200)
+        self.assertEqual(insight.json()["leads"][0]["label"], "Ghana agency")
+        leads.assert_called_once()
+        orientation.assert_called_once()
+        question = self.client.post(reverse("hub:regulatory-guide-ask"), {**data, "question": "Where should I begin?"})
+        self.assertEqual(question.status_code, 400)
+
+    @patch("apps.hub.views.regulatory_discovery_orientation", return_value="")
+    @patch("apps.hub.views.regulatory_wikidata_leads")
+    def test_uk_medical_preview_uses_official_sources(self, wikidata, _orientation):
+        result = discovery_selection("GB", "medical_practice", niche="doctor")
+        leads = official_source_leads(result)
+        self.assertEqual([item["label"] for item in leads],
+                         ["UK government licence finder", "UK legislation", "General Medical Council"])
+        self.assertTrue(all(item["source"] == "official" for item in leads))
+        response = self.client.post(reverse("hub:regulatory-guide-insight"),
+                                    {"country": "GB", "business_type": "medical_practice", "niche": "doctor"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["leads"], leads)
+        wikidata.assert_not_called()
+
+    @patch("apps.hub.regulatory_discovery.requests.get")
+    def test_wikidata_country_leads_are_limited_to_matching_records(self, get):
+        result = discovery_selection("GH", "local_food")
+
+        def fake_get(_url, *, params, **_kwargs):
+            response = MagicMock()
+            if params["action"] == "wbsearchentities":
+                data = {"search": [{"id": "Q117"}]}
+            elif params["action"] == "wbgetentities" and params["props"] == "claims":
+                data = {"entities": {"Q117": {"claims": {"P297": [
+                    {"mainsnak": {"datavalue": {"value": "GH"}}}]}}}}
+            elif params["action"] == "query":
+                data = {"query": {"search": ([{"title": "Q123"}, {"title": "Q789"}]
+                                             if "registrar" in params["srsearch"] else [{"title": "Q456"}])}}
+            else:
+                data = {"entities": {"Q123": {"labels": {"en": {"value": "Ghana business registry"}},
+                                              "descriptions": {"en": {"value": "Government registry"}}},
+                                     "Q456": {"labels": {"en": {"value": "A Ghanaian restaurant"}},
+                                              "descriptions": {"en": {"value": "restaurant"}}},
+                                     "Q789": {"labels": {"en": {"value": "Firm v. Registrar"}},
+                                              "descriptions": {"en": {"value": "Supreme Court of Ghana case"}}}}}
+            response.json.return_value = data
+            return response
+
+        get.side_effect = fake_get
+        leads = wikidata_leads(result)
+        self.assertEqual([item["url"] for item in leads], ["https://www.wikidata.org/wiki/Q123"])
+        self.assertEqual(get.call_count, 5)
+
+    @override_settings(GROQ_API_KEY="test-key")
+    @patch("apps.hub.regulatory_discovery.groq_provider.generate_json", return_value={"overview": "A fee of ₦100 applies."})
+    def test_discovery_ai_does_not_show_fee_claims(self, generate_json):
+        result = discovery_selection("GH", "gateway")
+        self.assertEqual(discovery_orientation(result, []), "")
+        self.assertIn("Wikidata records in particular are unverified", generate_json.call_args.args[0])
 
     def test_business_type_filters_and_optional_duties(self):
         url = reverse("hub:regulatory-guide-map")
