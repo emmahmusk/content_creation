@@ -106,7 +106,7 @@
     body.append(element('h4',null,'Fees and costs'),element('p','regulatory-card-fee',card.fee),element('h4',null,'Acts, rules & official guidance'));
     const sources=element('div','regulatory-card-sources');
     card.sources.forEach(source=>{
-      const link=element('a',null,`${source.publisher} ↗`);
+      const link=element('a',null,`${source.publisher}`);
       link.href=source.url;
       link.target='_blank';
       link.rel='noopener noreferrer';
@@ -123,7 +123,7 @@
     if(items.length){
       const list=element('div','regulatory-discovery-links');
       items.forEach(lead=>{
-        const link=element('a',null,`${lead.label} ↗`);
+        const link=element('a',null,`${lead.label}`);
         link.href=lead.url;
         link.target='_blank';
         link.rel='noopener noreferrer';
@@ -231,7 +231,7 @@
       const sourceList=page.querySelector('[data-answer-sources]');
       sourceList.replaceChildren(...data.sources.map(source=>{
         const item=element('div','regulatory-answer-source');
-        const link=element('a',null,`${source.publisher}${source.location?` · ${source.location}`:''} ↗`);
+        const link=element('a',null,`${source.publisher}${source.location?` · ${source.location}`:''}`);
         link.href=source.url;link.target='_blank';link.rel='noopener noreferrer';link.title=source.title;
         item.append(link);
         if(source.excerpt)item.append(element('p',null,source.excerpt));

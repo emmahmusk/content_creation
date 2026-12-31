@@ -14,7 +14,7 @@
     </div>
     <div class="studio-head-actions">
       <span class="status status-{{ order.status }}">{{ order.get_status_display }}</span>
-      <a class="studio-edit-link" href="{% url 'orders:edit' order.pk %}">{% if pipeline.status == 'running' %}Stop or change settings{% else %}Change settings{% endif %} <span>↗</span></a>
+      <a class="studio-edit-link" href="{% url 'orders:edit' order.pk %}">{% if pipeline.status == 'running' %}Stop or change settings{% else %}Change settings{% endif %}</a>
     </div>
   </header>
 
@@ -48,12 +48,12 @@
         <strong data-pipeline-message>{% if pipeline.current_stage == 'broll' %}Approved clips are getting visual context.{% elif pipeline.current_stage == 'rendering_exports' or pipeline.current_stage == 'render' %}Your exports are cooking.{% else %}We’re finding the moments people will replay.{% endif %}</strong>
         <p data-pipeline-detail>You can leave this page, close the tab, or get back to your day. Your progress is saved and Kraftaa will keep working.</p>
       </div>
-      <a href="{% url 'orders:dashboard' %}">Back to workspace <span>↗</span></a>
+      <a href="{% url 'orders:dashboard' %}">Back to workspace</a>
     </aside>
     <aside class="youtube-auth-prompt hidden" data-youtube-auth-prompt role="status" aria-live="polite"
       data-confirm-url="/api/v1/pipeline-runs/{{ pipeline.id }}/confirm-youtube-auth/">
       <div><span>ONE-TIME YOUTUBE CHECK</span><h3>Approve access to this video</h3><p>Open Google’s verification page, enter this code, then return here. Your sign-in is used only for this import.</p></div>
-      <a data-youtube-auth-link href="#" target="_blank" rel="noopener noreferrer">Open verification page <span>↗</span></a>
+      <a data-youtube-auth-link href="#" target="_blank" rel="noopener noreferrer">Open verification page</a>
       <strong data-youtube-auth-code></strong>
       <button class="btn" type="button" data-youtube-auth-confirm>I've approved access</button>
       <small data-youtube-auth-message></small>
@@ -77,7 +77,7 @@
           </div>
           <button class="btn" type="submit" data-loading-text="Attaching source…" disabled>Attach and continue <span>→</span></button>
         </form>
-        <a href="https://studio.youtube.com/" target="_blank" rel="noopener noreferrer">Open YouTube Studio <span>↗</span></a>
+        <a href="https://studio.youtube.com/" target="_blank" rel="noopener noreferrer">Open YouTube Studio</a>
       </div>
       {% endif %}
     </div>

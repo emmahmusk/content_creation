@@ -28,7 +28,7 @@
     </section>
   {% else %}
     <section class="edit-source-strip">
-      <div class="source-lock-icon" aria-hidden="true">↗</div>
+      <div class="source-lock-icon" aria-hidden="true">✓</div>
       <div><span>SOURCE PRESERVED</span><strong>{% if source_asset.file %}{{ source_asset.original_filename|default:source_asset.file.name }}{% else %}{{ source_asset.external_url|default:'Original source' }}{% endif %}</strong></div>
       <small>Editing the brief never replaces your uploaded recording.</small>
     </section>

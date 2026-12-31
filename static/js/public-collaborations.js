@@ -48,7 +48,7 @@ if(spotifyBoard){
     if(links){
       const link=document.createElement('a');
       link.href=match.url;link.target='_blank';link.rel='noopener noreferrer';
-      link.textContent=`${name} on Spotify ↗`;
+      link.textContent=`${name} on Spotify`;
       links.append(link);links.hidden=false;
     }
     if(card?.querySelectorAll('.public-collaboration-avatar img').length===2){

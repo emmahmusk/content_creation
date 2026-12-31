@@ -5,10 +5,10 @@
 <div class="hub-shell my-ideas">
   <header class="my-ideas-hero">
     <div><p class="my-ideas-eyebrow">YOUR CONTRIBUTIONS</p><h1>My ideas<span>.</span></h1><p>Every pairing and possibility you’ve shared while signed in, all in one place.</p></div>
-    <a class="hub-button" href="{% url 'hub:collaboration-idea' %}">Share another idea <span aria-hidden="true">↗</span></a>
+    <a class="hub-button" href="{% url 'hub:collaboration-idea' %}">Share another idea</a>
   </header>
   {% if page.object_list %}
-  <div class="my-ideas-summary"><strong>{{ page.paginator.count }}</strong><span>idea{{ page.paginator.count|pluralize }} shared</span><a href="{% url 'hub:public-collaboration-ideas' %}">Explore community ideas <span aria-hidden="true">↗</span></a></div>
+  <div class="my-ideas-summary"><strong>{{ page.paginator.count }}</strong><span>idea{{ page.paginator.count|pluralize }} shared</span><a href="{% url 'hub:public-collaboration-ideas' %}">Explore community ideas</a></div>
   <section class="public-collaborations-grid my-ideas-list" aria-label="Your collaboration ideas">
     {% for card in cards %}
     <article class="public-collaboration-card my-idea-card">
@@ -36,13 +36,13 @@
         <div class="kf-invite" data-community-share data-message="Would you like to see {{ card.first_name }} × {{ card.second_name }}? Vote on Kraftaa.">
           <p><strong>{{ card.upvotes }} up · {{ card.downvotes }} down</strong> on this pairing<br>{{ card.visits }} visit{{ card.visits|pluralize }} via your link</p>
           <div class="kf-invite-actions">
-            <button type="button" data-community-share-button hidden>Share link ↗</button>
-            <a href="https://wa.me/?text={{ card.share_url|urlencode }}" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a>
+            <button type="button" data-community-share-button hidden>Share link</button>
+            <a href="https://wa.me/?text={{ card.share_url|urlencode }}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
           </div>
           <input aria-label="Link to your public idea" data-community-share-link value="{{ card.share_url }}" readonly hidden>
           <p role="status" data-community-share-status></p>
         </div>
-        <a class="my-idea-public-link" href="{% url 'hub:public-collaboration-ideas' %}?focus={{ card.pairing_key }}">View on the board <span aria-hidden="true">↗</span></a>{% endif %}
+        <a class="my-idea-public-link" href="{% url 'hub:public-collaboration-ideas' %}?focus={{ card.pairing_key }}">View on the board</a>{% endif %}
         {% if card.first_image.source_url or card.second_image.source_url %}<details class="my-idea-credits"><summary>Portrait credits</summary><p>{% if card.first_image.source_url %}<a href="{{ card.first_image.source_url }}" target="_blank" rel="noopener noreferrer">{{ card.first_image.author }} · {{ card.first_image.license }}</a>{% endif %}{% if card.first_image.source_url and card.second_image.source_url %} / {% endif %}{% if card.second_image.source_url %}<a href="{{ card.second_image.source_url }}" target="_blank" rel="noopener noreferrer">{{ card.second_image.author }} · {{ card.second_image.license }}</a>{% endif %}</p></details>{% endif %}
       </div>
     </article>
@@ -50,7 +50,7 @@
   </section>
   {% if page.has_other_pages %}<nav class="my-ideas-pages" aria-label="Ideas pages">{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">← Previous</a>{% endif %}<span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>{% if page.has_next %}<a href="?page={{ page.next_page_number }}">Next →</a>{% endif %}</nav>{% endif %}
   {% else %}
-  <section class="my-ideas-empty"><p class="my-ideas-eyebrow">THE FIRST MOVE</p><h2>What would you love to see?</h2><p>Pair two names, imagine the moment, and let the community weigh in.</p><a class="hub-button" href="{% url 'hub:collaboration-idea' %}">Share your first idea <span aria-hidden="true">↗</span></a></section>
+  <section class="my-ideas-empty"><p class="my-ideas-eyebrow">THE FIRST MOVE</p><h2>What would you love to see?</h2><p>Pair two names, imagine the moment, and let the community weigh in.</p><a class="hub-button" href="{% url 'hub:collaboration-idea' %}">Share your first idea</a></section>
   {% endif %}
   <p class="my-ideas-note">Votes include everyone who voted on the same pairing. Link visits count once per session each day. This list includes ideas sent while you were signed in. Ideas submitted as a guest are not linked to an account automatically.</p>
 </div>

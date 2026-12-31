@@ -51,7 +51,7 @@
       {% for item in social_handles %}
       <article data-id="{{ item.id }}" data-platform="{{ item.platform }}"><div class="platform-avatar">{% include 'shared/_platform_icon.html' with platform=item.platform %}</div><div class="destination-name"><small>PLATFORM</small><strong>{{ item.get_platform_display }}</strong></div><input value="{{ item.handle }}" maxlength="160" aria-label="{{ item.get_platform_display }} handle"><button class="download-chip social-update" type="button">Save changes</button><button class="download-chip social-delete" type="button">Remove</button></article>
       {% empty %}
-      <div class="social-empty connection-empty"><div><h3>Your publishing network is waiting.</h3><p>Add one destination above. The rest can grow with you.</p></div><i>↗</i></div>
+      <div class="social-empty connection-empty"><div><h3>Your publishing network is waiting.</h3><p>Add one destination above. The rest can grow with you.</p></div></div>
       {% endfor %}
     </div>
   </section>

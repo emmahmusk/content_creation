@@ -15,7 +15,7 @@
     {% else %}
       <span class="payment-status is-pending"><i></i> CHECKOUT READY</span><h1>Complete payment on Selar.</h1><p>After checkout, return here to confirm your payment and enter the transaction reference from your receipt.</p>
       <div class="payment-request-summary"><span>{{ payment.plan_name }} · {{ payment.credits }} credits<br><small>{% if payment.max_source_mb %}Up to {{ payment.max_source_mb }} MB source · {% endif %}{% if payment.max_source_minutes %}{{ payment.max_source_minutes }} min · {% endif %}Up to {{ payment.max_clips_per_order }} clips per project</small></span><strong>{% if payment.currency == 'NGN' %}₦{{ payment.amount|floatformat:0 }}{% else %}${{ payment.amount|floatformat:2 }}{% endif %}</strong></div>
-      <a class="plan-buy-button payment-selar-link" href="{{ payment.selar_url }}" target="_blank" rel="noopener"><span class="selar-wordmark">Selar</span> Continue to Selar checkout <b>↗</b></a>
+      <a class="plan-buy-button payment-selar-link" href="{{ payment.selar_url }}" target="_blank" rel="noopener"><span class="selar-wordmark">Selar</span> Continue to Selar checkout</a>
       {% if payment.plan.qr_code %}<details class="payment-qr"><summary>Or scan this plan’s Selar QR code</summary><img src="{{ payment.plan.qr_code.url }}" alt="Selar QR code for {{ payment.plan_name }}"></details>{% endif %}
       <div class="payment-wait-state" role="status"><span class="loader-ring" aria-hidden="true"></span><span>Waiting for you to complete payment and return to Kraftaa</span></div>
       <div class="payment-confirm-form"><h2>Already paid?</h2><p>Enter the transaction reference from your Selar receipt so we can update your Kraftaa account.</p>

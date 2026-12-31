@@ -42,8 +42,8 @@
     {% if plan.qr_code %}<details class="plan-qr"><summary>Pay by QR code</summary><img src="{{ plan.qr_code.url }}" alt="Selar payment QR code for {{ plan.name }}"><small>Scan to open this plan’s Selar checkout.</small></details>{% endif %}
     {% if plan.purchasable and user.is_authenticated %}
     <div class="plan-buy-options">
-      <form method="post" action="{% url 'credits:start' plan.slug %}">{% csrf_token %}<input type="hidden" name="currency" value="NGN"><button class="plan-buy-button" type="submit"><span class="selar-wordmark">Selar</span> Pay ₦{{ plan.price_ngn|intcomma }} <b>↗</b></button></form>
-      <form method="post" action="{% url 'credits:start' plan.slug %}">{% csrf_token %}<input type="hidden" name="currency" value="USD"><button class="plan-buy-secondary" type="submit">Pay ${{ plan.price_usd }} in USD <b>↗</b></button></form>
+      <form method="post" action="{% url 'credits:start' plan.slug %}">{% csrf_token %}<input type="hidden" name="currency" value="NGN"><button class="plan-buy-button" type="submit"><span class="selar-wordmark">Selar</span> Pay ₦{{ plan.price_ngn|intcomma }}</button></form>
+      <form method="post" action="{% url 'credits:start' plan.slug %}">{% csrf_token %}<input type="hidden" name="currency" value="USD"><button class="plan-buy-secondary" type="submit">Pay ${{ plan.price_usd }} in USD</button></form>
     </div>
     {% elif plan.purchasable %}
     <a class="plan-buy-button" href="{% url 'login' %}?next={% url 'credits:pricing' %}">Create an account to continue <b>→</b></a>
@@ -61,7 +61,7 @@
   <header><span>THREE SIMPLE STEPS</span><h2>From bundle to clips.</h2></header>
   <div class="payment-step-grid payment-step-grid-compact">
     <article><b>1</b><div><h3>Choose a bundle</h3><p>Use the estimate above, then pick the amount of credits you need.</p></div></article>
-    <article><b>2</b><div><h3>Pay with Selar</h3><p>Choose NGN or USD and complete checkout securely with Selar. <a href="https://help.selar.com/portal/en/kb/articles/how-to-sign-up-on-selar-17-6-2024-1" target="_blank" rel="noopener">New to Selar? See how to create an account ↗</a></p></div></article>
+    <article><b>2</b><div><h3>Pay with Selar</h3><p>Choose NGN or USD and complete checkout securely with Selar. <a href="https://help.selar.com/portal/en/kb/articles/how-to-sign-up-on-selar-17-6-2024-1" target="_blank" rel="noopener">New to Selar? See how to create an account</a></p></div></article>
     <article><b>3</b><div><h3>Confirm your purchase</h3><p>Return to Kraftaa and submit your payment reference. Your credits appear in your balance after confirmation.</p></div></article>
   </div>
 </section>

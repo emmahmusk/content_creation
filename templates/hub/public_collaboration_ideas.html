@@ -7,7 +7,7 @@
 {% block twitter_description %}{% if focus_key and collaborations %}Fans put this idea forward. See the proposal and cast your vote on Kraftaa.{% else %}Explore collaborations, conversations and matchups imagined by fans.{% endif %}{% endblock %}
 {% block og_url %}{{ public_base_url }}{{ request.path }}{% if focus_key and collaborations %}?focus={{ focus_key }}{% endif %}{% endblock %}
 {% block body_class %}{{ block.super }} public-collaborations-page community-page{% endblock %}
-{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/public-collaborations.css' %}?v=comments-5"><script defer src="{% static 'js/public-collaborations.js' %}?v=portraits-2"></script>{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/public-collaborations.css' %}?v=comments-5"><script defer src="{% static 'js/public-collaborations.js' %}?v=portraits-3"></script>{% endblock %}
 {% block content %}
 <div class="hub-shell public-collaborations" data-spotify-artist-url="{% url 'hub:collaboration-search' %}" data-spotify-show-url="{% url 'hub:podcast-search' %}">
   {% if not focus_key or not collaborations %}<header class="public-collaborations-header">

@@ -43,7 +43,7 @@ class SocialHandleAdmin(admin.ModelAdmin):
             url = bases.get(obj.platform)
         else:
             url = None
-        return format_html('<a href="{}" target="_blank" rel="noopener noreferrer">Open profile ↗</a>', url) if url else "N/A"
+        return format_html('<a href="{}" target="_blank" rel="noopener noreferrer">Open profile</a>', url) if url else "N/A"
 
     def save_model(self, request, obj, form, change):
         previous = SocialHandle.objects.filter(pk=obj.pk).values("user_id", "platform", "handle").first() if change else None

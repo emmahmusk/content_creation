@@ -19,7 +19,7 @@ class RegulatoryGuideTests(TestCase):
     def test_brand_entry_and_selector_render(self):
         brand = self.client.get(reverse("hub:brands"))
         self.assertContains(brand, reverse("hub:regulatory-guide"))
-        self.assertContains(brand, "Regulatory guide ↗")
+        self.assertContains(brand, "Regulatory guide")
         page = self.client.get(reverse("hub:regulatory-guide"))
         self.assertContains(page, "What do you do?")
         self.assertContains(page, "Ready to find a creator? Explore the Sprint")

@@ -2,7 +2,7 @@
 const routeStatus=document.querySelector('.route-status');
 const busyButtonStates=new Map();
 let routeStatusTimer,routeFallbackTimer,routeSubmitter=null;
-const cleanActionText=element=>(element?.textContent||element?.value||'').replace(/[↗↘→↓+]/g,'').replace(/\s+/g,' ').trim();
+const cleanActionText=element=>(element?.textContent||element?.value||'').replace(/[\u2197↘→↓+]/g,'').replace(/\s+/g,' ').trim();
 const actionLoadingLabel=(element,form=null)=>{
   if(element?.dataset.loadingText)return element.dataset.loadingText;
   if(form?.dataset.loadingText)return form.dataset.loadingText;

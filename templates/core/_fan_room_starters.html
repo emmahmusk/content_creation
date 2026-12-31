@@ -9,7 +9,7 @@
     <form method="post" action="{% url 'collab-clash-lab' %}#artist-catalog" class="clash-starter-form">
       {% csrf_token %}
       <input type="hidden" name="artist_name" value="{{ artist_name }}">
-      <button type="submit"><span>{{ artist_name|slice:':1'|upper }}</span><strong>{{ artist_name }}</strong><i aria-hidden="true">↗</i></button>
+      <button type="submit"><span>{{ artist_name|slice:':1'|upper }}</span><strong>{{ artist_name }}</strong></button>
     </form>
     {% endfor %}
   </div>
