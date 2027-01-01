@@ -4,6 +4,7 @@ import logging
 import re
 import time
 import uuid
+from datetime import date
 from pathlib import Path, PurePath
 
 from django.conf import settings
@@ -38,8 +39,10 @@ logger = logging.getLogger(__name__)
 
 def home(request):
     from apps.hub.public_collaborations import collaboration_board
+    today = timezone.localdate()
     return render(request, "home.html", {
         "community_ideas": collaboration_board(user=request.user, preview_limit=3),
+        "new_year_2027": date(2027, 1, 1) <= today <= date(2027, 1, 7),
     })
 
 

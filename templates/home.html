@@ -6,7 +6,19 @@
 {% block twitter_title %}Fans at the heart of what happens next | Kraftaa{% endblock %}
 {% block twitter_description %}Back artists, suggest collaborations and bring your people into the Fan Room.{% endblock %}
 {% block body_class %}community-page kf-home{% endblock %}
-{% block content %}<div class="kf-shell">
+{% block extra_head %}{% if new_year_2027 %}<link rel="stylesheet" href="{% static 'css/new-year-2027.css' %}?v=7"><script defer src="{% static 'js/new-year-2027.js' %}?v=6"></script>{% endif %}{% endblock %}
+{% block content %}{% if new_year_2027 %}
+<div class="kf-new-year" data-new-year-greeting role="region" aria-label="Kraftaa New Year greeting">
+  <div class="kf-new-year-fireworks" data-new-year-fireworks aria-hidden="true"></div>
+  <div class="kf-new-year-card">
+    <button class="kf-new-year-close" type="button" data-new-year-close aria-label="Dismiss New Year greeting">×</button>
+    <img class="kf-new-year-logo" src="{% static 'images/kraftaa-wordmark.png' %}" width="1200" height="300" alt="Kraftaa">
+    <p class="kf-new-year-kicker">TO EVERYONE IN THE KRAFTAA COMMUNITY</p>
+    <h2><span class="kf-new-year-headline">Happy New Year</span><strong>2027</strong></h2>
+    <p class="kf-new-year-message">Fans, creators and brands: here’s to the ideas we’ll bring to life together.</p>
+    <button class="kf-new-year-enter" type="button" data-new-year-close>Let’s begin</button>
+  </div>
+</div>{% endif %}<div class="kf-shell">
   <section class="kf-home-hero" aria-labelledby="kf-home-title">
     <div class="kf-home-copy"><p class="kf-eyebrow">AFRICAN MUSIC, SHOWS &amp; COLLABORATIONS</p><h1 id="kf-home-title"><span class="kf-rotating-first" data-hero-first aria-hidden="true"><span class="is-current">Culture moves.</span><span>As Ideas choke!</span></span><em class="kf-rotating-line" data-hero-rotation aria-hidden="true"><span class="is-current">Fans move it.</span><span>Fans shape it.</span><span>Fans start it.</span><span class="kf-pidgin-phrase">We dey mix am 😂</span></em><span class="kf-visually-hidden" data-hero-screenreader>Culture moves. Fans move it.</span></h1><p class="kf-lead">Pick your favourite track. Suggest a podcast guest or a dream collaboration. Show creators and brands what you’d love to see next.</p>
     <button class="kf-hero-motion" type="button" data-hero-motion aria-pressed="false" hidden><span aria-hidden="true">Ⅱ</span> Pause headline</button>
