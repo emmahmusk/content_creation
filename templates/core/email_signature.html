@@ -9,40 +9,46 @@
     :root { color-scheme: light; font-family: Arial, Helvetica, sans-serif; }
     * { box-sizing: border-box; }
     body { margin: 0; padding: 40px 20px; background: #f3f7f6; color: #122526; }
-    main { max-width: 560px; margin: 0 auto; }
+    main { max-width: 640px; margin: 0 auto; }
     h1 { margin: 0 0 8px; font-size: clamp(24px, 5vw, 32px); letter-spacing: -.035em; }
     .intro { margin: 0 0 25px; color: #536a69; line-height: 1.55; }
-    .signature { width: 100%; max-width: 480px; border-collapse: separate; border-spacing: 0; background: #0b1718; border: 1px solid #2c5f5e; border-radius: 16px; }
+    .signature { width: 100%; max-width: 600px; border-collapse: separate; border-spacing: 0; background: #0b1718; border: 1px solid #2c5f5e; border-radius: 12px; }
     .signature-cell { padding: 24px 26px 22px; }
-    .signature p { margin: 0; }
     .actions { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-    button { appearance: none; border: 0; border-radius: 999px; background: #53c7bc; color: #082221; font: 700 15px Arial, Helvetica, sans-serif; padding: 13px 20px; cursor: pointer; }
-    button:hover, button:focus-visible { background: #75d9cf; }
+    button, .download { appearance: none; border: 0; border-radius: 999px; background: #53c7bc; color: #082221; font: 700 15px Arial, Helvetica, sans-serif; padding: 13px 20px; cursor: pointer; text-decoration: none; }
+    button:hover, button:focus-visible, .download:hover, .download:focus-visible { background: #75d9cf; }
     .status { color: #315f5c; font-size: 14px; }
     .instructions { padding-left: 21px; margin: 26px 0 0; color: #425d5b; line-height: 1.7; }
+    .image-preview { margin: 28px 0 0; }
+    .image-preview figcaption { margin-bottom: 10px; color: #536a69; font-size: 14px; }
+    .image-preview img { display: block; width: 100%; height: auto; border-radius: 12px; }
     a { color: #126e68; }
   </style>
 </head>
 <body>
   <main>
     <h1>Kraftaa email signature</h1>
-    <p class="intro">Copy the signature below, then paste it into your Gmail signature box.</p>
+    <p class="intro">The Kraftaa footer, ready to copy into Gmail or download as an image.</p>
 
-    <table id="signature" class="signature" role="presentation" cellpadding="0" cellspacing="0" border="0" bgcolor="#0b1718" style="width:100%;max-width:480px;border-collapse:separate;border-spacing:0;background-color:#0b1718;border:1px solid #2c5f5e;border-radius:16px;">
+    <table id="signature" class="signature" role="presentation" cellpadding="0" cellspacing="0" border="0" bgcolor="#0b1718" style="width:100%;max-width:600px;border-collapse:separate;border-spacing:0;background-color:#0b1718;border:1px solid #2c5f5e;border-radius:12px;">
       <tr>
-        <td class="signature-cell" bgcolor="#0b1718" style="padding:24px 26px 22px;background-color:#0b1718;">
-          <p style="margin:0 0 5px;color:#d6e5e3;font:15px/1.5 Arial,Helvetica,sans-serif;">Here’s to what we’ll create together,</p>
-          <p style="margin:0 0 18px;color:#fff;font:700 16px/1.4 Arial,Helvetica,sans-serif;">The Kraftaa Team</p>
-          <div style="height:1px;background-color:#315a59;line-height:1px;font-size:1px;">&nbsp;</div>
-          <a href="https://kraftaa.com/" style="display:inline-block;margin-top:17px;text-decoration:none;">
-            <img src="https://kraftaa.com/static/images/kraftaa-wordmark.png" alt="Kraftaa" width="160" height="40" style="display:block;width:160px;height:40px;border:0;">
+        <td class="signature-cell" bgcolor="#0b1718" width="52%" style="width:52%;padding:25px 24px;background-color:#0b1718;vertical-align:middle;">
+          <a href="https://kraftaa.com/" style="display:inline-block;text-decoration:none;">
+            <img src="https://kraftaa.com/static/images/kraftaa-wordmark.png" alt="Kraftaa" width="220" height="55" style="display:block;width:100%;max-width:220px;height:auto;border:0;">
           </a>
-          <p style="margin:9px 0 0;color:#87d5cf;font:12px/1.5 Arial,Helvetica,sans-serif;letter-spacing:.2px;">Fans start it. We bring it to life together.</p>
+          <p style="margin:11px 0 0;color:#cce2df;font:13px/1.5 Arial,Helvetica,sans-serif;">Fans at the heart of what happens next.</p>
+        </td>
+        <td bgcolor="#0b1718" width="48%" style="width:48%;padding:24px 20px 24px 25px;background-color:#0b1718;vertical-align:middle;border-left:1px solid #376967;">
+          <p style="margin:0 0 4px;color:#70ddcf;font:700 10px/1.4 Arial,Helvetica,sans-serif;letter-spacing:1px;">WEBSITE</p>
+          <p style="margin:0 0 14px;font:15px/1.4 Arial,Helvetica,sans-serif;"><a href="https://kraftaa.com/" style="color:#fff;text-decoration:none;">kraftaa.com</a></p>
+          <p style="margin:0 0 4px;color:#70ddcf;font:700 10px/1.4 Arial,Helvetica,sans-serif;letter-spacing:1px;">CONTACT</p>
+          <p style="margin:0;font:15px/1.4 Arial,Helvetica,sans-serif;"><a href="mailto:support@kraftaa.com" style="color:#fff;text-decoration:none;">support@kraftaa.com</a></p>
         </td>
       </tr>
     </table>
 
-    <div class="actions"><button type="button" id="copy-signature">Copy signature</button><span class="status" id="copy-status" role="status" aria-live="polite"></span></div>
+    <div class="actions"><button type="button" id="copy-signature">Copy signature</button><a class="download" href="/static/images/kraftaa-email-signature.png" download="kraftaa-email-signature.png">Download image</a><span class="status" id="copy-status" role="status" aria-live="polite"></span></div>
+    <figure class="image-preview"><figcaption>Downloadable image preview</figcaption><img src="/static/images/kraftaa-email-signature.png" alt="Kraftaa organization email footer with wordmark, website and support email" width="1200" height="360"></figure>
     <ol class="instructions">
       <li>Open Gmail → Settings → See all settings → Signature.</li>
       <li>Create a signature, then paste the copied design into its editor.</li>
@@ -54,7 +60,7 @@
       const signature = document.getElementById('signature');
       const status = document.getElementById('copy-status');
       const html = signature.outerHTML;
-      const plain = 'Here’s to what we’ll create together,\nThe Kraftaa Team\nhttps://kraftaa.com/';
+      const plain = 'Kraftaa\nFans at the heart of what happens next.\nhttps://kraftaa.com/\nsupport@kraftaa.com';
       try {
         if (navigator.clipboard && window.ClipboardItem) {
           await navigator.clipboard.write([new ClipboardItem({
