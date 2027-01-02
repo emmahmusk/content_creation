@@ -42,6 +42,7 @@ urlpatterns = [
     path("developers/api/", api_docs, name="api-docs"),
     path("fans/", fans, name="fans"),
     path("video-clipping/", video_clipping, name="video-clipping"),
+    path("email-signature/", TemplateView.as_view(template_name="core/email_signature.html"), name="email-signature"),
     path("about/the-mind-behind-kraftaa/", TemplateView.as_view(template_name="core/about_kraftaa.html"), name="about-kraftaa"),
     path("privacy/", TemplateView.as_view(template_name="core/privacy.html", extra_context=policy_context), name="privacy-policy"),
     path("terms/", TemplateView.as_view(template_name="core/terms.html", extra_context=policy_context), name="terms-of-service"),
